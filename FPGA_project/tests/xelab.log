@@ -1,0 +1,15 @@
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: E:/vivado/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb -s timing_test 
+Multi-threading is on. Using 22 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'hdmi_oen' remains unconnected for this instance [E:/FPGA/FPGA_project/FPGA_project/tests/tb.v:11]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.video_clock
+Compiling module work.rgb2dvi_0
+Compiling module work.design_file
+Compiling module work.tb
+Built simulation snapshot timing_test

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Runs Version="1" Minor="0">
+	<Run Id="rgb2dvi_0_synth_1" LaunchDir="E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/rgb2dvi_0_synth_1" FlowId="Vivado_Synthesis" FromStepId="vivado" ToStepId="vivado"/>
+	<Run Id="video_clock_synth_1" LaunchDir="E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/video_clock_synth_1" FlowId="Vivado_Synthesis" FromStepId="vivado" ToStepId="vivado"/>
+	<Run Id="synth_1" LaunchDir="E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/synth_1" FlowId="Vivado_Synthesis" FromStepId="vivado" ToStepId="vivado">
+		<Parent Id="rgb2dvi_0_synth_1"/>
+		<Parent Id="video_clock_synth_1"/>
+	</Run>
+	<Parameters>
+		<Parameter Name="runs.monitorLSFJobs" Val="true" Type="bool"/>
+	</Parameters>
+</Runs>
+

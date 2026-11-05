@@ -1,0 +1,22 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Thu Nov  5 16:03:11 2026
+# Process ID: 29900
+# Current directory: E:/FPGA/FPGA_project/FPGA_project/tests
+# Command line: xsim.exe -mode tcl -source {xsim.dir/timing_test/xsim_script.tcl}
+# Log file: E:/FPGA/FPGA_project/FPGA_project/tests/xsim.log
+# Journal file: E:/FPGA/FPGA_project/FPGA_project/tests\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/timing_test/xsim_script.tcl
+# xsim {timing_test} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+FAIL active=    2073601 hs=      49500 vs=      11000 phase=  1
+Fatal: 
+Time: 49500020 ns  Iteration: 1  Process: /tb/Initial13_5  File: E:/FPGA/FPGA_project/FPGA_project/tests/tb.v
+$finish called at time : 49500020 ns
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Nov  5 16:03:21 2026...

@@ -1,0 +1,12 @@
+#-----------------------------------------------------------
+# Vivado v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Thu Nov  5 16:01:47 2026
+# Process ID: 30840
+# Current directory: E:/FPGA/FPGA_project
+# Command line: vivado.exe -mode batch -source FPGA_project/setup_hdmi.tcl -log FPGA_project/hdmi_direct.log -journal FPGA_project/hdmi_direct.jou
+# Log file: E:/FPGA/FPGA_project/FPGA_project/hdmi_direct.log
+# Journal file: E:/FPGA/FPGA_project\FPGA_project/hdmi_direct.jou
+#-----------------------------------------------------------
+source FPGA_project/setup_hdmi.tcl

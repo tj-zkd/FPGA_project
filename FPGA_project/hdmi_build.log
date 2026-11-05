@@ -1,0 +1,49 @@
+#-----------------------------------------------------------
+# Vivado v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Thu Nov  5 15:57:26 2026
+# Process ID: 40888
+# Current directory: E:/FPGA/FPGA_project
+# Command line: vivado.exe -mode batch -source FPGA_project/setup_hdmi.tcl -log FPGA_project/hdmi_build.log -journal FPGA_project/hdmi_build.jou
+# Log file: E:/FPGA/FPGA_project/FPGA_project/hdmi_build.log
+# Journal file: E:/FPGA/FPGA_project\FPGA_project/hdmi_build.jou
+#-----------------------------------------------------------
+CRITICAL WARNING: [Common 17-741] No write access right to the local Tcl store at 'C'. XilinxTclStore is reverted to the installation area. If you want to use local Tcl Store, please change the access right and relaunch Vivado.
+source FPGA_project/setup_hdmi.tcl
+# set base [file dirname [file normalize [info script]]]
+# open_project $base/FPGA_project.xpr
+Scanning sources...
+Finished scanning sources
+# set_property ip_repo_paths [list $base/vendor_ip] [current_project]
+# update_ip_catalog
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1700] Loaded user IP repository 'e:/FPGA/FPGA_project/FPGA_project/vendor_ip'.
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'E:/vivado/Vivado/2019.1/data/ip'.
+# if {[llength [get_ips -quiet rgb2dvi_0]] == 0} {
+#  create_ip -name rgb2dvi -vendor digilentinc.com -library ip -version 1.3 -module_name rgb2dvi_0
+# }
+# if {[llength [get_ips -quiet video_clock]] == 0} {
+#  create_ip -name clk_wiz -vendor xilinx.com -library ip -version 6.0 -module_name video_clock
+# }
+# set_property -dict [list CONFIG.PRIM_IN_FREQ {50} CONFIG.CLKOUT1_REQUESTED_OUT_FREQ {74.25} CONFIG.CLKOUT2_USED {true} CONFIG.CLKOUT2_REQUESTED_OUT_FREQ {371.25} CONFIG.NUM_OUT_CLKS {2}] [get_ips video_clock]
+# generate_target all [get_ips]
+INFO: [IP_Flow 19-1686] Generating 'Instantiation Template' target for IP 'rgb2dvi_0'...
+INFO: [IP_Flow 19-1686] Generating 'Synthesis' target for IP 'rgb2dvi_0'...
+INFO: [IP_Flow 19-1686] Generating 'Simulation' target for IP 'rgb2dvi_0'...
+INFO: [IP_Flow 19-1686] Generating 'Instantiation Template' target for IP 'video_clock'...
+INFO: [IP_Flow 19-1686] Generating 'Synthesis' target for IP 'video_clock'...
+INFO: [IP_Flow 19-1686] Generating 'Simulation' target for IP 'video_clock'...
+INFO: [IP_Flow 19-1686] Generating 'Implementation' target for IP 'video_clock'...
+INFO: [IP_Flow 19-1686] Generating 'Change Log' target for IP 'video_clock'...
+# set_property top design_file [get_filesets sources_1]
+# update_compile_order -fileset sources_1
+# launch_runs synth_1 -jobs 4
+[Thu Nov  5 15:57:51 2026] Launched rgb2dvi_0_synth_1, video_clock_synth_1...
+Run output will be captured here:
+rgb2dvi_0_synth_1: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/rgb2dvi_0_synth_1/runme.log
+video_clock_synth_1: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/video_clock_synth_1/runme.log
+[Thu Nov  5 15:57:51 2026] Launched synth_1...
+Run output will be captured here: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/synth_1/runme.log
+# wait_on_run synth_1
+[Thu Nov  5 15:57:51 2026] Waiting for synth_1 to finish...

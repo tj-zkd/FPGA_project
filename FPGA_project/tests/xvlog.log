@@ -1,0 +1,6 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v" into library work
+INFO: [VRFC 10-311] analyzing module design_file
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/tests/tb.v" into library work
+INFO: [VRFC 10-311] analyzing module video_clock
+INFO: [VRFC 10-311] analyzing module rgb2dvi_0
+INFO: [VRFC 10-311] analyzing module tb
