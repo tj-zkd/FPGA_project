@@ -17,8 +17,6 @@ proc create_report { reportName command } {
     send_msg_id runtcl-5 warning "$msg"
   }
 }
-set_param chipscope.maxJobs 6
-set_param xicom.use_bs_reader 1
 create_project -in_memory -part xc7z020clg400-2
 
 set_param project.singleFileAddWarning.threshold 0
@@ -34,7 +32,13 @@ set_property ip_repo_paths e:/FPGA/FPGA_project/FPGA_project/vendor_ip [current_
 update_ip_catalog
 set_property ip_output_repo e:/FPGA/FPGA_project/FPGA_project/FPGA_project.cache/ip [current_project]
 set_property ip_cache_permissions {read write} [current_project]
-read_verilog -library xil_defaultlib E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v
+read_verilog -library xil_defaultlib {
+  E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/angle_lut.v
+  E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v
+  E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v
+  E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v
+  E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v
+}
 read_ip -quiet E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/rgb2dvi_0.xci
 set_property used_in_synthesis 0 [get_files -all E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/rgb2dvi_clocks.xdc]
 set_property used_in_implementation 0 [get_files -all E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/rgb2dvi_clocks.xdc]

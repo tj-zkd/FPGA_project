@@ -58,6 +58,7 @@
 //----------------------------------------------------------------------------
 // clk_out1____74.219______0.000______50.0______462.435____610.813
 // clk_out2___371.094______0.000______50.0______372.733____610.813
+// clk_out3____37.109______0.000______50.0______508.014____610.813
 //
 //----------------------------------------------------------------------------
 // Input Clock   Freq (MHz)    Input Jitter (UI)
@@ -66,13 +67,14 @@
 
 `timescale 1ps/1ps
 
-(* CORE_GENERATION_INFO = "video_clock,clk_wiz_v6_0_3_0_0,{component_name=video_clock,use_phase_alignment=true,use_min_o_jitter=false,use_max_i_jitter=false,use_dyn_phase_shift=false,use_inclk_switchover=false,use_dyn_reconfig=false,enable_axi=0,feedback_source=FDBK_AUTO,PRIMITIVE=MMCM,num_out_clk=2,clkin1_period=20.000,clkin2_period=10.0,use_power_down=false,use_reset=true,use_locked=true,use_inclk_stopped=false,feedback_type=SINGLE,CLOCK_MGR_TYPE=NA,manual_override=false}" *)
+(* CORE_GENERATION_INFO = "video_clock,clk_wiz_v6_0_3_0_0,{component_name=video_clock,use_phase_alignment=true,use_min_o_jitter=false,use_max_i_jitter=false,use_dyn_phase_shift=false,use_inclk_switchover=false,use_dyn_reconfig=false,enable_axi=0,feedback_source=FDBK_AUTO,PRIMITIVE=MMCM,num_out_clk=3,clkin1_period=20.000,clkin2_period=10.0,use_power_down=false,use_reset=true,use_locked=true,use_inclk_stopped=false,feedback_type=SINGLE,CLOCK_MGR_TYPE=NA,manual_override=false}" *)
 
 module video_clock 
  (
   // Clock out ports
   output        clk_out1,
   output        clk_out2,
+  output        clk_out3,
   // Status and control signals
   input         reset,
   output        locked,
@@ -85,6 +87,7 @@ module video_clock
   // Clock out ports  
   .clk_out1(clk_out1),
   .clk_out2(clk_out2),
+  .clk_out3(clk_out3),
   // Status and control signals               
   .reset(reset), 
   .locked(locked),

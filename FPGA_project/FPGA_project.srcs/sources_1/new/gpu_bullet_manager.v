@@ -1,0 +1,906 @@
+// From local FPGA-Touhou technical document, section 5.1.
+`timescale 1ns / 1ps
+
+module gpu_bullet_manager #(
+    parameter N_BULLETS = 256
+)(
+    input            i_clk_25M,     // 统一的 25.175MHz 像素时钟
+    input            i_rst_n,
+    input            i_clear,       // 新一局开始时清空子弹状态与 VRAM
+    input            i_frame_pulse, // 60Hz 帧同步脉冲
+
+    // 渲染坐标输入
+    input      [9:0] i_cur_x, i_cur_y,
+    // 玩家坐标与无敌状态
+    input      [9:0] i_player_x, i_player_y,
+    input            i_player_inv,
+
+    // 弹幕控制输入
+    input            i_fire_en,      // 游戏中/Boss 存活时保持为 1，弹幕节奏由本模块内部计时
+    input      [2:0] i_pattern_phase,
+    input      [9:0] i_boss_x, i_boss_y,
+    input signed [15:0] i_vx_raw, i_vy_raw,
+
+    // 引擎输出
+    output           o_bullet_draw,
+    output           o_bullet_frozen, // 当前像素属于冻结态子弹 (阶段3), 顶层据此上白色
+    output reg       o_hit_event,
+    output reg       o_graze_event
+);
+
+    // ==========================================
+    // 1. 显存分配 (VRAM: 像素级 384 x 448 = 172032 bits)
+    //    子弹可落在任意像素上，实现平滑连贯移动。
+    //    地址 = 相对Y * 384 + 相对X。
+    // ==========================================
+    localparam S_IDLE=0, S_SPAWN=1, S_ERASE=2, S_UPDATE=3, S_DRAW=4, S_CLEAR=5;
+    reg [2:0] state;
+    localparam VRAM_W = 384;
+    localparam VRAM_H = 448;
+    localparam VRAM_DEPTH = VRAM_W * VRAM_H; // 172032
+
+    // VRAM 每像素 2bit: bit0 = 有子弹, bit1 = 是否冻结态 (阶段3 MODE_FREEZE)。
+    // 顶层据 bit1 选冻结色(白)/普通色(黄)。
+    (* ram_style = "block" *) reg[1:0] vram [0:VRAM_DEPTH-1];
+    reg vram_we;
+    reg[17:0] vram_waddr;
+    reg[1:0] vram_wdata;
+
+    always @(posedge i_clk_25M) begin
+        if (vram_we) vram[vram_waddr] <= vram_wdata;
+    end
+
+    wire signed [15:0] vga_rel_x = i_cur_x - 32;
+    wire signed [15:0] vga_rel_y = i_cur_y - 16;
+    wire [17:0] vga_vram_addr = vga_rel_y[8:0] * 10'd384 + vga_rel_x[8:0];
+
+    reg[1:0] vram_pixel;
+    always @(posedge i_clk_25M) begin
+        if (vga_rel_x >= 0 && vga_rel_x < 384 && vga_rel_y >= 0 && vga_rel_y < 448)
+            vram_pixel <= vram[vga_vram_addr];
+        else
+            vram_pixel <= 0;
+    end
+    assign o_bullet_draw   = (state == S_CLEAR) ? 1'b0 : vram_pixel[0];
+    assign o_bullet_frozen = (state == S_CLEAR) ? 1'b0 : vram_pixel[1];
+
+    // ==========================================
+    // 2. 物理引擎与数据结构
+    // ==========================================
+    reg signed [19:0] b_x [0:N_BULLETS-1];
+    reg signed [19:0] b_y [0:N_BULLETS-1];
+    // 速度位宽由 16 扩到 18: 阶段3 自机流弹 4.5px/帧 = 36864, 超过 signed[15:0] 正范围
+    reg signed [17:0] b_vx [0:N_BULLETS-1];
+    reg signed [17:0] b_vy [0:N_BULLETS-1];
+    reg [1:0] b_mode [0:N_BULLETS-1];
+    reg [N_BULLETS-1:0] b_act;
+    reg [N_BULLETS-1:0] b_grazed;
+    reg [N_BULLETS-1:0] b_freezable;
+    reg [N_BULLETS-1:0] b_bounced;
+
+    // 瞄准向量归一化结果: 指向玩家的单位向量 (Q14, 16384 = 1.0)
+    // 由后台多周期流水线每帧更新, spawn 时直接取用, 不阻塞主管线。
+    reg signed [16:0] r_aim_ux, r_aim_uy;
+
+    localparam MODE_NORMAL = 2'd0;
+    localparam MODE_FREEZE = 2'd1;
+    localparam MODE_BOUNCE = 2'd2;
+    localparam MODE_ACCEL  = 2'd3;
+
+
+    reg [7:0] ptr, spawn_ptr;
+    reg [4:0] spawn_cnt, spawn_total;
+    reg [7:0] spawn_scan_cnt;
+    reg [7:0] fire_wave, spawn_wave;
+    reg [8:0] pattern_timer, spawn_timer;
+    reg [2:0] r_phase, qed_point_idx, spawn_qed_point;
+    reg [3:0] px_cnt;
+    reg [17:0] clr_addr;
+
+    wire [4:0] spawn_idx = spawn_total - spawn_cnt;
+
+    // 坐标映射与边界计算
+    wire signed [15:0] int_x = b_x[ptr][19:6];
+    wire signed [15:0] int_y = b_y[ptr][19:6];
+    wire signed [15:0] rel_x = int_x - 32;
+    wire signed [15:0] rel_y = int_y - 16;
+
+    wire signed [15:0] px_x = rel_x + {14'b0, px_cnt[1:0]};
+    wire signed [15:0] px_y = rel_y + {14'b0, px_cnt[3:2]};
+    wire px_valid = (px_x >= 0 && px_x < 384 && px_y >= 0 && px_y < 448);
+    wire [17:0] px_addr = px_y[8:0] * 10'd384 + px_x[8:0];
+
+    wire signed [15:0] px = {6'b0, i_player_x};
+    wire signed [15:0] py = {6'b0, i_player_y};
+
+    wire signed [19:0] boss_fx = $signed({1'b0, i_boss_x, 6'b0});
+    wire signed [19:0] boss_fy = $signed({1'b0, i_boss_y, 6'b0});
+    wire signed [15:0] aim_dx = ($signed({6'b0, i_player_x}) + 16'sd14) - $signed({6'b0, i_boss_x});
+    wire signed [15:0] aim_dy = ($signed({6'b0, i_player_y}) + 16'sd23) - $signed({6'b0, i_boss_y});
+
+    // ==========================================
+    // 瞄准向量归一化流水线 (后台多周期, 每帧算一次)
+    //   mag = sqrt(dx^2 + dy^2)
+    //   ux  = dx * 16384 / mag,  uy = dy * 16384 / mag   (Q14, 16384 = 1.0)
+    // 玩家每帧最多移动 4px, 用上一帧算好的单位向量误差不可见, 且不阻塞 spawn 管线。
+    // ==========================================
+    localparam NS_IDLE=3'd0, NS_LOAD=3'd1, NS_SQRT=3'd2, NS_DIVX=3'd3, NS_DIVY=3'd4;
+    reg [2:0]  norm_state;
+    reg        n_sx, n_sy;        // dx, dy 符号 (1=负)
+    reg [9:0]  n_adx, n_ady;      // |dx|, |dy| (<= ~444)
+    // 开方工作寄存器 (10 次迭代, 20bit 被开方数 -> 10bit 根)
+    reg [19:0] sq_rad;
+    reg [21:0] sq_rem;
+    reg [9:0]  sq_root, n_mag;
+    reg [3:0]  sq_cnt;
+    // 除法工作寄存器 (24 次迭代, |d|<<14 / mag)
+    reg [23:0] dv_num;
+    reg [10:0] dv_acc;
+    reg [16:0] dv_quo;
+    reg [4:0]  dv_cnt;
+
+    always @(posedge i_clk_25M or negedge i_rst_n) begin
+        if (!i_rst_n) begin
+            norm_state <= NS_IDLE;
+            r_aim_ux <= 17'sd16384; r_aim_uy <= 17'sd0;
+            n_sx <= 0; n_sy <= 0; n_adx <= 0; n_ady <= 0;
+            sq_rad <= 0; sq_rem <= 0; sq_root <= 0; sq_cnt <= 0; n_mag <= 1;
+            dv_num <= 0; dv_acc <= 0; dv_quo <= 0; dv_cnt <= 0;
+        end else begin
+            case (norm_state)
+            NS_IDLE: begin
+                if (i_frame_pulse) begin
+                    n_sx <= aim_dx[15];
+                    n_sy <= aim_dy[15];
+                    n_adx <= aim_dx[15] ? (~aim_dx[9:0] + 1'b1) : aim_dx[9:0];
+                    n_ady <= aim_dy[15] ? (~aim_dy[9:0] + 1'b1) : aim_dy[9:0];
+                    norm_state <= NS_LOAD;
+                end
+            end
+            NS_LOAD: begin
+                // 用已锁存的绝对值寄存器算被开方数, 避免内联三元表达式的位宽/取绝对值陷阱。
+                sq_rad  <= n_adx*n_adx + n_ady*n_ady;
+                sq_rem  <= 0; sq_root <= 0; sq_cnt <= 4'd10;
+                norm_state <= NS_SQRT;
+            end
+            NS_SQRT: begin
+                if (sq_cnt != 0) begin
+                    // 每周期处理 2 位 (恢复余数法), 共 10 次 -> 10bit 根
+                    if ({sq_rem[19:0], sq_rad[19:18]} >= {sq_root, 2'b01}) begin
+                        sq_rem  <= {sq_rem[19:0], sq_rad[19:18]} - {sq_root, 2'b01};
+                        sq_root <= {sq_root[8:0], 1'b1};
+                    end else begin
+                        sq_rem  <= {sq_rem[19:0], sq_rad[19:18]};
+                        sq_root <= {sq_root[8:0], 1'b0};
+                    end
+                    sq_rad <= {sq_rad[17:0], 2'b00};
+                    sq_cnt <= sq_cnt - 1'b1;
+                end else begin
+                    n_mag <= (sq_root == 0) ? 10'd1 : sq_root;  // 防除零
+                    dv_num <= {n_adx, 14'b0};
+                    dv_acc <= 0; dv_quo <= 0; dv_cnt <= 5'd24;
+                    norm_state <= NS_DIVX;
+                end
+            end
+            NS_DIVX: begin
+                if (dv_cnt != 0) begin
+                    if ({dv_acc[9:0], dv_num[23]} >= {1'b0, n_mag}) begin
+                        dv_acc <= {dv_acc[9:0], dv_num[23]} - {1'b0, n_mag};
+                        dv_quo <= {dv_quo[15:0], 1'b1};
+                    end else begin
+                        dv_acc <= {dv_acc[9:0], dv_num[23]};
+                        dv_quo <= {dv_quo[15:0], 1'b0};
+                    end
+                    dv_num <= {dv_num[22:0], 1'b0};
+                    dv_cnt <= dv_cnt - 1'b1;
+                end else begin
+                    r_aim_ux <= n_sx ? -$signed({1'b0, dv_quo[15:0]}) : $signed({1'b0, dv_quo[15:0]});
+                    dv_num <= {n_ady, 14'b0};
+                    dv_acc <= 0; dv_quo <= 0; dv_cnt <= 5'd24;
+                    norm_state <= NS_DIVY;
+                end
+            end
+            NS_DIVY: begin
+                if (dv_cnt != 0) begin
+                    if ({dv_acc[9:0], dv_num[23]} >= {1'b0, n_mag}) begin
+                        dv_acc <= {dv_acc[9:0], dv_num[23]} - {1'b0, n_mag};
+                        dv_quo <= {dv_quo[15:0], 1'b1};
+                    end else begin
+                        dv_acc <= {dv_acc[9:0], dv_num[23]};
+                        dv_quo <= {dv_quo[15:0], 1'b0};
+                    end
+                    dv_num <= {dv_num[22:0], 1'b0};
+                    dv_cnt <= dv_cnt - 1'b1;
+                end else begin
+                    r_aim_uy <= n_sy ? -$signed({1'b0, dv_quo[15:0]}) : $signed({1'b0, dv_quo[15:0]});
+                    norm_state <= NS_IDLE;
+                end
+            end
+            default: norm_state <= NS_IDLE;
+            endcase
+        end
+    end
+
+
+    function signed [15:0] clamp18;
+        input signed [17:0] v;
+        begin
+            if (v > 18'sd32767)
+                clamp18 = 16'sd32767;
+            else if (v < -18'sd32768)
+                clamp18 = -16'sd32768;
+            else
+                clamp18 = v[15:0];
+        end
+    endfunction
+
+    // ==========================================
+    // 旋转矩阵: 由单位中心向量 (ux,uy)=(cosθ,sinθ,Q14) 生成偏转 α 后的定速速度。
+    //   vx = SPEED * cos(θ+α),  vy = SPEED * sin(θ+α)
+    // 偏移角 code 编码 (对齐 Python 各阶段 angle2 间距):
+    //   0=0  ±1=±0.15  ±2=±0.30  ±3=±0.45  ±4=±0.32(阶段2 专用)
+    // speed_half = 目标速度×2 的整数 (3.0->6, 3.5->7, 4.5->9), 最终 (rot*speed_half)>>>2。
+    // ==========================================
+    function signed [16:0] rot_cos;
+        input signed [3:0] code;
+        begin
+            case (code)
+                4'sd0:  rot_cos = 17'sd16384;
+                4'sd1, -4'sd1: rot_cos = 17'sd16200;  // cos0.15
+                4'sd2, -4'sd2: rot_cos = 17'sd15652;  // cos0.30
+                4'sd3, -4'sd3: rot_cos = 17'sd14753;  // cos0.45
+                default:       rot_cos = 17'sd15552;  // cos0.32
+            endcase
+        end
+    endfunction
+
+    function signed [16:0] rot_sin;
+        input signed [3:0] code;
+        begin
+            case (code)
+                4'sd0:   rot_sin = 17'sd0;
+                4'sd1:   rot_sin =  17'sd2448;   // sin0.15
+                -4'sd1:  rot_sin = -17'sd2448;
+                4'sd2:   rot_sin =  17'sd4842;   // sin0.30
+                -4'sd2:  rot_sin = -17'sd4842;
+                4'sd3:   rot_sin =  17'sd7127;   // sin0.45
+                -4'sd3:  rot_sin = -17'sd7127;
+                4'sd4:   rot_sin =  17'sd5154;   // sin0.32
+                default: rot_sin = -17'sd5154;
+            endcase
+        end
+    endfunction
+
+    function signed [17:0] aimed_vx;
+        input signed [16:0] ux, uy;
+        input signed [3:0]  code;
+        input [3:0]         speed_half;
+        reg signed [33:0]   rot;
+        begin
+            rot = (ux * rot_cos(code) - uy * rot_sin(code)) >>> 14;  // Q14 cos(θ+α)
+            aimed_vx = (rot * $signed({1'b0, speed_half})) >>> 2;
+        end
+    endfunction
+
+    function signed [17:0] aimed_vy;
+        input signed [16:0] ux, uy;
+        input signed [3:0]  code;
+        input [3:0]         speed_half;
+        reg signed [33:0]   rot;
+        begin
+            rot = (uy * rot_cos(code) + ux * rot_sin(code)) >>> 14;  // Q14 sin(θ+α)
+            aimed_vy = (rot * $signed({1'b0, speed_half})) >>> 2;
+        end
+    endfunction
+
+    // 把已是速度单位的向量精确旋转 +0.25rad (阶段4 第二重十字错位角)。
+    // cos0.25=15875, sin0.25=4054 (Q14)。模长不变。
+    // 注意: 乘积必须用足够宽的中间变量承载, 否则会被截到函数返回位宽(18bit)而高位溢出。
+    function signed [17:0] rot025_vx;
+        input signed [17:0] vx, vy;
+        reg signed [35:0] acc;
+        begin
+            acc = vx * 36'sd15875 - vy * 36'sd4054;
+            rot025_vx = acc >>> 14;
+        end
+    endfunction
+    function signed [17:0] rot025_vy;
+        input signed [17:0] vx, vy;
+        reg signed [35:0] acc;
+        begin
+            acc = vx * 36'sd4054 + vy * 36'sd15875;
+            rot025_vy = acc >>> 14;
+        end
+    endfunction
+
+
+    function signed [17:0] dir8_vx;
+        input [2:0] idx;
+        input signed [17:0] vx;
+        input signed [17:0] vy;
+        begin
+            case (idx)
+                3'd0: dir8_vx = vx;
+                3'd1: dir8_vx = (vx - vy) >>> 1;
+                3'd2: dir8_vx = -vy;
+                3'd3: dir8_vx = (-vx - vy) >>> 1;
+                3'd4: dir8_vx = -vx;
+                3'd5: dir8_vx = (-vx + vy) >>> 1;
+                3'd6: dir8_vx = vy;
+                default: dir8_vx = (vx + vy) >>> 1;
+            endcase
+        end
+    endfunction
+
+    function signed [17:0] dir8_vy;
+        input [2:0] idx;
+        input signed [17:0] vx;
+        input signed [17:0] vy;
+        begin
+            case (idx)
+                3'd0: dir8_vy = vy;
+                3'd1: dir8_vy = (vx + vy) >>> 1;
+                3'd2: dir8_vy = vx;
+                3'd3: dir8_vy = (vx - vy) >>> 1;
+                3'd4: dir8_vy = -vy;
+                3'd5: dir8_vy = (-vx - vy) >>> 1;
+                3'd6: dir8_vy = -vx;
+                default: dir8_vy = (-vx + vy) >>> 1;
+            endcase
+        end
+    endfunction
+
+    function signed [15:0] circle12_vx;
+        input [4:0] idx;
+        begin
+            case (idx)
+                5'd0:  circle12_vx =  16'sd16384;
+                5'd1:  circle12_vx =  16'sd14189;
+                5'd2:  circle12_vx =  16'sd8192;
+                5'd3:  circle12_vx =  16'sd0;
+                5'd4:  circle12_vx = -16'sd8192;
+                5'd5:  circle12_vx = -16'sd14189;
+                5'd6:  circle12_vx = -16'sd16384;
+                5'd7:  circle12_vx = -16'sd14189;
+                5'd8:  circle12_vx = -16'sd8192;
+                5'd9:  circle12_vx =  16'sd0;
+                5'd10: circle12_vx =  16'sd8192;
+                default: circle12_vx = 16'sd14189;
+            endcase
+        end
+    endfunction
+
+    function signed [15:0] circle12_vy;
+        input [4:0] idx;
+        begin
+            case (idx)
+                5'd0:  circle12_vy =  16'sd0;
+                5'd1:  circle12_vy =  16'sd8192;
+                5'd2:  circle12_vy =  16'sd14189;
+                5'd3:  circle12_vy =  16'sd16384;
+                5'd4:  circle12_vy =  16'sd14189;
+                5'd5:  circle12_vy =  16'sd8192;
+                5'd6:  circle12_vy =  16'sd0;
+                5'd7:  circle12_vy = -16'sd8192;
+                5'd8:  circle12_vy = -16'sd14189;
+                5'd9:  circle12_vy = -16'sd16384;
+                5'd10: circle12_vy = -16'sd14189;
+                default: circle12_vy = -16'sd8192;
+            endcase
+        end
+    endfunction
+
+    function signed [15:0] circle16_vx;
+        input [4:0] idx;
+        begin
+            case (idx[3:0])
+                4'd0:  circle16_vx =  16'sd16384;
+                4'd1:  circle16_vx =  16'sd15137;
+                4'd2:  circle16_vx =  16'sd11585;
+                4'd3:  circle16_vx =  16'sd6270;
+                4'd4:  circle16_vx =  16'sd0;
+                4'd5:  circle16_vx = -16'sd6270;
+                4'd6:  circle16_vx = -16'sd11585;
+                4'd7:  circle16_vx = -16'sd15137;
+                4'd8:  circle16_vx = -16'sd16384;
+                4'd9:  circle16_vx = -16'sd15137;
+                4'd10: circle16_vx = -16'sd11585;
+                4'd11: circle16_vx = -16'sd6270;
+                4'd12: circle16_vx =  16'sd0;
+                4'd13: circle16_vx =  16'sd6270;
+                4'd14: circle16_vx =  16'sd11585;
+                default: circle16_vx = 16'sd15137;
+            endcase
+        end
+    endfunction
+
+    function signed [15:0] circle16_vy;
+        input [4:0] idx;
+        begin
+            case (idx[3:0])
+                4'd0:  circle16_vy =  16'sd0;
+                4'd1:  circle16_vy =  16'sd6270;
+                4'd2:  circle16_vy =  16'sd11585;
+                4'd3:  circle16_vy =  16'sd15137;
+                4'd4:  circle16_vy =  16'sd16384;
+                4'd5:  circle16_vy =  16'sd15137;
+                4'd6:  circle16_vy =  16'sd11585;
+                4'd7:  circle16_vy =  16'sd6270;
+                4'd8:  circle16_vy =  16'sd0;
+                4'd9:  circle16_vy = -16'sd6270;
+                4'd10: circle16_vy = -16'sd11585;
+                4'd11: circle16_vy = -16'sd15137;
+                4'd12: circle16_vy = -16'sd16384;
+                4'd13: circle16_vy = -16'sd15137;
+                4'd14: circle16_vy = -16'sd11585;
+                default: circle16_vy = -16'sd6270;
+            endcase
+        end
+    endfunction
+
+    function signed [15:0] circle20_vx;
+        input [4:0] idx;
+        begin
+            case (idx)
+                5'd0:  circle20_vx =  16'sd19661;
+                5'd1:  circle20_vx =  16'sd18700;
+                5'd2:  circle20_vx =  16'sd15905;
+                5'd3:  circle20_vx =  16'sd11557;
+                5'd4:  circle20_vx =  16'sd6075;
+                5'd5:  circle20_vx =  16'sd0;
+                5'd6:  circle20_vx = -16'sd6075;
+                5'd7:  circle20_vx = -16'sd11557;
+                5'd8:  circle20_vx = -16'sd15905;
+                5'd9:  circle20_vx = -16'sd18700;
+                5'd10: circle20_vx = -16'sd19661;
+                5'd11: circle20_vx = -16'sd18700;
+                5'd12: circle20_vx = -16'sd15905;
+                5'd13: circle20_vx = -16'sd11557;
+                5'd14: circle20_vx = -16'sd6075;
+                5'd15: circle20_vx =  16'sd0;
+                5'd16: circle20_vx =  16'sd6075;
+                5'd17: circle20_vx =  16'sd11557;
+                5'd18: circle20_vx =  16'sd15905;
+                default: circle20_vx = 16'sd18700;
+            endcase
+        end
+    endfunction
+
+    function signed [15:0] circle20_vy;
+        input [4:0] idx;
+        begin
+            case (idx)
+                5'd0:  circle20_vy =  16'sd0;
+                5'd1:  circle20_vy =  16'sd6075;
+                5'd2:  circle20_vy =  16'sd11557;
+                5'd3:  circle20_vy =  16'sd15905;
+                5'd4:  circle20_vy =  16'sd18700;
+                5'd5:  circle20_vy =  16'sd19661;
+                5'd6:  circle20_vy =  16'sd18700;
+                5'd7:  circle20_vy =  16'sd15905;
+                5'd8:  circle20_vy =  16'sd11557;
+                5'd9:  circle20_vy =  16'sd6075;
+                5'd10: circle20_vy =  16'sd0;
+                5'd11: circle20_vy = -16'sd6075;
+                5'd12: circle20_vy = -16'sd11557;
+                5'd13: circle20_vy = -16'sd15905;
+                5'd14: circle20_vy = -16'sd18700;
+                5'd15: circle20_vy = -16'sd19661;
+                5'd16: circle20_vy = -16'sd18700;
+                5'd17: circle20_vy = -16'sd15905;
+                5'd18: circle20_vy = -16'sd11557;
+                default: circle20_vy = -16'sd6075;
+            endcase
+        end
+    endfunction
+
+    function signed [19:0] qed_fx;
+        input [2:0] idx;
+        begin
+            case (idx)
+                3'd0: qed_fx = $signed({1'b0, 10'd128, 6'b0});
+                3'd1: qed_fx = $signed({1'b0, 10'd320, 6'b0});
+                3'd2: qed_fx = $signed({1'b0, 10'd224, 6'b0});
+                3'd3: qed_fx = $signed({1'b0, 10'd92,  6'b0});
+                3'd4: qed_fx = $signed({1'b0, 10'd356, 6'b0});
+                3'd5: qed_fx = $signed({1'b0, 10'd160, 6'b0});
+                default: qed_fx = $signed({1'b0, 10'd288, 6'b0});
+            endcase
+        end
+    endfunction
+
+    function signed [19:0] qed_fy;
+        input [2:0] idx;
+        begin
+            case (idx)
+                3'd0: qed_fy = $signed({1'b0, 10'd76,  6'b0});
+                3'd1: qed_fy = $signed({1'b0, 10'd76,  6'b0});
+                3'd2: qed_fy = $signed({1'b0, 10'd116, 6'b0});
+                3'd3: qed_fy = $signed({1'b0, 10'd136, 6'b0});
+                3'd4: qed_fy = $signed({1'b0, 10'd136, 6'b0});
+                3'd5: qed_fy = $signed({1'b0, 10'd166, 6'b0});
+                default: qed_fy = $signed({1'b0, 10'd166, 6'b0});
+            endcase
+        end
+    endfunction
+
+    function is_mod6_scatter;
+        input [8:0] t;
+        begin
+            case (t)
+                9'd0, 9'd6, 9'd12, 9'd18, 9'd24, 9'd30, 9'd36,
+                9'd42, 9'd48, 9'd54, 9'd60, 9'd66, 9'd72, 9'd78:
+                    is_mod6_scatter = 1'b1;
+                default:
+                    is_mod6_scatter = 1'b0;
+            endcase
+        end
+    endfunction
+
+    function is_phase3_aim_shot;
+        input [8:0] t;
+        begin
+            case (t)
+                9'd110, 9'd120, 9'd130, 9'd140, 9'd150, 9'd160:
+                    is_phase3_aim_shot = 1'b1;
+                default:
+                    is_phase3_aim_shot = 1'b0;
+            endcase
+        end
+    endfunction
+
+    function [8:0] phase_last_timer;
+        input [2:0] phase;
+        begin
+            case (phase)
+                3'd1: phase_last_timer = 9'd119;
+                3'd2: phase_last_timer = 9'd89;
+                3'd3: phase_last_timer = 9'd239;
+                3'd4: phase_last_timer = 9'd7;
+                3'd5: phase_last_timer = 9'd59;
+                3'd6: phase_last_timer = 9'd59;
+                default: phase_last_timer = 9'd59;
+            endcase
+        end
+    endfunction
+
+    // 自机狙单位向量 (归一化结果, Q14) 直接用于旋转矩阵, 不再用旧的 aim_scale。
+    // spin 向量: CORDIC 满幅 16384=1.0px, ×1.5 -> 3.0px (阶段4 飞刀 / 阶段3 散弹基准速度)
+    wire signed [15:0] spin_vx     = i_vx_raw + (i_vx_raw >>> 1);
+    wire signed [15:0] spin_vy     = i_vy_raw + (i_vy_raw >>> 1);
+    wire [2:0] cross_idx = {spawn_idx[1:0], 1'b0};
+    wire [2:0] scatter_idx = spawn_wave[2:0] + {spawn_idx[1:0], 1'b0};
+    wire [4:0] ring16_idx = spawn_idx[3:0];
+
+    reg [4:0] w_spawn_count;
+    always @(*) begin
+        w_spawn_count = 5'd0;
+        if (i_fire_en) begin
+            case (i_pattern_phase)
+                // 露米娅夜符: 120 帧循环，左右偏置的 5 发自机狙扇形
+                3'd1: begin
+                    if (pattern_timer == 9'd0 || pattern_timer == 9'd15 ||
+                        pattern_timer == 9'd60 || pattern_timer == 9'd75)
+                        w_spawn_count = 5'd5;
+                end
+
+                // 琪露诺一非: 两波 3 发自机狙 + 40 帧间隔 16 发圆环
+                3'd2: begin
+                    if (pattern_timer == 9'd0 || pattern_timer == 9'd12)
+                        w_spawn_count = 5'd3;
+                    else if (pattern_timer == 9'd39 || pattern_timer == 9'd79)
+                        w_spawn_count = 5'd16;
+                end
+
+                // 琪露诺完美冻结: 前 80 帧散弹，110~160 帧精确单发
+                3'd3: begin
+                    if (pattern_timer < 9'd80 && is_mod6_scatter(pattern_timer))
+                        w_spawn_count = 5'd3;
+                    else if (is_phase3_aim_shot(pattern_timer))
+                        w_spawn_count = 5'd1;
+                end
+
+                // 蕾米莉亚三非: 每 8 帧双重十字，共 8 发
+                3'd4: begin
+                    if (pattern_timer == 9'd0)
+                        w_spawn_count = 5'd8;
+                end
+
+                // 芙兰朵露一非: 60 帧一组，间隔 10 帧的双 20 发圆环
+                3'd5: begin
+                    if (pattern_timer == 9'd0 || pattern_timer == 9'd10)
+                        w_spawn_count = 5'd20;
+                end
+
+                // Q.E.D. 495 波纹: 7 个固定生成点轮换，每 60 帧 12 发反弹圆环
+                3'd6: begin
+                    if (pattern_timer == 9'd0)
+                        w_spawn_count = 5'd12;
+                end
+                default: w_spawn_count = 5'd0;
+            endcase
+        end
+    end
+
+    reg signed [19:0] w_spawn_x, w_spawn_y;
+    reg signed [17:0] w_spawn_vx, w_spawn_vy;
+    reg [1:0] w_spawn_mode;
+    reg w_spawn_freezable;
+    reg signed [3:0] fan_off;
+
+    always @(*) begin
+        w_spawn_x = boss_fx;
+        w_spawn_y = boss_fy;
+        w_spawn_vx = spin_vx;
+        w_spawn_vy = spin_vy;
+        w_spawn_mode = MODE_NORMAL;
+        w_spawn_freezable = 1'b0;
+        fan_off = 4'sd0;
+
+        case (i_pattern_phase)
+        3'd1: begin
+            // 露米娅夜符: count1=5, angle2=0.15, speed=3.0 (speed_half=6)。
+            // Python 角度序列 base = {0, -0.15, +0.15, -0.30, +0.30} (idx 0..4),
+            // 再叠加 angle1: cycle 0/15 -> +0.15(左偏); cycle 60/75 -> -0.15(右偏)。
+            if (spawn_timer == 9'd0 || spawn_timer == 9'd15) begin
+                case (spawn_idx)            // +0.15 偏置
+                    5'd0: fan_off =  4'sd1;
+                    5'd1: fan_off =  4'sd0;
+                    5'd2: fan_off =  4'sd2;
+                    5'd3: fan_off = -4'sd1;
+                    default: fan_off = 4'sd3;
+                endcase
+            end else begin
+                case (spawn_idx)            // -0.15 偏置
+                    5'd0: fan_off = -4'sd1;
+                    5'd1: fan_off = -4'sd2;
+                    5'd2: fan_off =  4'sd0;
+                    5'd3: fan_off = -4'sd3;
+                    default: fan_off = 4'sd1;
+                endcase
+            end
+            w_spawn_vx = aimed_vx(r_aim_ux, r_aim_uy, fan_off, 4'd6);
+            w_spawn_vy = aimed_vy(r_aim_ux, r_aim_uy, fan_off, 4'd6);
+        end
+
+        3'd2: begin
+            if (spawn_total == 5'd16) begin
+                // 16 发圆环, speed=2.0, circle16 表幅值 16384=2.0px, 本来就对。
+                w_spawn_vx = circle16_vx(ring16_idx);
+                w_spawn_vy = circle16_vy(ring16_idx);
+            end else begin
+                // 自机狙 3 发: count1=3, angle2=0.32, speed=3.5 (speed_half=7)。
+                // base = {0, -0.32, +0.32} -> code {0, -4, +4}。
+                case (spawn_idx)
+                    5'd0: fan_off =  4'sd0;
+                    5'd1: fan_off = -4'sd4;
+                    default: fan_off = 4'sd4;
+                endcase
+                w_spawn_vx = aimed_vx(r_aim_ux, r_aim_uy, fan_off, 4'd7);
+                w_spawn_vy = aimed_vy(r_aim_ux, r_aim_uy, fan_off, 4'd7);
+            end
+        end
+
+        3'd3: begin
+            if (spawn_total == 5'd1) begin
+                // 自机流弹: 单发直射, speed=4.5 (speed_half=9), code=0。
+                w_spawn_vx = aimed_vx(r_aim_ux, r_aim_uy, 4'sd0, 4'd9);
+                w_spawn_vy = aimed_vy(r_aim_ux, r_aim_uy, 4'sd0, 4'd9);
+                w_spawn_freezable = 1'b0;
+            end else begin
+                // 散弹: 硬件无随机数, 用 spin(已×1.5=3.0px) 经 dir8 转 8 方向随时间旋转近似。
+                w_spawn_vx = dir8_vx(scatter_idx, spin_vx, spin_vy);
+                w_spawn_vy = dir8_vy(scatter_idx, spin_vx, spin_vy);
+                w_spawn_freezable = 1'b1;
+            end
+        end
+
+        3'd4: begin
+            // 蕾米莉亚三非: 双重十字, 每重 4 发 (90° 间隔), speed=3.0 (spin 已×1.5)。
+            // 第一重沿 spin 方向; 第二重精确错位 +0.25rad。旋转由顶层 r_angle_step 每帧累加。
+            if (spawn_idx < 5'd4) begin
+                w_spawn_vx = dir8_vx(cross_idx, spin_vx, spin_vy);
+                w_spawn_vy = dir8_vy(cross_idx, spin_vx, spin_vy);
+            end else begin
+                w_spawn_vx = dir8_vx(cross_idx, rot025_vx(spin_vx, spin_vy),
+                                                rot025_vy(spin_vx, spin_vy));
+                w_spawn_vy = dir8_vy(cross_idx, rot025_vx(spin_vx, spin_vy),
+                                                rot025_vy(spin_vx, spin_vy));
+            end
+        end
+
+        3'd5: begin
+            w_spawn_vx = circle20_vx(spawn_idx);
+            w_spawn_vy = circle20_vy(spawn_idx);
+        end
+
+        3'd6: begin
+            w_spawn_x = qed_fx(spawn_qed_point);
+            w_spawn_y = qed_fy(spawn_qed_point);
+            w_spawn_vx = circle12_vx(spawn_idx);
+            w_spawn_vy = circle12_vy(spawn_idx);
+            w_spawn_mode = MODE_BOUNCE;
+        end
+        endcase
+    end
+
+    // ==========================================
+    // 3. GPU 管线状态机控制
+    // ==========================================
+    always @(posedge i_clk_25M or negedge i_rst_n) begin
+        if (!i_rst_n) begin
+            state <= S_CLEAR; clr_addr <= 0;
+            ptr <= 0; spawn_ptr <= 0; spawn_scan_cnt <= 0;
+            spawn_cnt <= 0; spawn_total <= 0; spawn_timer <= 0;
+            pattern_timer <= 0; r_phase <= 0; qed_point_idx <= 0; spawn_qed_point <= 0;
+            spawn_wave <= 0; fire_wave <= 0; px_cnt <= 0;
+            b_act <= 0; b_grazed <= 0; b_freezable <= 0; b_bounced <= 0;
+            vram_we <= 0; o_hit_event <= 0; o_graze_event <= 0;
+        end else begin
+            vram_we <= 0;
+
+            if (i_clear || i_pattern_phase != r_phase) begin
+                state <= S_CLEAR; clr_addr <= 0;
+                ptr <= 0; spawn_ptr <= 0; spawn_scan_cnt <= 0;
+                spawn_cnt <= 0; spawn_total <= 0; spawn_timer <= 0;
+                pattern_timer <= 0; r_phase <= i_pattern_phase; qed_point_idx <= 0; spawn_qed_point <= 0;
+                spawn_wave <= 0; fire_wave <= 0; px_cnt <= 0;
+                b_act <= 0; b_grazed <= 0; b_freezable <= 0; b_bounced <= 0;
+                o_hit_event <= 0; o_graze_event <= 0;
+            end else begin
+                case(state)
+                S_CLEAR: begin
+                    vram_we <= 1; vram_waddr <= clr_addr; vram_wdata <= 0;
+                    if (clr_addr == VRAM_DEPTH-1) begin
+                        state <= S_IDLE; clr_addr <= 0;
+                    end else begin
+                        clr_addr <= clr_addr + 1'b1;
+                    end
+                end
+
+                S_IDLE: begin
+                    if (i_frame_pulse) begin
+                        state <= S_SPAWN; ptr <= 0;
+                        spawn_scan_cnt <= 0;
+                        spawn_cnt <= w_spawn_count;
+                        spawn_total <= w_spawn_count;
+                        spawn_timer <= pattern_timer;
+                        spawn_qed_point <= qed_point_idx;
+
+                        if (w_spawn_count != 0) begin
+                            spawn_wave <= fire_wave;
+                            fire_wave <= fire_wave + 1'b1;
+                            if (i_pattern_phase == 3'd6)
+                                qed_point_idx <= (qed_point_idx == 3'd6) ? 3'd0 : qed_point_idx + 1'b1;
+                        end
+
+                        if (i_fire_en) begin
+                            if (pattern_timer >= phase_last_timer(i_pattern_phase))
+                                pattern_timer <= 0;
+                            else
+                                pattern_timer <= pattern_timer + 1'b1;
+                        end
+
+                        o_hit_event <= 0; o_graze_event <= 0;
+                    end
+                end
+
+                S_SPAWN: begin
+                    if (spawn_cnt > 0) begin
+                        if (!b_act[spawn_ptr]) begin
+                            b_act[spawn_ptr] <= 1'b1;
+                            b_grazed[spawn_ptr] <= 1'b0;
+                            b_freezable[spawn_ptr] <= w_spawn_freezable;
+                            b_bounced[spawn_ptr] <= 1'b0;
+                            b_x[spawn_ptr] <= w_spawn_x;
+                            b_y[spawn_ptr] <= w_spawn_y;
+                            b_vx[spawn_ptr] <= w_spawn_vx;
+                            b_vy[spawn_ptr] <= w_spawn_vy;
+                            b_mode[spawn_ptr] <= w_spawn_mode;
+
+                            spawn_ptr <= spawn_ptr + 1'b1;
+                            spawn_cnt <= spawn_cnt - 1'b1;
+                            spawn_scan_cnt <= 0;
+                        end else if (spawn_scan_cnt == N_BULLETS-1) begin
+                            spawn_cnt <= 0;
+                            spawn_scan_cnt <= 0;
+                        end else begin
+                            spawn_ptr <= spawn_ptr + 1'b1;
+                            spawn_scan_cnt <= spawn_scan_cnt + 1'b1;
+                        end
+                    end else begin
+                        state <= S_ERASE; ptr <= 0; px_cnt <= 0; spawn_scan_cnt <= 0;
+                    end
+                end
+
+                S_ERASE: begin
+                    if (b_act[ptr]) begin
+                        if (px_valid) begin vram_we <= 1; vram_waddr <= px_addr; vram_wdata <= 0; end
+                        if (px_cnt == 4'd15) begin
+                            px_cnt <= 0;
+                            if (ptr == N_BULLETS-1) begin state <= S_UPDATE; ptr <= 0; end
+                            else ptr <= ptr + 1'b1;
+                        end else px_cnt <= px_cnt + 1'b1;
+                    end else begin
+                        if (ptr == N_BULLETS-1) begin state <= S_UPDATE; ptr <= 0; end
+                        else ptr <= ptr + 1'b1;
+                    end
+                end
+
+                S_UPDATE: begin
+                    if (b_act[ptr]) begin
+                        if (i_pattern_phase == 3'd3 && spawn_timer == 9'd100 && b_freezable[ptr]) begin
+                            b_mode[ptr] <= MODE_FREEZE;
+                            b_vx[ptr] <= 16'sd0;
+                            b_vy[ptr] <= 16'sd0;
+                        end else if (i_pattern_phase == 3'd3 && spawn_timer == 9'd200 && b_mode[ptr] == MODE_FREEZE) begin
+                            b_mode[ptr] <= MODE_ACCEL;
+                            b_freezable[ptr] <= 1'b0;
+                            b_vx[ptr] <= circle16_vx(ptr[3:0]) >>> 3;
+                            b_vy[ptr] <= circle16_vy(ptr[3:0]) >>> 3;
+                        end else if (b_mode[ptr] != MODE_FREEZE) begin
+                            if (b_mode[ptr] == MODE_ACCEL) begin
+                                b_vx[ptr] <= b_vx[ptr] + (circle16_vx(ptr[3:0]) >>> 6);
+                                b_vy[ptr] <= b_vy[ptr] + (circle16_vy(ptr[3:0]) >>> 6);
+                            end
+
+                            b_x[ptr] <= b_x[ptr] + ($signed(b_vx[ptr]) >>> 7);
+                            b_y[ptr] <= b_y[ptr] + ($signed(b_vy[ptr]) >>> 7);
+
+                            if (int_x > px+10 && int_x < px+22 && int_y > py+18 && int_y < py+30) begin
+                                if (!i_player_inv) o_hit_event <= 1'b1;
+                                b_act[ptr] <= 1'b0;
+                            end else if (int_x > px && int_x < px+32 && int_y > py && int_y < py+48) begin
+                                if (!b_grazed[ptr]) begin
+                                    o_graze_event <= 1'b1;
+                                    b_grazed[ptr] <= 1'b1;
+                                end
+                            end
+
+                            if (b_mode[ptr] == MODE_BOUNCE) begin
+                                if (((int_x <= 32 && b_vx[ptr] < 0) || (int_x >= 412 && b_vx[ptr] > 0) ||
+                                     (int_y <= 16 && b_vy[ptr] < 0)) && !b_bounced[ptr]) begin
+                                    if ((int_x <= 32 && b_vx[ptr] < 0) || (int_x >= 412 && b_vx[ptr] > 0))
+                                        b_vx[ptr] <= -b_vx[ptr];
+                                    if (int_y <= 16 && b_vy[ptr] < 0)
+                                        b_vy[ptr] <= -b_vy[ptr];
+                                    b_bounced[ptr] <= 1'b1;
+                                end else if (((int_x <= 32 && b_vx[ptr] < 0) || (int_x >= 412 && b_vx[ptr] > 0) ||
+                                             (int_y <= 16 && b_vy[ptr] < 0)) && b_bounced[ptr]) begin
+                                    b_mode[ptr] <= MODE_NORMAL;
+                                end
+
+                                if (int_y > 470 || int_x < 8 || int_x > 440)
+                                    b_act[ptr] <= 1'b0;
+                            end else begin
+                                if (int_x < 24 || int_x > 424 || int_y < 8 || int_y > 470)
+                                    b_act[ptr] <= 1'b0;
+                            end
+                        end
+                    end
+                    if (ptr == N_BULLETS-1) begin state <= S_DRAW; ptr <= 0; px_cnt <= 0; end
+                    else ptr <= ptr + 1'b1;
+                end
+
+                S_DRAW: begin
+                    if (b_act[ptr]) begin
+                        // bit0=有子弹; bit1=冻结态(MODE_FREEZE), 顶层据此上白色
+                        if (px_valid) begin
+                            vram_we <= 1; vram_waddr <= px_addr;
+                            vram_wdata <= {(b_mode[ptr] == MODE_FREEZE), 1'b1};
+                        end
+                        if (px_cnt == 4'd15) begin
+                            px_cnt <= 0;
+                            if (ptr == N_BULLETS-1) begin state <= S_IDLE; ptr <= 0; end
+                            else ptr <= ptr + 1'b1;
+                        end else px_cnt <= px_cnt + 1'b1;
+                    end else begin
+                        if (ptr == N_BULLETS-1) begin state <= S_IDLE; ptr <= 0; end
+                        else ptr <= ptr + 1'b1;
+                    end
+                end
+                endcase
+            end
+        end
+    end
+endmodule

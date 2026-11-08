@@ -2,10 +2,10 @@
 # Vivado v2019.1 (64-bit)
 # SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
 # IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
-# Start of session at: Thu Nov  5 16:05:29 2026
-# Process ID: 30976
+# Start of session at: Mon Nov  9 00:36:25 2026
+# Process ID: 39220
 # Current directory: E:/FPGA/FPGA_project/FPGA_project
-# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent13360 E:\FPGA\FPGA_project\FPGA_project\FPGA_project.xpr
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent18156 E:\FPGA\FPGA_project\FPGA_project\FPGA_project.xpr
 # Log file: E:/FPGA/FPGA_project/FPGA_project/vivado.log
 # Journal file: E:/FPGA/FPGA_project/FPGA_project\vivado.jou
 #-----------------------------------------------------------
@@ -17,16 +17,6 @@ INFO: [IP_Flow 19-234] Refreshing IP repositories
 INFO: [IP_Flow 19-1700] Loaded user IP repository 'e:/FPGA/FPGA_project/FPGA_project/vendor_ip'.
 INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'E:/vivado/Vivado/2019.1/data/ip'.
 update_compile_order -fileset sources_1
-reset_run synth_1
-launch_runs synth_1 -jobs 12
-[Thu Nov  5 16:08:21 2026] Launched synth_1...
-Run output will be captured here: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/synth_1/runme.log
-launch_runs impl_1 -jobs 12
-[Thu Nov  5 16:09:25 2026] Launched impl_1...
-Run output will be captured here: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/runme.log
-launch_runs impl_1 -to_step write_bitstream -jobs 12
-[Thu Nov  5 16:11:18 2026] Launched impl_1...
-Run output will be captured here: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/runme.log
 open_hw
 connect_hw_server
 INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
@@ -40,48 +30,14 @@ INFO: [Labtools 27-2221] Launch Output:
 
 open_hw_target
 INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Digilent/210512180081
-open_hw_target: Time (s): cpu = 00:00:04 ; elapsed = 00:00:07 . Memory (MB): peak = 1899.840 ; gain = 1110.105
-set_property PROGRAM.FILE {E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file.bit} [get_hw_devices xc7z020_1]
+set_property PROGRAM.FILE {E:/FPGA/FPGA_project/FPGA_project/hdmi_text_1080p30.bit} [get_hw_devices xc7z020_1]
 current_hw_device [get_hw_devices xc7z020_1]
 refresh_hw_device -update_hw_probes false [lindex [get_hw_devices xc7z020_1] 0]
 INFO: [Labtools 27-1435] Device xc7z020 (JTAG device index = 1) is not programmed (DONE status = 0).
 set_property PROBES.FILE {} [get_hw_devices xc7z020_1]
 set_property FULL_PROBES.FILE {} [get_hw_devices xc7z020_1]
-set_property PROGRAM.FILE {E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file.bit} [get_hw_devices xc7z020_1]
+set_property PROGRAM.FILE {E:/FPGA/FPGA_project/FPGA_project/touhou_ax7020.bit} [get_hw_devices xc7z020_1]
 program_hw_devices [get_hw_devices xc7z020_1]
 INFO: [Labtools 27-3164] End of startup status: HIGH
 refresh_hw_device [lindex [get_hw_devices xc7z020_1] 0]
 INFO: [Labtools 27-1434] Device xc7z020 (JTAG device index = 1) is programmed with a design that has no supported debug core(s) in it.
-set_property PROBES.FILE {} [get_hw_devices xc7z020_1]
-set_property FULL_PROBES.FILE {} [get_hw_devices xc7z020_1]
-set_property PROGRAM.FILE {E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file.bit} [get_hw_devices xc7z020_1]
-program_hw_devices [get_hw_devices xc7z020_1]
-INFO: [Labtools 27-3164] End of startup status: HIGH
-refresh_hw_device [lindex [get_hw_devices xc7z020_1] 0]
-INFO: [Labtools 27-1434] Device xc7z020 (JTAG device index = 1) is programmed with a design that has no supported debug core(s) in it.
-ERROR: [Labtoolstcl 44-513] HW Target shutdown. Closing target: localhost:3121/xilinx_tcf/Digilent/210512180081
-reset_run synth_1
-WARNING: [Vivado 12-1017] Problems encountered:
-1. Failed to delete one or more files in run directory E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/synth_1
-
-launch_runs synth_1 -jobs 12
-[Thu Nov  5 16:29:08 2026] Launched synth_1...
-Run output will be captured here: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/synth_1/runme.log
-launch_runs impl_1 -jobs 12
-[Thu Nov  5 16:30:10 2026] Launched impl_1...
-Run output will be captured here: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/runme.log
-launch_runs impl_1 -to_step write_bitstream -jobs 12
-[Thu Nov  5 16:32:54 2026] Launched impl_1...
-Run output will be captured here: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/runme.log
-INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Digilent/210512180081
-WARNING: [Labtoolstcl 44-129] No matching hw_ila_data was found.
-INFO: [Labtools 27-1435] Device xc7z020 (JTAG device index = 1) is not programmed (DONE status = 0).
-WARNING: [Labtoolstcl 44-129] No matching hw_ila_data was found.
-set_property PROBES.FILE {} [get_hw_devices xc7z020_1]
-set_property FULL_PROBES.FILE {} [get_hw_devices xc7z020_1]
-set_property PROGRAM.FILE {E:/FPGA/FPGA_project/FPGA_project/hdmi_text_1080p30.bit} [get_hw_devices xc7z020_1]
-program_hw_devices [get_hw_devices xc7z020_1]
-INFO: [Labtools 27-3164] End of startup status: HIGH
-refresh_hw_device [lindex [get_hw_devices xc7z020_1] 0]
-INFO: [Labtools 27-1434] Device xc7z020 (JTAG device index = 1) is programmed with a design that has no supported debug core(s) in it.
-ERROR: [Labtoolstcl 44-513] HW Target shutdown. Closing target: localhost:3121/xilinx_tcf/Digilent/210512180081

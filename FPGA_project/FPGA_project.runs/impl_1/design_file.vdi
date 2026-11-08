@@ -2,8 +2,8 @@
 # Vivado v2019.1 (64-bit)
 # SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
 # IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
-# Start of session at: Thu Nov  5 16:30:20 2026
-# Process ID: 26688
+# Start of session at: Sun Nov  8 19:03:12 2026
+# Process ID: 39268
 # Current directory: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1
 # Command line: vivado.exe -log design_file.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source design_file.tcl -notrace
 # Log file: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file.vdi
@@ -17,7 +17,7 @@ Command: link_design -top design_file -part xc7z020clg400-2
 Design is defaulting to srcset: sources_1
 Design is defaulting to constrset: constrs_1
 INFO: [Device 21-403] Loading part xc7z020clg400-2
-INFO: [Netlist 29-17] Analyzing 28 Unisim elements for replacement
+INFO: [Netlist 29-17] Analyzing 2456 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-479] Netlist was created with Vivado 2019.1
 INFO: [Project 1-570] Preparing netlist for logic optimization
@@ -28,19 +28,19 @@ Finished Parsing XDC File [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/s
 Parsing XDC File [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.xdc] for cell 'clocks/inst'
 INFO: [Timing 38-35] Done setting XDC timing constraints. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.xdc:57]
 INFO: [Timing 38-2] Deriving generated clocks [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.xdc:57]
-get_clocks: Time (s): cpu = 00:00:20 ; elapsed = 00:00:23 . Memory (MB): peak = 1258.793 ; gain = 575.738
+get_clocks: Time (s): cpu = 00:00:05 ; elapsed = 00:00:06 . Memory (MB): peak = 1266.926 ; gain = 555.633
 Finished Parsing XDC File [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.xdc] for cell 'clocks/inst'
 Parsing XDC File [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/constrs_1/new/constrains_file.xdc]
 WARNING: [Constraints 18-619] A clock with name 'sys_clk' already exists, overwriting the previous clock with the same name. [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/constrs_1/new/constrains_file.xdc:3]
 Finished Parsing XDC File [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/constrs_1/new/constrains_file.xdc]
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1258.793 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1268.938 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
 12 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
 link_design completed successfully
-link_design: Time (s): cpu = 00:00:34 ; elapsed = 00:00:42 . Memory (MB): peak = 1258.793 ; gain = 960.559
+link_design: Time (s): cpu = 00:00:09 ; elapsed = 00:00:12 . Memory (MB): peak = 1268.938 ; gain = 969.594
 Command: opt_design
 Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
 INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
@@ -51,55 +51,55 @@ INFO: [DRC 23-27] Running DRC with 2 threads
 INFO: [Project 1-461] DRC finished with 0 Errors
 INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
 
-Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1258.793 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.485 . Memory (MB): peak = 1268.938 ; gain = 0.000
 
 Starting Cache Timing Information Task
 INFO: [Timing 38-35] Done setting XDC timing constraints.
-Ending Cache Timing Information Task | Checksum: 1db3b96f3
+Ending Cache Timing Information Task | Checksum: 22b395e3e
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.058 . Memory (MB): peak = 1277.297 ; gain = 18.504
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.297 . Memory (MB): peak = 1276.883 ; gain = 7.945
 
 Starting Logic Optimization Task
 
 Phase 1 Retarget
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
 INFO: [Opt 31-49] Retargeted 0 cell(s).
-Phase 1 Retarget | Checksum: 1be4a2c6d
+Phase 1 Retarget | Checksum: 210ee18f0
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.036 . Memory (MB): peak = 1405.191 ; gain = 0.000
-INFO: [Opt 31-389] Phase Retarget created 0 cells and removed 3 cells
-INFO: [Opt 31-1021] In phase Retarget, 1 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.400 . Memory (MB): peak = 1410.973 ; gain = 0.043
+INFO: [Opt 31-389] Phase Retarget created 27 cells and removed 95 cells
+INFO: [Opt 31-1021] In phase Retarget, 5 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
 
 Phase 2 Constant propagation
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Phase 2 Constant propagation | Checksum: 1be4a2c6d
+Phase 2 Constant propagation | Checksum: 2afc78316
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.043 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.462 . Memory (MB): peak = 1410.973 ; gain = 0.043
 INFO: [Opt 31-389] Phase Constant propagation created 0 cells and removed 0 cells
 
 Phase 3 Sweep
-Phase 3 Sweep | Checksum: 21a545cb7
+Phase 3 Sweep | Checksum: 2c3ece537
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.051 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.588 . Memory (MB): peak = 1410.973 ; gain = 0.043
 INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 0 cells
 
 Phase 4 BUFG optimization
-Phase 4 BUFG optimization | Checksum: 21a545cb7
+Phase 4 BUFG optimization | Checksum: 2c3ece537
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.062 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.733 . Memory (MB): peak = 1410.973 ; gain = 0.043
 INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
 
 Phase 5 Shift Register Optimization
 INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
-Phase 5 Shift Register Optimization | Checksum: 21a545cb7
+Phase 5 Shift Register Optimization | Checksum: 2c3ece537
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.069 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.820 . Memory (MB): peak = 1410.973 ; gain = 0.043
 INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
 
 Phase 6 Post Processing Netlist
-Phase 6 Post Processing Netlist | Checksum: 21a545cb7
+Phase 6 Post Processing Netlist | Checksum: 2c3ece537
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.073 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.852 . Memory (MB): peak = 1410.973 ; gain = 0.043
 INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
 Opt_design Change Summary
 =========================
@@ -108,7 +108,7 @@ Opt_design Change Summary
 -------------------------------------------------------------------------------------------------------------------------
 |  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
 -------------------------------------------------------------------------------------------------------------------------
-|  Retarget                     |               0  |               3  |                                              1  |
+|  Retarget                     |              27  |              95  |                                              5  |
 |  Constant propagation         |               0  |               0  |                                              0  |
 |  Sweep                        |               0  |               0  |                                              0  |
 |  BUFG optimization            |               0  |               0  |                                              0  |
@@ -120,38 +120,62 @@ Opt_design Change Summary
 
 Starting Connectivity Check Task
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1405.191 ; gain = 0.000
-Ending Logic Optimization Task | Checksum: dee104e7
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.013 . Memory (MB): peak = 1410.973 ; gain = 0.000
+Ending Logic Optimization Task | Checksum: 1e1b39240
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.082 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.970 . Memory (MB): peak = 1410.973 ; gain = 0.043
 
 Starting Power Optimization Task
 INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
-Ending Power Optimization Task | Checksum: dee104e7
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=4.250 | TNS=0.000 |
+Running Vector-less Activity Propagation...
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.010 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 39 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 6 WE to EN ports
+Number of BRAM Ports augmented: 8 newly gated: 11 Total Ports: 78
+Number of Flops added for Enable Generation: 1
+
+Ending PowerOpt Patch Enables Task | Checksum: 1cc0ebeff
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.114 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Ending Power Optimization Task | Checksum: 1cc0ebeff
+
+Time (s): cpu = 00:00:07 ; elapsed = 00:00:04 . Memory (MB): peak = 1672.840 ; gain = 261.867
 
 Starting Final Cleanup Task
-Ending Final Cleanup Task | Checksum: dee104e7
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Starting Logic Optimization Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Logic Optimization Task | Checksum: 117f333f5
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.713 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Ending Final Cleanup Task | Checksum: 117f333f5
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Starting Netlist Obfuscation Task
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1405.191 ; gain = 0.000
-Ending Netlist Obfuscation Task | Checksum: dee104e7
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 117f333f5
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
 INFO: [Common 17-83] Releasing license: Implementation
-30 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+37 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
 opt_design completed successfully
-opt_design: Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 1405.191 ; gain = 146.398
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1405.191 ; gain = 0.000
+opt_design: Time (s): cpu = 00:00:12 ; elapsed = 00:00:09 . Memory (MB): peak = 1672.840 ; gain = 403.902
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 1672.840 ; gain = 0.000
 INFO: [Timing 38-480] Writing timing data to binary archive.
 Writing placer database...
 Writing XDEF routing.
 Writing XDEF routing logical nets.
 Writing XDEF routing special nets.
-Write XDEF Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.050 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Write XDEF Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.026 . Memory (MB): peak = 1672.840 ; gain = 0.000
 INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file_opt.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_drc -file design_file_drc_opted.rpt -pb design_file_drc_opted.pb -rpx design_file_drc_opted.rpx
 Command: report_drc -file design_file_drc_opted.rpt -pb design_file_drc_opted.pb -rpx design_file_drc_opted.rpx
@@ -167,7 +191,28 @@ INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
 INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
 Running DRC as a precondition to command place_design
 INFO: [DRC 23-27] Running DRC with 2 threads
-INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+WARNING: [DRC CHECK-3] Report rule limit reached: REQP-1839 rule limit reached: 20 violations have been found.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_0 has an input control pin game/u_gpu_ebul/vram_reg_0_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_0_ENARDEN_cooolgate_en_sig_5) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_0 has an input control pin game/u_gpu_ebul/vram_reg_0_0/WEA[0] (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_1 has an input control pin game/u_gpu_ebul/vram_reg_0_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_1_ENARDEN_cooolgate_en_sig_6) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_1 has an input control pin game/u_gpu_ebul/vram_reg_0_1/WEA[0] (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_1_0 has an input control pin game/u_gpu_ebul/vram_reg_1_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_1_1 has an input control pin game/u_gpu_ebul/vram_reg_1_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_0 has an input control pin game/u_gpu_ebul/vram_reg_2_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_0_ENARDEN_cooolgate_en_sig_7) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_0 has an input control pin game/u_gpu_ebul/vram_reg_2_0/WEA[0] (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_1 has an input control pin game/u_gpu_ebul/vram_reg_2_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_1_ENARDEN_cooolgate_en_sig_8) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_1 has an input control pin game/u_gpu_ebul/vram_reg_2_1/WEA[0] (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_3_0 has an input control pin game/u_gpu_ebul/vram_reg_3_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_3_1 has an input control pin game/u_gpu_ebul/vram_reg_3_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_0 has an input control pin game/u_gpu_ebul/vram_reg_4_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_0_ENARDEN_cooolgate_en_sig_9) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_0 has an input control pin game/u_gpu_ebul/vram_reg_4_0/WEA[0] (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_1 has an input control pin game/u_gpu_ebul/vram_reg_4_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_1_ENARDEN_cooolgate_en_sig_10) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_1 has an input control pin game/u_gpu_ebul/vram_reg_4_1/WEA[0] (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_5_0 has an input control pin game/u_gpu_ebul/vram_reg_5_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_5_1 has an input control pin game/u_gpu_ebul/vram_reg_5_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_math/m_axis_dout_tdata_reg has an input control pin game/u_math/m_axis_dout_tdata_reg/ADDRARDADDR[13] (net: game/u_math/Q[8]) which is driven by a register (game/r_fire_angle_reg[14]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_math/m_axis_dout_tdata_reg has an input control pin game/u_math/m_axis_dout_tdata_reg/ADDRARDADDR[14] (net: game/u_math/Q[9]) which is driven by a register (game/r_fire_angle_reg[15]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors, 21 Warnings
 INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
 
 Starting Placer Task
@@ -176,37 +221,37 @@ INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 
 Phase 1 Placer Initialization
 
 Phase 1.1 Placer Initialization Netlist Sorting
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1405.191 ; gain = 0.000
-Phase 1.1 Placer Initialization Netlist Sorting | Checksum: d544b960
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: ee4a6137
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.015 . Memory (MB): peak = 1405.191 ; gain = 0.000
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.007 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
 INFO: [Timing 38-35] Done setting XDC timing constraints.
-Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 1289355b7
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 10b92de1c
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1405.191 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.876 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 1.3 Build Placer Netlist Model
-Phase 1.3 Build Placer Netlist Model | Checksum: 1fd0298ab
+Phase 1.3 Build Placer Netlist Model | Checksum: 1da96b56b
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 1.4 Constrain Clocks/Macros
-Phase 1.4 Constrain Clocks/Macros | Checksum: 1fd0298ab
+Phase 1.4 Constrain Clocks/Macros | Checksum: 1da96b56b
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1405.875 ; gain = 0.684
-Phase 1 Placer Initialization | Checksum: 1fd0298ab
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Phase 1 Placer Initialization | Checksum: 1da96b56b
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 2 Global Placement
 
 Phase 2.1 Floorplanning
-Phase 2.1 Floorplanning | Checksum: 1af77a394
+Phase 2.1 Floorplanning | Checksum: 111b82503
 
-Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:03 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 2.2 Global Placement Core
 
@@ -219,7 +264,7 @@ INFO: [Physopt 32-670] No setup violation found.  Shift Register Optimization wa
 INFO: [Physopt 32-670] No setup violation found.  BRAM Register Optimization was not performed.
 INFO: [Physopt 32-949] No candidate nets found for HD net replication
 INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1405.875 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Summary of Physical Synthesis Optimizations
 ============================================
@@ -237,55 +282,55 @@ Summary of Physical Synthesis Optimizations
 ----------------------------------------------------------------------------------------------------------------------------------------
 
 
-Phase 2.2.1 Physical Synthesis In Placer | Checksum: 199220695
+Phase 2.2.1 Physical Synthesis In Placer | Checksum: 19c44ed97
 
-Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 1405.875 ; gain = 0.684
-Phase 2.2 Global Placement Core | Checksum: 160c3f2af
+Time (s): cpu = 00:00:10 ; elapsed = 00:00:07 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Phase 2.2 Global Placement Core | Checksum: 1338ef483
 
-Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 1405.875 ; gain = 0.684
-Phase 2 Global Placement | Checksum: 160c3f2af
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Phase 2 Global Placement | Checksum: 1338ef483
 
-Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 3 Detail Placement
 
 Phase 3.1 Commit Multi Column Macros
-Phase 3.1 Commit Multi Column Macros | Checksum: 1577e5ae2
+Phase 3.1 Commit Multi Column Macros | Checksum: 14accceaa
 
-Time (s): cpu = 00:00:06 ; elapsed = 00:00:05 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:12 ; elapsed = 00:00:08 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 3.2 Commit Most Macros & LUTRAMs
-Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 2404703e0
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 123372de1
 
-Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:09 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 3.3 Area Swap Optimization
-Phase 3.3 Area Swap Optimization | Checksum: 1bf8e9ecd
+Phase 3.3 Area Swap Optimization | Checksum: 140d9a287
 
-Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:09 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 3.4 Pipeline Register Optimization
-Phase 3.4 Pipeline Register Optimization | Checksum: 23898cc09
+Phase 3.4 Pipeline Register Optimization | Checksum: 107b749e0
 
-Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:09 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 3.5 Small Shape Detail Placement
-Phase 3.5 Small Shape Detail Placement | Checksum: 1b88fe56d
+Phase 3.5 Small Shape Detail Placement | Checksum: 1824df0ff
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 3.6 Re-assign LUT pins
-Phase 3.6 Re-assign LUT pins | Checksum: 29a727896
+Phase 3.6 Re-assign LUT pins | Checksum: 2381979f0
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:17 ; elapsed = 00:00:13 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 3.7 Pipeline Register Optimization
-Phase 3.7 Pipeline Register Optimization | Checksum: 21f8065e2
+Phase 3.7 Pipeline Register Optimization | Checksum: 1f56f1a99
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1405.875 ; gain = 0.684
-Phase 3 Detail Placement | Checksum: 21f8065e2
+Time (s): cpu = 00:00:17 ; elapsed = 00:00:13 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Phase 3 Detail Placement | Checksum: 1f56f1a99
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1405.875 ; gain = 0.684
+Time (s): cpu = 00:00:17 ; elapsed = 00:00:13 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 4 Post Placement Optimization and Clean-Up
 
@@ -293,59 +338,59 @@ Phase 4.1 Post Commit Optimization
 INFO: [Timing 38-35] Done setting XDC timing constraints.
 
 Phase 4.1.1 Post Placement Optimization
-Post Placement Optimization Initialization | Checksum: 1b822f019
+Post Placement Optimization Initialization | Checksum: 24d61bbfa
 
 Phase 4.1.1.1 BUFG Insertion
 INFO: [Place 46-56] BUFG insertion identified 0 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to Illegal Netlist: 0.
-Phase 4.1.1.1 BUFG Insertion | Checksum: 1b822f019
+Phase 4.1.1.1 BUFG Insertion | Checksum: 24d61bbfa
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1411.863 ; gain = 6.672
-INFO: [Place 30-746] Post Placement Timing Summary WNS=4.101. For the most accurate timing information please run report_timing.
-Phase 4.1.1 Post Placement Optimization | Checksum: 1d0a8ae4a
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
+INFO: [Place 30-746] Post Placement Timing Summary WNS=4.388. For the most accurate timing information please run report_timing.
+Phase 4.1.1 Post Placement Optimization | Checksum: 252d9e68b
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1411.863 ; gain = 6.672
-Phase 4.1 Post Commit Optimization | Checksum: 1d0a8ae4a
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Phase 4.1 Post Commit Optimization | Checksum: 252d9e68b
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1411.863 ; gain = 6.672
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 4.2 Post Placement Cleanup
-Phase 4.2 Post Placement Cleanup | Checksum: 1d0a8ae4a
+Phase 4.2 Post Placement Cleanup | Checksum: 252d9e68b
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1411.863 ; gain = 6.672
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 4.3 Placer Reporting
-Phase 4.3 Placer Reporting | Checksum: 1d0a8ae4a
+Phase 4.3 Placer Reporting | Checksum: 252d9e68b
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1411.863 ; gain = 6.672
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 4.4 Final Placement Cleanup
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1411.863 ; gain = 0.000
-Phase 4.4 Final Placement Cleanup | Checksum: 1a15274f2
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Phase 4.4 Final Placement Cleanup | Checksum: 22161b41d
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1411.863 ; gain = 6.672
-Phase 4 Post Placement Optimization and Clean-Up | Checksum: 1a15274f2
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 22161b41d
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1411.863 ; gain = 6.672
-Ending Placer Task | Checksum: 168bf8ee2
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Ending Placer Task | Checksum: 124fd49cd
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1411.863 ; gain = 6.672
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
 INFO: [Common 17-83] Releasing license: Implementation
-57 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+64 Infos, 22 Warnings, 0 Critical Warnings and 0 Errors encountered.
 place_design completed successfully
-place_design: Time (s): cpu = 00:00:10 ; elapsed = 00:00:09 . Memory (MB): peak = 1411.863 ; gain = 6.672
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1411.863 ; gain = 0.000
+place_design: Time (s): cpu = 00:00:20 ; elapsed = 00:00:15 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
 INFO: [Timing 38-480] Writing timing data to binary archive.
 Writing placer database...
 Writing XDEF routing.
 Writing XDEF routing logical nets.
 Writing XDEF routing special nets.
-Write XDEF Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.224 . Memory (MB): peak = 1412.844 ; gain = 0.980
+Write XDEF Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.694 . Memory (MB): peak = 1672.840 ; gain = 0.000
 INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file_placed.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_io -file design_file_io_placed.rpt
-report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.117 . Memory (MB): peak = 1412.844 ; gain = 0.000
+report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.024 . Memory (MB): peak = 1672.840 ; gain = 0.000
 INFO: [runtcl-4] Executing : report_utilization -file design_file_utilization_placed.rpt -pb design_file_utilization_placed.pb
 INFO: [runtcl-4] Executing : report_control_sets -verbose -file design_file_control_sets_placed.rpt
-report_control_sets: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.016 . Memory (MB): peak = 1412.844 ; gain = 0.000
+report_control_sets: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.103 . Memory (MB): peak = 1672.840 ; gain = 0.000
 Command: route_design
 Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
 INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
@@ -357,41 +402,41 @@ INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more in
 
 Starting Routing Task
 INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 2 CPUs
-Checksum: PlaceDB: fedcab46 ConstDB: 0 ShapeSum: 69e2e39c RouteDB: 0
+Checksum: PlaceDB: fa709573 ConstDB: 0 ShapeSum: 2a8cb45a RouteDB: 0
 
 Phase 1 Build RT Design
-Phase 1 Build RT Design | Checksum: 2772120d
+Phase 1 Build RT Design | Checksum: 5e3acec2
 
-Time (s): cpu = 00:00:56 ; elapsed = 00:00:59 . Memory (MB): peak = 1531.188 ; gain = 108.234
-Post Restoration Checksum: NetGraph: 1c74922f NumContArr: afd7fde Constraints: 0 Timing: 0
+Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Post Restoration Checksum: NetGraph: 5df698c2 NumContArr: 443600 Constraints: 0 Timing: 0
 
 Phase 2 Router Initialization
 
 Phase 2.1 Create Timer
-Phase 2.1 Create Timer | Checksum: 2772120d
+Phase 2.1 Create Timer | Checksum: 5e3acec2
 
-Time (s): cpu = 00:00:56 ; elapsed = 00:00:59 . Memory (MB): peak = 1563.473 ; gain = 140.520
+Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 2.2 Fix Topology Constraints
-Phase 2.2 Fix Topology Constraints | Checksum: 2772120d
+Phase 2.2 Fix Topology Constraints | Checksum: 5e3acec2
 
-Time (s): cpu = 00:00:56 ; elapsed = 00:00:59 . Memory (MB): peak = 1570.871 ; gain = 147.918
+Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
 
 Phase 2.3 Pre Route Cleanup
-Phase 2.3 Pre Route Cleanup | Checksum: 2772120d
+Phase 2.3 Pre Route Cleanup | Checksum: 5e3acec2
 
-Time (s): cpu = 00:00:56 ; elapsed = 00:00:59 . Memory (MB): peak = 1570.871 ; gain = 147.918
+Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
  Number of Nodes with overlaps = 0
 
 Phase 2.4 Update Timing
-Phase 2.4 Update Timing | Checksum: 263a0ea83
+Phase 2.4 Update Timing | Checksum: ba864254
 
-Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1581.066 ; gain = 158.113
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=4.238  | TNS=0.000  | WHS=-0.520 | THS=-7.853 |
+Time (s): cpu = 00:00:17 ; elapsed = 00:00:14 . Memory (MB): peak = 1678.246 ; gain = 5.406
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=4.669  | TNS=0.000  | WHS=-0.602 | THS=-116.303|
 
-Phase 2 Router Initialization | Checksum: 1f667e975
+Phase 2 Router Initialization | Checksum: d17864ac
 
-Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1581.066 ; gain = 158.113
+Time (s): cpu = 00:00:18 ; elapsed = 00:00:15 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Router Utilization Summary
   Global Vertical Routing Utilization    = 0 %
@@ -399,72 +444,78 @@ Router Utilization Summary
   Routable Net Status*
   *Does not include unroutable nets such as driverless and loadless.
   Run report_route_status for detailed report.
-  Number of Failed Nets               = 564
+  Number of Failed Nets               = 11602
     (Failed Nets is the sum of unrouted and partially routed nets)
-  Number of Unrouted Nets             = 564
+  Number of Unrouted Nets             = 11602
   Number of Partially Routed Nets     = 0
   Number of Node Overlaps             = 0
 
 
 Phase 3 Initial Routing
-Phase 3 Initial Routing | Checksum: 1557d8189
+Phase 3 Initial Routing | Checksum: 14c6db8ab
 
-Time (s): cpu = 00:00:58 ; elapsed = 00:01:00 . Memory (MB): peak = 1582.449 ; gain = 159.496
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:16 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Phase 4 Rip-up And Reroute
 
 Phase 4.1 Global Iteration 0
- Number of Nodes with overlaps = 133
- Number of Nodes with overlaps = 16
- Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 2469
+ Number of Nodes with overlaps = 126
  Number of Nodes with overlaps = 1
  Number of Nodes with overlaps = 0
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.894  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.847  | TNS=0.000  | WHS=N/A    | THS=N/A    |
 
-Phase 4.1 Global Iteration 0 | Checksum: 180c40193
+Phase 4.1 Global Iteration 0 | Checksum: 14ce85fe4
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:01 . Memory (MB): peak = 1582.457 ; gain = 159.504
-Phase 4 Rip-up And Reroute | Checksum: 180c40193
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Phase 4 Rip-up And Reroute | Checksum: 14ce85fe4
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:01 . Memory (MB): peak = 1582.457 ; gain = 159.504
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Phase 5 Delay and Skew Optimization
 
 Phase 5.1 Delay CleanUp
-Phase 5.1 Delay CleanUp | Checksum: 180c40193
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:01 . Memory (MB): peak = 1582.457 ; gain = 159.504
+Phase 5.1.1 Update Timing
+Phase 5.1.1 Update Timing | Checksum: 1238791b8
+
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.847  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 5.1 Delay CleanUp | Checksum: 1238791b8
+
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Phase 5.2 Clock Skew Optimization
-Phase 5.2 Clock Skew Optimization | Checksum: 180c40193
+Phase 5.2 Clock Skew Optimization | Checksum: 1238791b8
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:01 . Memory (MB): peak = 1582.457 ; gain = 159.504
-Phase 5 Delay and Skew Optimization | Checksum: 180c40193
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Phase 5 Delay and Skew Optimization | Checksum: 1238791b8
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:01 . Memory (MB): peak = 1582.457 ; gain = 159.504
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Phase 6 Post Hold Fix
 
 Phase 6.1 Hold Fix Iter
 
 Phase 6.1.1 Update Timing
-Phase 6.1.1 Update Timing | Checksum: 192159e23
+Phase 6.1.1 Update Timing | Checksum: 1660cde8e
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:02 . Memory (MB): peak = 1582.457 ; gain = 159.504
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.990  | TNS=0.000  | WHS=0.107  | THS=0.000  |
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.847  | TNS=0.000  | WHS=0.105  | THS=0.000  |
 
-Phase 6.1 Hold Fix Iter | Checksum: 192159e23
+Phase 6.1 Hold Fix Iter | Checksum: 124f21a8e
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:02 . Memory (MB): peak = 1582.457 ; gain = 159.504
-Phase 6 Post Hold Fix | Checksum: 192159e23
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Phase 6 Post Hold Fix | Checksum: 124f21a8e
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:02 . Memory (MB): peak = 1582.457 ; gain = 159.504
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Phase 7 Route finalize
 
 Router Utilization Summary
-  Global Vertical Routing Utilization    = 0.0729005 %
-  Global Horizontal Routing Utilization  = 0.0826572 %
+  Global Vertical Routing Utilization    = 3.63514 %
+  Global Horizontal Routing Utilization  = 3.99915 %
   Routable Net Status*
   *Does not include unroutable nets such as driverless and loadless.
   Run report_route_status for detailed report.
@@ -474,45 +525,45 @@ Router Utilization Summary
   Number of Partially Routed Nets     = 0
   Number of Node Overlaps             = 0
 
-Phase 7 Route finalize | Checksum: 18c5a0ac8
+Phase 7 Route finalize | Checksum: 177a7c5de
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:02 . Memory (MB): peak = 1582.457 ; gain = 159.504
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Phase 8 Verifying routed nets
 
  Verification completed successfully
-Phase 8 Verifying routed nets | Checksum: 18c5a0ac8
+Phase 8 Verifying routed nets | Checksum: 177a7c5de
 
-Time (s): cpu = 00:00:59 ; elapsed = 00:01:02 . Memory (MB): peak = 1584.473 ; gain = 161.520
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Phase 9 Depositing Routes
-Phase 9 Depositing Routes | Checksum: 1b1c06b4e
+Phase 9 Depositing Routes | Checksum: 1054f9bfa
 
-Time (s): cpu = 00:01:00 ; elapsed = 00:01:02 . Memory (MB): peak = 1584.473 ; gain = 161.520
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:22 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Phase 10 Post Router Timing
-INFO: [Route 35-57] Estimated Timing Summary | WNS=3.990  | TNS=0.000  | WHS=0.107  | THS=0.000  |
+INFO: [Route 35-57] Estimated Timing Summary | WNS=3.847  | TNS=0.000  | WHS=0.105  | THS=0.000  |
 
 INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
-Phase 10 Post Router Timing | Checksum: 1b1c06b4e
+Phase 10 Post Router Timing | Checksum: 1054f9bfa
 
-Time (s): cpu = 00:01:00 ; elapsed = 00:01:02 . Memory (MB): peak = 1584.473 ; gain = 161.520
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:22 . Memory (MB): peak = 1777.211 ; gain = 104.371
 INFO: [Route 35-16] Router Completed Successfully
 
-Time (s): cpu = 00:01:00 ; elapsed = 00:01:02 . Memory (MB): peak = 1584.473 ; gain = 161.520
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:22 . Memory (MB): peak = 1777.211 ; gain = 104.371
 
 Routing Is Done.
 INFO: [Common 17-83] Releasing license: Implementation
-74 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+82 Infos, 22 Warnings, 0 Critical Warnings and 0 Errors encountered.
 route_design completed successfully
-route_design: Time (s): cpu = 00:01:04 ; elapsed = 00:01:04 . Memory (MB): peak = 1584.473 ; gain = 171.629
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1584.473 ; gain = 0.000
+route_design: Time (s): cpu = 00:00:30 ; elapsed = 00:00:23 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1777.211 ; gain = 0.000
 INFO: [Timing 38-480] Writing timing data to binary archive.
 Writing placer database...
 Writing XDEF routing.
 Writing XDEF routing logical nets.
 Writing XDEF routing special nets.
-Write XDEF Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.249 . Memory (MB): peak = 1594.348 ; gain = 9.875
+Write XDEF Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.858 . Memory (MB): peak = 1777.211 ; gain = 0.000
 INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file_routed.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_drc -file design_file_drc_routed.rpt -pb design_file_drc_routed.pb -rpx design_file_drc_routed.rpx
 Command: report_drc -file design_file_drc_routed.rpt -pb design_file_drc_routed.pb -rpx design_file_drc_routed.rpx
@@ -532,7 +583,7 @@ INFO: [Timing 38-35] Done setting XDC timing constraints.
 Running Vector-less Activity Propagation...
 
 Finished Running Vector-less Activity Propagation
-86 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+94 Infos, 22 Warnings, 0 Critical Warnings and 0 Errors encountered.
 report_power completed successfully
 INFO: [runtcl-4] Executing : report_route_status -file design_file_route_status.rpt -pb design_file_route_status.pb
 INFO: [runtcl-4] Executing : report_timing_summary -max_paths 10 -file design_file_timing_summary_routed.rpt -pb design_file_timing_summary_routed.pb -rpx design_file_timing_summary_routed.rpx -warn_on_violation 
@@ -544,13 +595,13 @@ INFO: [runtcl-4] Executing : report_clock_utilization -file design_file_clock_ut
 INFO: [runtcl-4] Executing : report_bus_skew -warn_on_violation -file design_file_bus_skew_routed.rpt -pb design_file_bus_skew_routed.pb -rpx design_file_bus_skew_routed.rpx
 INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Delay Type: min_max.
 INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
-INFO: [Common 17-206] Exiting Vivado at Thu Nov  5 16:32:44 2026...
+INFO: [Common 17-206] Exiting Vivado at Sun Nov  8 19:04:28 2026...
 #-----------------------------------------------------------
 # Vivado v2019.1 (64-bit)
 # SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
 # IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
-# Start of session at: Thu Nov  5 16:33:08 2026
-# Process ID: 15156
+# Start of session at: Sun Nov  8 19:06:24 2026
+# Process ID: 36024
 # Current directory: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1
 # Command line: vivado.exe -log design_file.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source design_file.tcl -notrace
 # Log file: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file.vdi
@@ -561,9 +612,9 @@ Command: open_checkpoint design_file_routed.dcp
 
 Starting open_checkpoint Task
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.036 . Memory (MB): peak = 298.984 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.019 . Memory (MB): peak = 299.203 ; gain = 0.000
 INFO: [Device 21-403] Loading part xc7z020clg400-2
-INFO: [Netlist 29-17] Analyzing 28 Unisim elements for replacement
+INFO: [Netlist 29-17] Analyzing 2441 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-479] Netlist was created with Vivado 2019.1
 INFO: [Project 1-570] Preparing netlist for logic optimization
@@ -574,15 +625,15 @@ INFO: [Project 1-853] Binary constraint restore complete.
 Reading XDEF placement.
 Reading placer database...
 Reading XDEF routing.
-Read XDEF File: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.461 . Memory (MB): peak = 1250.004 ; gain = 7.141
+Read XDEF File: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.891 . Memory (MB): peak = 1260.254 ; gain = 2.984
 Restored from archive | CPU: 1.000000 secs | Memory: 0.000000 MB |
-Finished XDEF File Restore: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.461 . Memory (MB): peak = 1250.004 ; gain = 7.141
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1250.004 ; gain = 0.000
+Finished XDEF File Restore: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.891 . Memory (MB): peak = 1260.254 ; gain = 2.984
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1260.254 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
 INFO: [Project 1-604] Checkpoint was created with Vivado v2019.1 (64-bit) build 2552052
-open_checkpoint: Time (s): cpu = 00:00:30 ; elapsed = 00:00:37 . Memory (MB): peak = 1250.004 ; gain = 951.020
+open_checkpoint: Time (s): cpu = 00:00:10 ; elapsed = 00:00:12 . Memory (MB): peak = 1260.254 ; gain = 961.051
 Command: write_bitstream -force design_file.bit
 Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
 INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
@@ -591,8 +642,67 @@ INFO: [IP_Flow 19-234] Refreshing IP repositories
 INFO: [IP_Flow 19-1704] No user IP repositories specified
 INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'E:/vivado/Vivado/2019.1/data/ip'.
 INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC CHECK-3] Report rule limit reached: REQP-1839 rule limit reached: 20 violations have been found.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out input game/u_gpu_ebul/p_0_out/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out input game/u_gpu_ebul/p_0_out/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__0 input game/u_gpu_ebul/p_0_out__0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__0 input game/u_gpu_ebul/p_0_out__0/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__1 input game/u_gpu_ebul/p_0_out__1/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__2 input game/u_gpu_ebul/p_0_out__2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__3 input game/u_gpu_ebul/p_0_out__3/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__3 input game/u_gpu_ebul/p_0_out__3/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__4 input game/u_gpu_ebul/p_0_out__4/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__4 input game/u_gpu_ebul/p_0_out__4/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out input game/u_gpu_ebul/p_1_out/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out input game/u_gpu_ebul/p_1_out/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__0 input game/u_gpu_ebul/p_1_out__0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__0 input game/u_gpu_ebul/p_1_out__0/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__1 input game/u_gpu_ebul/p_1_out__1/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__2 input game/u_gpu_ebul/p_1_out__2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__3 input game/u_gpu_ebul/p_1_out__3/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__3 input game/u_gpu_ebul/p_1_out__3/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__4 input game/u_gpu_ebul/p_1_out__4/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__4 input game/u_gpu_ebul/p_1_out__4/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/sq_rad0 input game/u_gpu_ebul/sq_rad0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/sq_rad0 input game/u_gpu_ebul/sq_rad0/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/sq_rad1 input game/u_gpu_ebul/sq_rad1/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/sq_rad1 input game/u_gpu_ebul/sq_rad1/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out output game/u_gpu_ebul/p_1_out/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__0 output game/u_gpu_ebul/p_1_out__0/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__1 output game/u_gpu_ebul/p_1_out__1/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__2 output game/u_gpu_ebul/p_1_out__2/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__3 output game/u_gpu_ebul/p_1_out__3/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__4 output game/u_gpu_ebul/p_1_out__4/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/sq_rad0 output game/u_gpu_ebul/sq_rad0/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out multiplier stage game/u_gpu_ebul/p_1_out/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__0 multiplier stage game/u_gpu_ebul/p_1_out__0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__1 multiplier stage game/u_gpu_ebul/p_1_out__1/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__2 multiplier stage game/u_gpu_ebul/p_1_out__2/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__3 multiplier stage game/u_gpu_ebul/p_1_out__3/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__4 multiplier stage game/u_gpu_ebul/p_1_out__4/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/sq_rad0 multiplier stage game/u_gpu_ebul/sq_rad0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_0 has an input control pin game/u_gpu_ebul/vram_reg_0_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_0_ENARDEN_cooolgate_en_sig_5) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_0 has an input control pin game/u_gpu_ebul/vram_reg_0_0/WEA[0] (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_1 has an input control pin game/u_gpu_ebul/vram_reg_0_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_1_ENARDEN_cooolgate_en_sig_6) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_1 has an input control pin game/u_gpu_ebul/vram_reg_0_1/WEA[0] (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_1_0 has an input control pin game/u_gpu_ebul/vram_reg_1_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_1_1 has an input control pin game/u_gpu_ebul/vram_reg_1_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_0 has an input control pin game/u_gpu_ebul/vram_reg_2_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_0_ENARDEN_cooolgate_en_sig_7) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_0 has an input control pin game/u_gpu_ebul/vram_reg_2_0/WEA[0] (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_1 has an input control pin game/u_gpu_ebul/vram_reg_2_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_1_ENARDEN_cooolgate_en_sig_8) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_1 has an input control pin game/u_gpu_ebul/vram_reg_2_1/WEA[0] (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_3_0 has an input control pin game/u_gpu_ebul/vram_reg_3_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_3_1 has an input control pin game/u_gpu_ebul/vram_reg_3_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_0 has an input control pin game/u_gpu_ebul/vram_reg_4_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_0_ENARDEN_cooolgate_en_sig_9) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_0 has an input control pin game/u_gpu_ebul/vram_reg_4_0/WEA[0] (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_1 has an input control pin game/u_gpu_ebul/vram_reg_4_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_1_ENARDEN_cooolgate_en_sig_10) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_1 has an input control pin game/u_gpu_ebul/vram_reg_4_1/WEA[0] (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_5_0 has an input control pin game/u_gpu_ebul/vram_reg_5_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_5_1 has an input control pin game/u_gpu_ebul/vram_reg_5_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_math/m_axis_dout_tdata_reg has an input control pin game/u_math/m_axis_dout_tdata_reg/ADDRARDADDR[13] (net: game/u_math/Q[8]) which is driven by a register (game/r_fire_angle_reg[14]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_math/m_axis_dout_tdata_reg has an input control pin game/u_math/m_axis_dout_tdata_reg/ADDRARDADDR[14] (net: game/u_math/Q[9]) which is driven by a register (game/r_fire_angle_reg[15]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 WARNING: [DRC ZPS7-1] PS7 block required: The PS7 cell must be used in this Zynq design in order to enable correct default configuration.
-INFO: [Vivado 12-3199] DRC finished with 0 Errors, 1 Warnings
+INFO: [Vivado 12-3199] DRC finished with 0 Errors, 60 Warnings
 INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
 INFO: [Designutils 20-2272] Running write_bitstream with 2 threads.
 Loading data files...
@@ -605,7 +715,7 @@ Writing bitstream ./design_file.bit...
 INFO: [Vivado 12-1842] Bitgen Completed Successfully.
 INFO: [Project 1-120] WebTalk data collection is mandatory when using a WebPACK part without a full Vivado license. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
 INFO: [Common 17-83] Releasing license: Implementation
-22 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+22 Infos, 60 Warnings, 0 Critical Warnings and 0 Errors encountered.
 write_bitstream completed successfully
-write_bitstream: Time (s): cpu = 00:00:27 ; elapsed = 00:00:30 . Memory (MB): peak = 1733.027 ; gain = 483.023
-INFO: [Common 17-206] Exiting Vivado at Thu Nov  5 16:34:22 2026...
+write_bitstream: Time (s): cpu = 00:00:15 ; elapsed = 00:00:15 . Memory (MB): peak = 1792.230 ; gain = 531.977
+INFO: [Common 17-206] Exiting Vivado at Sun Nov  8 19:06:52 2026...

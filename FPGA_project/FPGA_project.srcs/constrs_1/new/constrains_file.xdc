@@ -15,3 +15,11 @@ set_property PACKAGE_PIN N20 [get_ports {TMDS_data_p[2]}]
 set_property IOSTANDARD TMDS_33 [get_ports {TMDS_data_p[2]}]
 set_property PACKAGE_PIN V16 [get_ports hdmi_oen]
 set_property IOSTANDARD LVCMOS33 [get_ports hdmi_oen]
+
+# AX7020 user manual section 7.7: KEY1..KEY4, active low.
+set_property PACKAGE_PIN N15 [get_ports {key_n[0]}]
+set_property PACKAGE_PIN N16 [get_ports {key_n[1]}]
+set_property PACKAGE_PIN T17 [get_ports {key_n[2]}]
+set_property PACKAGE_PIN R17 [get_ports {key_n[3]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {key_n[*]}]
+set_false_path -from [get_ports {key_n[*]}] -to [get_cells -hier -filter {NAME =~ *key_meta_reg*}]

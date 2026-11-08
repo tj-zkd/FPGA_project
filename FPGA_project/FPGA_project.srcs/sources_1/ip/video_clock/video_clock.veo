@@ -57,6 +57,7 @@
 //----------------------------------------------------------------------------
 // clk_out1____74.219______0.000______50.0______462.435____610.813
 // clk_out2___371.094______0.000______50.0______372.733____610.813
+// clk_out3____37.109______0.000______50.0______508.014____610.813
 //
 //----------------------------------------------------------------------------
 // Input Clock   Freq (MHz)    Input Jitter (UI)
@@ -74,6 +75,7 @@
     // Clock out ports
     .clk_out1(clk_out1),     // output clk_out1
     .clk_out2(clk_out2),     // output clk_out2
+    .clk_out3(clk_out3),     // output clk_out3
     // Status and control signals
     .reset(reset), // input reset
     .locked(locked),       // output locked

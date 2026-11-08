@@ -1,0 +1,11 @@
+/design_file_GT1
+/encoder/U0/DataEncoders[1].DataSerializer/OutputSERDES__GC0
+/encoder/U0/rgb2dvi__GC0
+/encoder/U0/DataEncoders[2].DataSerializer/OutputSERDES__GC0
+/encoder/U0/ClockSerializer/OutputSERDES__GC0
+/design_file__GC0
+/clocks/inst/video_clock_clk_wiz__GC0
+/game/u_gpu_ebul/gpu_bullet_manager__GB1
+/encoder/U0/DataEncoders[0].DataSerializer/OutputSERDES__GC0
+/game/u_gpu_ebul/gpu_bullet_manager__GB0
+/design_file_GT0

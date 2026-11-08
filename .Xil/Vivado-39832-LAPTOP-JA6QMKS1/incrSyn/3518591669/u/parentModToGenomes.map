@@ -1,0 +1,8 @@
+design_file: gpu_bullet_manager__GB2, gpu_bullet_manager__GB1, video_clock_clk_wiz__GC0, OutputSERDES__GC0, gpu_bullet_manager__GB3, touhou_core__GC0, gpu_bullet_manager__GB4, rgb2dvi__GC0, design_file__GC0, gpu_bullet_manager__GB0, 
+rgb2dvi_0: rgb2dvi__GC0, OutputSERDES__GC0, 
+rgb2dvi: rgb2dvi__GC0, OutputSERDES__GC0, 
+OutputSERDES: OutputSERDES__GC0, 
+touhou_core: touhou_core__GC0, gpu_bullet_manager__GB4, gpu_bullet_manager__GB3, gpu_bullet_manager__GB2, gpu_bullet_manager__GB1, gpu_bullet_manager__GB0, 
+gpu_bullet_manager: gpu_bullet_manager__GB4, gpu_bullet_manager__GB3, gpu_bullet_manager__GB2, gpu_bullet_manager__GB1, gpu_bullet_manager__GB0, 
+video_clock: video_clock_clk_wiz__GC0, 
+video_clock_clk_wiz: video_clock_clk_wiz__GC0, 

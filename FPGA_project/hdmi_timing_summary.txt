@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Thu Nov  5 16:24:34 2026
+| Date         : Thu Nov  5 17:08:39 2026
 | Host         : LAPTOP-JA6QMKS1 running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file E:/FPGA/FPGA_project/FPGA_project/hdmi_timing_summary.txt
 | Design       : design_file
@@ -77,7 +77,7 @@ Table of Contents
 --------------------------
  There are 0 input ports with no input delay specified.
 
- There are 0 input ports with no input delay but user has a false path constraint.
+ There are 4 input ports with no input delay but user has a false path constraint. (MEDIUM)
 
 
 6. checking no_output_delay
@@ -127,7 +127,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      3.996        0.000                      0                  308        0.121        0.000                      0                  308        1.102        0.000                       0                   196  
+      3.855        0.000                      0                13646        0.121        0.000                      0                13646        1.102        0.000                       0                  6344  
 
 
 All user specified timing constraints are met.
@@ -143,6 +143,7 @@ Clock                   Waveform(ns)         Period(ns)      Frequency(MHz)
 sys_clk                 {0.000 10.000}       20.000          50.000          
   clk_out1_video_clock  {0.000 6.737}        13.474          74.219          
   clk_out2_video_clock  {0.000 1.347}        2.695           371.094         
+  clk_out3_video_clock  {0.000 13.474}       26.947          37.109          
   clkfbout_video_clock  {0.000 40.000}       80.000          12.500          
 
 
@@ -154,8 +155,9 @@ sys_clk                 {0.000 10.000}       20.000          50.000
 Clock                       WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----                       -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
 sys_clk                                                                                                                                                                   7.000        0.000                       0                     1  
-  clk_out1_video_clock        3.996        0.000                      0                  308        0.121        0.000                      0                  308        6.237        0.000                       0                   182  
+  clk_out1_video_clock        8.451        0.000                      0                  447        0.121        0.000                      0                  447        5.883        0.000                       0                   267  
   clk_out2_video_clock                                                                                                                                                    1.102        0.000                       0                    10  
+  clk_out3_video_clock        8.553        0.000                      0                12239        0.121        0.000                      0                12239       12.620        0.000                       0                  6063  
   clkfbout_video_clock                                                                                                                                                   20.000        0.000                       0                     3  
 
 
@@ -164,8 +166,10 @@ sys_clk                                                                         
 | -----------------
 ------------------------------------------------------------------------------------------------
 
-From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
-----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+From Clock            To Clock                  WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------            --------                  -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+clk_out3_video_clock  clk_out1_video_clock        4.311        0.000                      0                   36        0.440        0.000                      0                   36  
+clk_out1_video_clock  clk_out3_video_clock        3.855        0.000                      0                  326        0.207        0.000                      0                  326  
 
 
 ------------------------------------------------------------------------------------------------
@@ -173,8 +177,9 @@ From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS
 | -----------------------
 ------------------------------------------------------------------------------------------------
 
-Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
-----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+Path Group            From Clock            To Clock                  WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------            ----------            --------                  -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+**async_default**     clk_out3_video_clock  clk_out3_video_clock       17.528        0.000                      0                  735        0.721        0.000                      0                  735  
 
 
 ------------------------------------------------------------------------------------------------
@@ -212,27 +217,27 @@ High Pulse Width  Slow    MMCME2_ADV/CLKIN1  n/a            3.000         10.000
 From Clock:  clk_out1_video_clock
   To Clock:  clk_out1_video_clock
 
-Setup :            0  Failing Endpoints,  Worst Slack        3.996ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        8.451ns,  Total Violation        0.000ns
 Hold  :            0  Failing Endpoints,  Worst Slack        0.121ns,  Total Violation        0.000ns
-PW    :            0  Failing Endpoints,  Worst Slack        6.237ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        5.883ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             3.996ns  (required time - arrival time)
-  Source:                 x_reg[7]/C
+Slack (MET) :             8.451ns  (required time - arrival time)
+  Source:                 inside_d_reg[7]__0/C
                             (rising edge-triggered cell FDRE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
-  Destination:            encoder/U0/DataEncoders[0].DataEncoder/n1d_1_reg[2]/D
+  Destination:            encoder/U0/DataEncoders[1].DataEncoder/n1d_1_reg[1]/D
                             (rising edge-triggered cell FDRE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
   Path Group:             clk_out1_video_clock
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            13.474ns  (clk_out1_video_clock rise@13.474ns - clk_out1_video_clock rise@0.000ns)
-  Data Path Delay:        9.331ns  (logic 2.276ns (24.392%)  route 7.055ns (75.608%))
-  Logic Levels:           11  (LUT5=2 LUT6=7 MUXF7=2)
-  Clock Path Skew:        0.011ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    -0.940ns = ( 12.534 - 13.474 ) 
-    Source Clock Delay      (SCD):    -0.538ns
+  Data Path Delay:        4.815ns  (logic 0.945ns (19.628%)  route 3.870ns (80.372%))
+  Logic Levels:           4  (LUT3=2 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.004ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -0.936ns = ( 12.538 - 13.474 ) 
+    Source Clock Delay      (SCD):    -0.519ns
     Clock Pessimism Removal (CPR):    0.413ns
   Clock Uncertainty:      0.234ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
@@ -251,34 +256,20 @@ Slack (MET) :             3.996ns  (required time - arrival time)
                                                      -6.247    -3.708 r  clocks/inst/mmcm_adv_inst/CLKOUT0
                          net (fo=1, routed)           1.597    -2.111    clocks/inst/clk_out1_video_clock
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.085    -2.026 r  clocks/inst/clkout1_buf/O
-                         net (fo=180, routed)         1.488    -0.538    pclk
-    SLICE_X104Y75        FDRE                                         r  x_reg[7]/C
+                         net (fo=265, routed)         1.507    -0.519    pclk
+    SLICE_X102Y96        FDRE                                         r  inside_d_reg[7]__0/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X104Y75        FDRE (Prop_fdre_C_Q)         0.398    -0.140 r  x_reg[7]/Q
-                         net (fo=39, routed)          1.257     1.117    p_0_in0_in[4]
-    SLICE_X107Y79        LUT6 (Prop_lut6_I1_O)        0.232     1.349 r  encoder_i_196/O
-                         net (fo=2, routed)           0.463     1.812    encoder_i_196_n_0
-    SLICE_X107Y80        LUT6 (Prop_lut6_I0_O)        0.105     1.917 r  encoder_i_144/O
-                         net (fo=39, routed)          1.391     3.308    encoder_i_144_n_0
-    SLICE_X104Y81        LUT6 (Prop_lut6_I0_O)        0.105     3.413 f  encoder_i_219/O
-                         net (fo=1, routed)           0.000     3.413    encoder_i_219_n_0
-    SLICE_X104Y81        MUXF7 (Prop_muxf7_I0_O)      0.173     3.586 f  encoder_i_173/O
-                         net (fo=1, routed)           0.488     4.074    encoder_i_173_n_0
-    SLICE_X105Y81        LUT5 (Prop_lut5_I0_O)        0.241     4.315 r  encoder_i_129/O
-                         net (fo=1, routed)           0.000     4.315    encoder_i_129_n_0
-    SLICE_X105Y81        MUXF7 (Prop_muxf7_I0_O)      0.178     4.493 r  encoder_i_101/O
-                         net (fo=1, routed)           0.670     5.163    encoder_i_101_n_0
-    SLICE_X103Y81        LUT6 (Prop_lut6_I0_O)        0.252     5.415 r  encoder_i_58/O
-                         net (fo=1, routed)           0.253     5.668    encoder_i_58_n_0
-    SLICE_X105Y80        LUT6 (Prop_lut6_I2_O)        0.105     5.773 r  encoder_i_29/O
-                         net (fo=24, routed)          0.855     6.628    encoder_i_29_n_0
-    SLICE_X108Y73        LUT6 (Prop_lut6_I1_O)        0.105     6.733 r  encoder_i_24/O
-                         net (fo=4, routed)           0.920     7.653    encoder/U0/DataEncoders[0].DataEncoder/vid_pData[0]
-    SLICE_X108Y70        LUT5 (Prop_lut5_I0_O)        0.118     7.771 r  encoder/U0/DataEncoders[0].DataEncoder/n1d_1[3]_i_3/O
-                         net (fo=3, routed)           0.758     8.529    encoder/U0/DataEncoders[0].DataEncoder/n1d_1[3]_i_3_n_0
-    SLICE_X108Y70        LUT6 (Prop_lut6_I1_O)        0.264     8.793 r  encoder/U0/DataEncoders[0].DataEncoder/n1d_1[2]_i_1/O
-                         net (fo=1, routed)           0.000     8.793    encoder/U0/DataEncoders[0].DataEncoder/sum_bits[2]
-    SLICE_X108Y70        FDRE                                         r  encoder/U0/DataEncoders[0].DataEncoder/n1d_1_reg[2]/D
+    SLICE_X102Y96        FDRE (Prop_fdre_C_Q)         0.398    -0.121 r  inside_d_reg[7]__0/Q
+                         net (fo=12, routed)          1.467     1.347    game/u_boss/inside_d[0]
+    SLICE_X100Y92        LUT6 (Prop_lut6_I0_O)        0.232     1.579 r  game/u_boss/encoder_i_7/O
+                         net (fo=11, routed)          1.925     3.504    encoder/U0/DataEncoders[1].DataEncoder/vid_pData[1]
+    SLICE_X110Y69        LUT3 (Prop_lut3_I0_O)        0.105     3.609 r  encoder/U0/DataEncoders[1].DataEncoder/n1d_1[0]_i_2/O
+                         net (fo=2, routed)           0.228     3.837    encoder/U0/DataEncoders[1].DataEncoder/n1d_1[0]_i_2_n_0
+    SLICE_X110Y69        LUT5 (Prop_lut5_I4_O)        0.105     3.942 r  encoder/U0/DataEncoders[1].DataEncoder/n1d_1[3]_i_2/O
+                         net (fo=3, routed)           0.249     4.191    encoder/U0/DataEncoders[1].DataEncoder/n1d_1[3]_i_2_n_0
+    SLICE_X110Y68        LUT3 (Prop_lut3_I0_O)        0.105     4.296 r  encoder/U0/DataEncoders[1].DataEncoder/n1d_1[1]_i_1/O
+                         net (fo=1, routed)           0.000     4.296    encoder/U0/DataEncoders[1].DataEncoder/n1d_1[1]_i_1_n_0
+    SLICE_X110Y68        FDRE                                         r  encoder/U0/DataEncoders[1].DataEncoder/n1d_1_reg[1]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_out1_video_clock rise edge)
@@ -291,16 +282,16 @@ Slack (MET) :             3.996ns  (required time - arrival time)
                                                      -6.242     9.599 r  clocks/inst/mmcm_adv_inst/CLKOUT0
                          net (fo=1, routed)           1.454    11.054    clocks/inst/clk_out1_video_clock
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.077    11.131 r  clocks/inst/clkout1_buf/O
-                         net (fo=180, routed)         1.403    12.534    encoder/U0/DataEncoders[0].DataEncoder/PixelClk
-    SLICE_X108Y70        FDRE                                         r  encoder/U0/DataEncoders[0].DataEncoder/n1d_1_reg[2]/C
-                         clock pessimism              0.413    12.947    
-                         clock uncertainty           -0.234    12.713    
-    SLICE_X108Y70        FDRE (Setup_fdre_C_D)        0.076    12.789    encoder/U0/DataEncoders[0].DataEncoder/n1d_1_reg[2]
+                         net (fo=265, routed)         1.407    12.538    encoder/U0/DataEncoders[1].DataEncoder/PixelClk
+    SLICE_X110Y68        FDRE                                         r  encoder/U0/DataEncoders[1].DataEncoder/n1d_1_reg[1]/C
+                         clock pessimism              0.413    12.951    
+                         clock uncertainty           -0.234    12.717    
+    SLICE_X110Y68        FDRE (Setup_fdre_C_D)        0.030    12.747    encoder/U0/DataEncoders[1].DataEncoder/n1d_1_reg[1]
   -------------------------------------------------------------------
-                         required time                         12.789    
-                         arrival time                          -8.793    
+                         required time                         12.747    
+                         arrival time                          -4.296    
   -------------------------------------------------------------------
-                         slack                                  3.996    
+                         slack                                  8.451    
 
 
 
@@ -309,19 +300,19 @@ Slack (MET) :             3.996ns  (required time - arrival time)
 Min Delay Paths
 --------------------------------------------------------------------------------------
 Slack (MET) :             0.121ns  (arrival time - required time)
-  Source:                 encoder/U0/DataEncoders[0].DataEncoder/pVde_1_reg/C
-                            (rising edge-triggered cell FDRE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
-  Destination:            encoder/U0/DataEncoders[0].DataEncoder/pVde_2_reg/D
-                            (rising edge-triggered cell FDRE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
+  Source:                 encoder/U0/LockLostReset/SyncAsyncx/oSyncStages_reg[0]/C
+                            (rising edge-triggered cell FDPE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
+  Destination:            encoder/U0/LockLostReset/SyncAsyncx/oSyncStages_reg[1]/D
+                            (rising edge-triggered cell FDPE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
   Path Group:             clk_out1_video_clock
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk_out1_video_clock rise@0.000ns - clk_out1_video_clock rise@0.000ns)
   Data Path Delay:        0.196ns  (logic 0.141ns (71.838%)  route 0.055ns (28.162%))
   Logic Levels:           0  
   Clock Path Skew:        0.000ns (DCD - SCD - CPR)
-    Destination Clock Delay (DCD):    -0.803ns
-    Source Clock Delay      (SCD):    -0.561ns
-    Clock Pessimism Removal (CPR):    -0.242ns
+    Destination Clock Delay (DCD):    -0.794ns
+    Source Clock Delay      (SCD):    -0.555ns
+    Clock Pessimism Removal (CPR):    -0.239ns
 
     Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
   -------------------------------------------------------------------    -------------------
@@ -335,12 +326,12 @@ Slack (MET) :             0.121ns  (arrival time - required time)
                                                      -2.444    -1.737 r  clocks/inst/mmcm_adv_inst/CLKOUT0
                          net (fo=1, routed)           0.529    -1.208    clocks/inst/clk_out1_video_clock
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026    -1.182 r  clocks/inst/clkout1_buf/O
-                         net (fo=180, routed)         0.622    -0.561    encoder/U0/DataEncoders[0].DataEncoder/PixelClk
-    SLICE_X107Y74        FDRE                                         r  encoder/U0/DataEncoders[0].DataEncoder/pVde_1_reg/C
+                         net (fo=265, routed)         0.628    -0.555    encoder/U0/LockLostReset/SyncAsyncx/PixelClk
+    SLICE_X113Y80        FDPE                                         r  encoder/U0/LockLostReset/SyncAsyncx/oSyncStages_reg[0]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X107Y74        FDRE (Prop_fdre_C_Q)         0.141    -0.420 r  encoder/U0/DataEncoders[0].DataEncoder/pVde_1_reg/Q
-                         net (fo=1, routed)           0.055    -0.364    encoder/U0/DataEncoders[0].DataEncoder/pVde_1
-    SLICE_X107Y74        FDRE                                         r  encoder/U0/DataEncoders[0].DataEncoder/pVde_2_reg/D
+    SLICE_X113Y80        FDPE (Prop_fdpe_C_Q)         0.141    -0.414 r  encoder/U0/LockLostReset/SyncAsyncx/oSyncStages_reg[0]/Q
+                         net (fo=1, routed)           0.055    -0.358    encoder/U0/LockLostReset/SyncAsyncx/oSyncStages[0]
+    SLICE_X113Y80        FDPE                                         r  encoder/U0/LockLostReset/SyncAsyncx/oSyncStages_reg[1]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_out1_video_clock rise edge)
@@ -353,13 +344,13 @@ Slack (MET) :             0.121ns  (arrival time - required time)
                                                      -3.231    -2.297 r  clocks/inst/mmcm_adv_inst/CLKOUT0
                          net (fo=1, routed)           0.576    -1.721    clocks/inst/clk_out1_video_clock
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029    -1.692 r  clocks/inst/clkout1_buf/O
-                         net (fo=180, routed)         0.889    -0.803    encoder/U0/DataEncoders[0].DataEncoder/PixelClk
-    SLICE_X107Y74        FDRE                                         r  encoder/U0/DataEncoders[0].DataEncoder/pVde_2_reg/C
-                         clock pessimism              0.242    -0.561    
-    SLICE_X107Y74        FDRE (Hold_fdre_C_D)         0.075    -0.486    encoder/U0/DataEncoders[0].DataEncoder/pVde_2_reg
+                         net (fo=265, routed)         0.898    -0.794    encoder/U0/LockLostReset/SyncAsyncx/PixelClk
+    SLICE_X113Y80        FDPE                                         r  encoder/U0/LockLostReset/SyncAsyncx/oSyncStages_reg[1]/C
+                         clock pessimism              0.239    -0.555    
+    SLICE_X113Y80        FDPE (Hold_fdpe_C_D)         0.075    -0.480    encoder/U0/LockLostReset/SyncAsyncx/oSyncStages_reg[1]
   -------------------------------------------------------------------
-                         required time                          0.486    
-                         arrival time                          -0.364    
+                         required time                          0.480    
+                         arrival time                          -0.358    
   -------------------------------------------------------------------
                          slack                                  0.121    
 
@@ -377,8 +368,8 @@ Sources:            { clocks/inst/mmcm_adv_inst/CLKOUT0 }
 Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location         Pin
 Min Period        n/a     BUFG/I              n/a            1.592         13.474      11.881     BUFGCTRL_X0Y16   clocks/inst/clkout1_buf/I
 Max Period        n/a     MMCME2_ADV/CLKOUT0  n/a            213.360       13.474      199.886    MMCME2_ADV_X1Y1  clocks/inst/mmcm_adv_inst/CLKOUT0
-Low Pulse Width   Fast    FDRE/C              n/a            0.500         6.737       6.237      SLICE_X110Y70    encoder/U0/DataEncoders[0].DataEncoder/n1q_m_2_reg[1]/C
-High Pulse Width  Slow    FDRE/C              n/a            0.500         6.737       6.237      SLICE_X111Y69    encoder/U0/DataEncoders[0].DataEncoder/n1q_m_2_reg[0]/C
+Low Pulse Width   Fast    SRL16E/CLK          n/a            0.854         6.737       5.883      SLICE_X112Y95    de_d_reg[6]_srl7/CLK
+High Pulse Width  Slow    SRL16E/CLK          n/a            0.854         6.737       5.883      SLICE_X102Y96    inside_d_reg[6]_srl7/CLK
 
 
 
@@ -406,6 +397,200 @@ Max Period  n/a     MMCME2_ADV/CLKOUT1  n/a            213.360       2.695      
 
 
 ---------------------------------------------------------------------------------------------------
+From Clock:  clk_out3_video_clock
+  To Clock:  clk_out3_video_clock
+
+Setup :            0  Failing Endpoints,  Worst Slack        8.553ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.121ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack       12.620ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             8.553ns  (required time - arrival time)
+  Source:                 game/u_math/m_axis_dout_tdata_reg/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Destination:            game/u_gpu_ebul/b_vy_reg[28][12]/D
+                            (rising edge-triggered cell FDRE clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Path Group:             clk_out3_video_clock
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            26.947ns  (clk_out3_video_clock rise@26.947ns - clk_out3_video_clock rise@0.000ns)
+  Data Path Delay:        17.814ns  (logic 9.347ns (52.470%)  route 8.467ns (47.530%))
+  Logic Levels:           16  (CARRY4=7 DSP48E1=2 LUT1=1 LUT3=1 LUT4=1 LUT5=2 LUT6=2)
+  Clock Path Skew:        -0.277ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.058ns = ( 25.889 - 26.947 ) 
+    Source Clock Delay      (SCD):    -0.464ns
+    Clock Pessimism Removal (CPR):    0.318ns
+  Clock Uncertainty:      0.256ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.508ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out3_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         1.429     1.429 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.110     2.539    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -6.247    -3.708 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           1.597    -2.111    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.085    -2.026 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        1.562    -0.464    game/u_math/clk_out3
+    RAMB36_X5Y7          RAMB36E1                                     r  game/u_math/m_axis_dout_tdata_reg/CLKARDCLK
+  -------------------------------------------------------------------    -------------------
+    RAMB36_X5Y7          RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[1])
+                                                      2.125     1.661 r  game/u_math/m_axis_dout_tdata_reg/DOADO[1]
+                         net (fo=5, routed)           1.054     2.715    game/u_math/w_cos[1]
+    SLICE_X106Y35        LUT3 (Prop_lut3_I0_O)        0.105     2.820 r  game/u_math/p_0_out__1_i_20/O
+                         net (fo=1, routed)           0.000     2.820    game/u_math/p_0_out__1_i_20_n_0
+    SLICE_X106Y35        CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.457     3.277 r  game/u_math/p_0_out__1_i_4/CO[3]
+                         net (fo=1, routed)           0.000     3.277    game/u_math/p_0_out__1_i_4_n_0
+    SLICE_X106Y36        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     3.375 r  game/u_math/p_0_out__1_i_3/CO[3]
+                         net (fo=1, routed)           0.000     3.375    game/u_math/p_0_out__1_i_3_n_0
+    SLICE_X106Y37        CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.260     3.635 r  game/u_math/p_0_out__1_i_2/O[3]
+                         net (fo=13, routed)          1.367     5.002    game/u_gpu_ebul/p_0_out__1_0[3]
+    DSP48_X4Y18          DSP48E1 (Prop_dsp48e1_A[11]_PCOUT[47])
+                                                      3.549     8.551 r  game/u_gpu_ebul/p_0_out__1/PCOUT[47]
+                         net (fo=1, routed)           0.002     8.553    game/u_gpu_ebul/p_0_out__1_n_106
+    DSP48_X4Y19          DSP48E1 (Prop_dsp48e1_PCIN[47]_P[16])
+                                                      1.271     9.824 f  game/u_gpu_ebul/p_1_out__1/P[16]
+                         net (fo=3, routed)           0.966    10.790    game/u_gpu_ebul/p_1_out__1_n_89
+    SLICE_X103Y39        LUT1 (Prop_lut1_I0_O)        0.105    10.895 r  game/u_gpu_ebul/b_vy[62][3]_i_66/O
+                         net (fo=1, routed)           0.000    10.895    game/u_gpu_ebul/b_vy[62][3]_i_66_n_0
+    SLICE_X103Y39        CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.332    11.227 r  game/u_gpu_ebul/b_vy_reg[62][3]_i_38/CO[3]
+                         net (fo=1, routed)           0.000    11.227    game/u_gpu_ebul/b_vy_reg[62][3]_i_38_n_0
+    SLICE_X103Y40        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098    11.325 r  game/u_gpu_ebul/b_vy_reg[62][7]_i_48/CO[3]
+                         net (fo=1, routed)           0.000    11.325    game/u_gpu_ebul/b_vy_reg[62][7]_i_48_n_0
+    SLICE_X103Y41        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098    11.423 r  game/u_gpu_ebul/b_vy_reg[62][11]_i_37/CO[3]
+                         net (fo=1, routed)           0.000    11.423    game/u_gpu_ebul/b_vy_reg[62][11]_i_37_n_0
+    SLICE_X103Y42        CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.180    11.603 r  game/u_gpu_ebul/b_vy_reg[62][17]_i_63/O[0]
+                         net (fo=2, routed)           0.511    12.114    game/u_gpu_ebul/b_vy_reg[62][17]_i_63_n_7
+    SLICE_X104Y41        LUT6 (Prop_lut6_I0_O)        0.249    12.363 r  game/u_gpu_ebul/b_vy[62][12]_i_21/O
+                         net (fo=1, routed)           0.628    12.991    game/u_gpu_ebul/dir8_vy1[12]
+    SLICE_X99Y47         LUT5 (Prop_lut5_I3_O)        0.105    13.096 r  game/u_gpu_ebul/b_vy[62][12]_i_9/O
+                         net (fo=1, routed)           0.358    13.454    game/u_gpu_ebul/b_vy[62][12]_i_9_n_0
+    SLICE_X96Y48         LUT5 (Prop_lut5_I4_O)        0.105    13.559 r  game/u_gpu_ebul/b_vy[62][12]_i_4/O
+                         net (fo=1, routed)           1.015    14.574    game/u_gpu_ebul/b_vy[62][12]_i_4_n_0
+    SLICE_X94Y64         LUT6 (Prop_lut6_I1_O)        0.105    14.679 r  game/u_gpu_ebul/b_vy[62][12]_i_2/O
+                         net (fo=1, routed)           0.923    15.602    game/u_gpu_ebul/b_vy[62][12]_i_2_n_0
+    SLICE_X93Y79         LUT4 (Prop_lut4_I0_O)        0.105    15.707 r  game/u_gpu_ebul/b_vy[62][12]_i_1/O
+                         net (fo=64, routed)          1.643    17.350    game/u_gpu_ebul/b_vy[62][12]_i_1_n_0
+    SLICE_X65Y86         FDRE                                         r  game/u_gpu_ebul/b_vy_reg[28][12]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out3_video_clock rise edge)
+                                                     26.947    26.947 r  
+    U18                                               0.000    26.947 r  sys_clk (IN)
+                         net (fo=0)                   0.000    26.947    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         1.363    28.311 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.004    29.314    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -6.242    23.073 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           1.454    24.527    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.077    24.604 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        1.285    25.889    game/u_gpu_ebul/clk_out3
+    SLICE_X65Y86         FDRE                                         r  game/u_gpu_ebul/b_vy_reg[28][12]/C
+                         clock pessimism              0.318    26.207    
+                         clock uncertainty           -0.256    25.950    
+    SLICE_X65Y86         FDRE (Setup_fdre_C_D)       -0.047    25.903    game/u_gpu_ebul/b_vy_reg[28][12]
+  -------------------------------------------------------------------
+                         required time                         25.903    
+                         arrival time                         -17.350    
+  -------------------------------------------------------------------
+                         slack                                  8.553    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.121ns  (arrival time - required time)
+  Source:                 game_ready_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Destination:            game_ready_reg[1]/D
+                            (rising edge-triggered cell FDCE clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Path Group:             clk_out3_video_clock
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_out3_video_clock rise@0.000ns - clk_out3_video_clock rise@0.000ns)
+  Data Path Delay:        0.196ns  (logic 0.141ns (71.838%)  route 0.055ns (28.162%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.000ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.820ns
+    Source Clock Delay      (SCD):    -0.579ns
+    Clock Pessimism Removal (CPR):    -0.241ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out3_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         0.266     0.266 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.440     0.706    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -2.444    -1.737 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           0.529    -1.208    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.026    -1.182 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        0.604    -0.579    game_clk
+    SLICE_X103Y84        FDCE                                         r  game_ready_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X103Y84        FDCE (Prop_fdce_C_Q)         0.141    -0.438 r  game_ready_reg[0]/Q
+                         net (fo=1, routed)           0.055    -0.382    game_ready[0]
+    SLICE_X103Y84        FDCE                                         r  game_ready_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out3_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         0.454     0.454 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.480     0.934    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -3.231    -2.297 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           0.576    -1.721    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.029    -1.692 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        0.872    -0.820    game_clk
+    SLICE_X103Y84        FDCE                                         r  game_ready_reg[1]/C
+                         clock pessimism              0.241    -0.579    
+    SLICE_X103Y84        FDCE (Hold_fdce_C_D)         0.075    -0.504    game_ready_reg[1]
+  -------------------------------------------------------------------
+                         required time                          0.504    
+                         arrival time                          -0.382    
+  -------------------------------------------------------------------
+                         slack                                  0.121    
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clk_out3_video_clock
+Waveform(ns):       { 0.000 13.474 }
+Period(ns):         26.947
+Sources:            { clocks/inst/mmcm_adv_inst/CLKOUT2 }
+
+Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location         Pin
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.761         26.947      24.186     RAMB36_X5Y14     game/u_gpu_ebul/vram_reg_0_0/CLKARDCLK
+Max Period        n/a     MMCME2_ADV/CLKOUT2  n/a            213.360       26.947      186.413    MMCME2_ADV_X1Y1  clocks/inst/mmcm_adv_inst/CLKOUT2
+Low Pulse Width   Slow    SRL16E/CLK          n/a            0.854         13.474      12.620     SLICE_X92Y93     game/r_bg_black_d3_reg_srl3/CLK
+High Pulse Width  Slow    SRL16E/CLK          n/a            0.854         13.474      12.620     SLICE_X100Y96    game/r_boss_hp_color_d3_reg[10]_srl3/CLK
+
+
+
+---------------------------------------------------------------------------------------------------
 From Clock:  clkfbout_video_clock
   To Clock:  clkfbout_video_clock
 
@@ -423,8 +608,483 @@ Period(ns):         80.000
 Sources:            { clocks/inst/mmcm_adv_inst/CLKFBOUT }
 
 Check Type  Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location         Pin
-Min Period  n/a     BUFG/I              n/a            1.592         80.000      78.408     BUFGCTRL_X0Y18   clocks/inst/clkf_buf/I
+Min Period  n/a     BUFG/I              n/a            1.592         80.000      78.408     BUFGCTRL_X0Y19   clocks/inst/clkf_buf/I
 Max Period  n/a     MMCME2_ADV/CLKFBIN  n/a            100.000       80.000      20.000     MMCME2_ADV_X1Y1  clocks/inst/mmcm_adv_inst/CLKFBIN
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clk_out3_video_clock
+  To Clock:  clk_out1_video_clock
+
+Setup :            0  Failing Endpoints,  Worst Slack        4.311ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.440ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             4.311ns  (required time - arrival time)
+  Source:                 game/u_boss/data_reg_0_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Destination:            encoder/U0/DataEncoders[0].DataEncoder/n1d_1_reg[2]/D
+                            (rising edge-triggered cell FDRE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
+  Path Group:             clk_out1_video_clock
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            13.474ns  (clk_out1_video_clock rise@13.474ns - clk_out3_video_clock rise@0.000ns)
+  Data Path Delay:        8.436ns  (logic 1.679ns (19.904%)  route 6.757ns (80.096%))
+  Logic Levels:           9  (LUT3=1 LUT4=1 LUT5=2 LUT6=5)
+  Clock Path Skew:        -0.381ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -0.935ns = ( 12.539 - 13.474 ) 
+    Source Clock Delay      (SCD):    -0.387ns
+    Clock Pessimism Removal (CPR):    0.167ns
+  Clock Uncertainty:      0.376ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.508ns
+    Phase Error              (PE):    0.120ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out3_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         1.429     1.429 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.110     2.539    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -6.247    -3.708 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           1.597    -2.111    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.085    -2.026 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        1.639    -0.387    game/u_boss/clk_out3
+    RAMB36_X3Y26         RAMB36E1                                     r  game/u_boss/data_reg_0_0/CLKARDCLK
+  -------------------------------------------------------------------    -------------------
+    RAMB36_X3Y26         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[0])
+                                                      0.734     0.347 r  game/u_boss/data_reg_0_0/DOADO[0]
+                         net (fo=2, routed)           2.166     2.513    game/u_boss/w_boss_pixel[0]
+    SLICE_X91Y97         LUT4 (Prop_lut4_I2_O)        0.105     2.618 f  game/u_boss/encoder_i_61/O
+                         net (fo=1, routed)           0.317     2.935    game/u_boss/encoder_i_61_n_0
+    SLICE_X91Y97         LUT5 (Prop_lut5_I4_O)        0.105     3.040 f  game/u_boss/encoder_i_57/O
+                         net (fo=1, routed)           0.343     3.383    game/u_boss/encoder_i_57_n_0
+    SLICE_X91Y97         LUT6 (Prop_lut6_I5_O)        0.105     3.488 r  game/u_boss/encoder_i_35/O
+                         net (fo=12, routed)          0.420     3.908    game/u_boss/r_is_boss_bd_d4_reg__0
+    SLICE_X91Y96         LUT6 (Prop_lut6_I2_O)        0.105     4.013 f  game/u_boss/encoder_i_45/O
+                         net (fo=1, routed)           0.488     4.500    game/u_reimu/pDataOut_1_reg[2]
+    SLICE_X99Y96         LUT6 (Prop_lut6_I0_O)        0.105     4.605 r  game/u_reimu/encoder_i_24/O
+                         net (fo=1, routed)           0.464     5.069    game/u_reimu/encoder_i_24_n_0
+    SLICE_X99Y94         LUT6 (Prop_lut6_I4_O)        0.105     5.174 r  game/u_reimu/encoder_i_10/O
+                         net (fo=11, routed)          1.762     6.936    encoder/U0/DataEncoders[0].DataEncoder/vid_pData[2]
+    SLICE_X109Y64        LUT3 (Prop_lut3_I2_O)        0.105     7.041 r  encoder/U0/DataEncoders[0].DataEncoder/n1d_1[0]_i_2/O
+                         net (fo=2, routed)           0.424     7.465    encoder/U0/DataEncoders[0].DataEncoder/n1d_1[0]_i_2_n_0
+    SLICE_X108Y64        LUT5 (Prop_lut5_I4_O)        0.105     7.570 r  encoder/U0/DataEncoders[0].DataEncoder/n1d_1[3]_i_2/O
+                         net (fo=3, routed)           0.374     7.944    encoder/U0/DataEncoders[0].DataEncoder/n1d_1[3]_i_2_n_0
+    SLICE_X107Y64        LUT6 (Prop_lut6_I0_O)        0.105     8.049 r  encoder/U0/DataEncoders[0].DataEncoder/n1d_1[2]_i_1/O
+                         net (fo=1, routed)           0.000     8.049    encoder/U0/DataEncoders[0].DataEncoder/sum_bits[2]
+    SLICE_X107Y64        FDRE                                         r  encoder/U0/DataEncoders[0].DataEncoder/n1d_1_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_video_clock rise edge)
+                                                     13.474    13.474 r  
+    U18                                               0.000    13.474 r  sys_clk (IN)
+                         net (fo=0)                   0.000    13.474    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         1.363    14.837 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.004    15.841    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -6.242     9.599 r  clocks/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           1.454    11.054    clocks/inst/clk_out1_video_clock
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.077    11.131 r  clocks/inst/clkout1_buf/O
+                         net (fo=265, routed)         1.408    12.539    encoder/U0/DataEncoders[0].DataEncoder/PixelClk
+    SLICE_X107Y64        FDRE                                         r  encoder/U0/DataEncoders[0].DataEncoder/n1d_1_reg[2]/C
+                         clock pessimism              0.167    12.706    
+                         clock uncertainty           -0.376    12.329    
+    SLICE_X107Y64        FDRE (Setup_fdre_C_D)        0.030    12.359    encoder/U0/DataEncoders[0].DataEncoder/n1d_1_reg[2]
+  -------------------------------------------------------------------
+                         required time                         12.359    
+                         arrival time                          -8.049    
+  -------------------------------------------------------------------
+                         slack                                  4.311    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.440ns  (arrival time - required time)
+  Source:                 game/r_font_color_d4_reg[10]__0/C
+                            (rising edge-triggered cell FDRE clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Destination:            encoder/U0/DataEncoders[2].DataEncoder/pDataOut_1_reg[2]/D
+                            (rising edge-triggered cell FDRE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
+  Path Group:             clk_out1_video_clock
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_out1_video_clock rise@0.000ns - clk_out3_video_clock rise@0.000ns)
+  Data Path Delay:        1.211ns  (logic 0.209ns (17.252%)  route 1.002ns (82.748%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.336ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.799ns
+    Source Clock Delay      (SCD):    -0.576ns
+    Clock Pessimism Removal (CPR):    -0.560ns
+  Clock Uncertainty:      0.376ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.508ns
+    Phase Error              (PE):    0.120ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out3_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         0.266     0.266 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.440     0.706    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -2.444    -1.737 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           0.529    -1.208    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.026    -1.182 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        0.607    -0.576    game/clk_out3
+    SLICE_X102Y92        FDRE                                         r  game/r_font_color_d4_reg[10]__0/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X102Y92        FDRE (Prop_fdre_C_Q)         0.164    -0.412 r  game/r_font_color_d4_reg[10]__0/Q
+                         net (fo=1, routed)           0.359    -0.053    game/u_reimu/r_font_color_d4[3]
+    SLICE_X100Y92        LUT6 (Prop_lut6_I3_O)        0.045    -0.008 r  game/u_reimu/encoder_i_2/O
+                         net (fo=11, routed)          0.644     0.636    encoder/U0/DataEncoders[2].DataEncoder/vid_pData[2]
+    SLICE_X112Y73        FDRE                                         r  encoder/U0/DataEncoders[2].DataEncoder/pDataOut_1_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         0.454     0.454 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.480     0.934    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.231    -2.297 r  clocks/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           0.576    -1.721    clocks/inst/clk_out1_video_clock
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029    -1.692 r  clocks/inst/clkout1_buf/O
+                         net (fo=265, routed)         0.893    -0.799    encoder/U0/DataEncoders[2].DataEncoder/PixelClk
+    SLICE_X112Y73        FDRE                                         r  encoder/U0/DataEncoders[2].DataEncoder/pDataOut_1_reg[2]/C
+                         clock pessimism              0.560    -0.239    
+                         clock uncertainty            0.376     0.137    
+    SLICE_X112Y73        FDRE (Hold_fdre_C_D)         0.059     0.196    encoder/U0/DataEncoders[2].DataEncoder/pDataOut_1_reg[2]
+  -------------------------------------------------------------------
+                         required time                         -0.196    
+                         arrival time                           0.636    
+  -------------------------------------------------------------------
+                         slack                                  0.440    
+
+
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clk_out1_video_clock
+  To Clock:  clk_out3_video_clock
+
+Setup :            0  Failing Endpoints,  Worst Slack        3.855ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.207ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             3.855ns  (required time - arrival time)
+  Source:                 y_reg[2]/C
+                            (rising edge-triggered cell FDRE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
+  Destination:            game/r_rom_addr_reg[13]/D
+                            (rising edge-triggered cell FDRE clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Path Group:             clk_out3_video_clock
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            13.474ns  (clk_out3_video_clock rise@26.947ns - clk_out1_video_clock rise@13.474ns)
+  Data Path Delay:        9.185ns  (logic 3.839ns (41.797%)  route 5.346ns (58.203%))
+  Logic Levels:           12  (CARRY4=5 LUT2=1 LUT5=2 LUT6=4)
+  Clock Path Skew:        -0.159ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -0.844ns = ( 26.103 - 26.947 ) 
+    Source Clock Delay      (SCD):    -0.519ns = ( 12.955 - 13.474 ) 
+    Clock Pessimism Removal (CPR):    0.167ns
+  Clock Uncertainty:      0.376ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.508ns
+    Phase Error              (PE):    0.120ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_video_clock rise edge)
+                                                     13.474    13.474 r  
+    U18                                               0.000    13.474 r  sys_clk (IN)
+                         net (fo=0)                   0.000    13.474    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         1.429    14.903 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.110    16.013    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -6.247     9.766 r  clocks/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           1.597    11.363    clocks/inst/clk_out1_video_clock
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.085    11.448 r  clocks/inst/clkout1_buf/O
+                         net (fo=265, routed)         1.507    12.955    pclk
+    SLICE_X104Y95        FDRE                                         r  y_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X104Y95        FDRE (Prop_fdre_C_Q)         0.398    13.353 r  y_reg[2]/Q
+                         net (fo=170, routed)         2.158    15.511    game/r_vs_d0_reg_0[2]
+    SLICE_X95Y110        LUT5 (Prop_lut5_I0_O)        0.232    15.743 r  game/r_rom_addr[13]_i_29/O
+                         net (fo=1, routed)           0.000    15.743    game/r_rom_addr[13]_i_29_n_0
+    SLICE_X95Y110        CARRY4 (Prop_carry4_S[0]_O[3])
+                                                      0.503    16.246 r  game/r_rom_addr_reg[13]_i_14/O[3]
+                         net (fo=1, routed)           0.711    16.957    game/s_dy__0[7]
+    SLICE_X94Y110        LUT5 (Prop_lut5_I3_O)        0.257    17.214 r  game/r_rom_addr[13]_i_30/O
+                         net (fo=1, routed)           0.224    17.438    game/r_rom_addr[13]_i_30_n_0
+    SLICE_X97Y110        LUT6 (Prop_lut6_I5_O)        0.105    17.543 r  game/r_rom_addr[13]_i_15/O
+                         net (fo=21, routed)          0.568    18.110    game/y_reg[1]_2
+    SLICE_X101Y113       LUT6 (Prop_lut6_I3_O)        0.105    18.215 f  game/r_rom_addr[13]_i_16/O
+                         net (fo=5, routed)           0.346    18.562    game/keys_reg[2]
+    SLICE_X101Y112       LUT6 (Prop_lut6_I5_O)        0.105    18.667 r  game/r_rom_addr[13]_i_24/O
+                         net (fo=4, routed)           0.435    19.102    game_n_36
+    SLICE_X100Y112       LUT6 (Prop_lut6_I0_O)        0.105    19.207 r  r_rom_addr[13]_i_22/O
+                         net (fo=1, routed)           0.000    19.207    r_rom_addr[13]_i_22_n_0
+    SLICE_X100Y112       CARRY4 (Prop_carry4_S[1]_O[2])
+                                                      0.480    19.687 r  r_rom_addr_reg[13]_i_7/O[2]
+                         net (fo=1, routed)           0.320    20.008    game/r_rom_addr_reg[13]_i_3_0[2]
+    SLICE_X99Y112        LUT2 (Prop_lut2_I1_O)        0.244    20.252 r  game/r_rom_addr[13]_i_10/O
+                         net (fo=1, routed)           0.000    20.252    game/r_rom_addr[13]_i_10_n_0
+    SLICE_X99Y112        CARRY4 (Prop_carry4_S[1]_O[2])
+                                                      0.481    20.733 r  game/r_rom_addr_reg[13]_i_3/O[2]
+                         net (fo=1, routed)           0.583    21.316    game/r_rom_addr1[11]
+    SLICE_X98Y112        CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.567    21.883 r  game/r_rom_addr_reg[11]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    21.883    game/r_rom_addr_reg[11]_i_1_n_0
+    SLICE_X98Y113        CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.257    22.140 r  game/r_rom_addr_reg[13]_i_1/O[1]
+                         net (fo=1, routed)           0.000    22.140    game/r_rom_addr0[13]
+    SLICE_X98Y113        FDRE                                         r  game/r_rom_addr_reg[13]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out3_video_clock rise edge)
+                                                     26.947    26.947 r  
+    U18                                               0.000    26.947 r  sys_clk (IN)
+                         net (fo=0)                   0.000    26.947    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         1.363    28.311 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.004    29.314    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -6.242    23.073 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           1.454    24.527    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.077    24.604 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        1.499    26.103    game/clk_out3
+    SLICE_X98Y113        FDRE                                         r  game/r_rom_addr_reg[13]/C
+                         clock pessimism              0.167    26.270    
+                         clock uncertainty           -0.376    25.894    
+    SLICE_X98Y113        FDRE (Setup_fdre_C_D)        0.101    25.995    game/r_rom_addr_reg[13]
+  -------------------------------------------------------------------
+                         required time                         25.995    
+                         arrival time                         -22.140    
+  -------------------------------------------------------------------
+                         slack                                  3.855    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.207ns  (arrival time - required time)
+  Source:                 keys_reg[2]/C
+                            (rising edge-triggered cell FDRE clocked by clk_out1_video_clock  {rise@0.000ns fall@6.737ns period=13.474ns})
+  Destination:            game/r_rom_addr_reg[4]/D
+                            (rising edge-triggered cell FDRE clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Path Group:             clk_out3_video_clock
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_out3_video_clock rise@0.000ns - clk_out1_video_clock rise@0.000ns)
+  Data Path Delay:        0.972ns  (logic 0.186ns (19.132%)  route 0.786ns (80.868%))
+  Logic Levels:           1  (LUT5=1)
+  Clock Path Skew:        0.298ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.731ns
+    Source Clock Delay      (SCD):    -0.469ns
+    Clock Pessimism Removal (CPR):    -0.560ns
+  Clock Uncertainty:      0.376ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.508ns
+    Phase Error              (PE):    0.120ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         0.266     0.266 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.440     0.706    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.444    -1.737 r  clocks/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           0.529    -1.208    clocks/inst/clk_out1_video_clock
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026    -1.182 r  clocks/inst/clkout1_buf/O
+                         net (fo=265, routed)         0.713    -0.469    pclk
+    SLICE_X107Y113       FDRE                                         r  keys_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X107Y113       FDRE (Prop_fdre_C_Q)         0.141    -0.328 r  keys_reg[2]/Q
+                         net (fo=32, routed)          0.786     0.458    game/p_0_in1_in
+    SLICE_X97Y111        LUT5 (Prop_lut5_I1_O)        0.045     0.503 r  game/r_rom_addr[4]_i_1/O
+                         net (fo=1, routed)           0.000     0.503    game/r_rom_addr0[4]
+    SLICE_X97Y111        FDRE                                         r  game/r_rom_addr_reg[4]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out3_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         0.454     0.454 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.480     0.934    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -3.231    -2.297 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           0.576    -1.721    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.029    -1.692 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        0.961    -0.731    game/clk_out3
+    SLICE_X97Y111        FDRE                                         r  game/r_rom_addr_reg[4]/C
+                         clock pessimism              0.560    -0.171    
+                         clock uncertainty            0.376     0.205    
+    SLICE_X97Y111        FDRE (Hold_fdre_C_D)         0.091     0.296    game/r_rom_addr_reg[4]
+  -------------------------------------------------------------------
+                         required time                         -0.296    
+                         arrival time                           0.503    
+  -------------------------------------------------------------------
+                         slack                                  0.207    
+
+
+
+
+
+---------------------------------------------------------------------------------------------------
+Path Group:  **async_default**
+From Clock:  clk_out3_video_clock
+  To Clock:  clk_out3_video_clock
+
+Setup :            0  Failing Endpoints,  Worst Slack       17.528ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.721ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             17.528ns  (required time - arrival time)
+  Source:                 game_ready_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Destination:            game/u_gpu_ebul/b_act_reg[50]/CLR
+                            (recovery check against rising-edge clock clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Path Group:             **async_default**
+  Path Type:              Recovery (Max at Slow Process Corner)
+  Requirement:            26.947ns  (clk_out3_video_clock rise@26.947ns - clk_out3_video_clock rise@0.000ns)
+  Data Path Delay:        8.707ns  (logic 0.587ns (6.741%)  route 8.120ns (93.259%))
+  Logic Levels:           1  (LUT1=1)
+  Clock Path Skew:        -0.124ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.064ns = ( 25.883 - 26.947 ) 
+    Source Clock Delay      (SCD):    -0.527ns
+    Clock Pessimism Removal (CPR):    0.413ns
+  Clock Uncertainty:      0.256ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.508ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out3_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         1.429     1.429 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.110     2.539    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -6.247    -3.708 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           1.597    -2.111    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.085    -2.026 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        1.499    -0.527    game_clk
+    SLICE_X103Y84        FDCE                                         r  game_ready_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X103Y84        FDCE (Prop_fdce_C_Q)         0.348    -0.179 r  game_ready_reg[2]/Q
+                         net (fo=7, routed)           0.578     0.400    game/u_gpu_ebul/out[0]
+    SLICE_X103Y84        LUT1 (Prop_lut1_I0_O)        0.239     0.639 f  game/u_gpu_ebul/FSM_sequential_norm_state[2]_i_2/O
+                         net (fo=735, routed)         7.542     8.181    game/u_gpu_ebul/game_ready_reg[2]
+    SLICE_X57Y83         FDCE                                         f  game/u_gpu_ebul/b_act_reg[50]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out3_video_clock rise edge)
+                                                     26.947    26.947 r  
+    U18                                               0.000    26.947 r  sys_clk (IN)
+                         net (fo=0)                   0.000    26.947    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         1.363    28.311 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.004    29.314    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -6.242    23.073 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           1.454    24.527    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.077    24.604 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        1.279    25.883    game/u_gpu_ebul/clk_out3
+    SLICE_X57Y83         FDCE                                         r  game/u_gpu_ebul/b_act_reg[50]/C
+                         clock pessimism              0.413    26.297    
+                         clock uncertainty           -0.256    26.040    
+    SLICE_X57Y83         FDCE (Recov_fdce_C_CLR)     -0.331    25.709    game/u_gpu_ebul/b_act_reg[50]
+  -------------------------------------------------------------------
+                         required time                         25.709    
+                         arrival time                          -8.181    
+  -------------------------------------------------------------------
+                         slack                                 17.528    
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.721ns  (arrival time - required time)
+  Source:                 game_ready_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Destination:            game/r_fire_angle_reg[3]/CLR
+                            (removal check against rising-edge clock clk_out3_video_clock  {rise@0.000ns fall@13.474ns period=26.947ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_out3_video_clock rise@0.000ns - clk_out3_video_clock rise@0.000ns)
+  Data Path Delay:        0.690ns  (logic 0.226ns (32.760%)  route 0.464ns (67.240%))
+  Logic Levels:           1  (LUT1=1)
+  Clock Path Skew:        0.036ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.818ns
+    Source Clock Delay      (SCD):    -0.579ns
+    Clock Pessimism Removal (CPR):    -0.275ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out3_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         0.266     0.266 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.440     0.706    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -2.444    -1.737 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           0.529    -1.208    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.026    -1.182 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        0.604    -0.579    game_clk
+    SLICE_X103Y84        FDCE                                         r  game_ready_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X103Y84        FDCE (Prop_fdce_C_Q)         0.128    -0.451 r  game_ready_reg[2]/Q
+                         net (fo=7, routed)           0.250    -0.200    game/u_gpu_ebul/out[0]
+    SLICE_X103Y84        LUT1 (Prop_lut1_I0_O)        0.098    -0.102 f  game/u_gpu_ebul/FSM_sequential_norm_state[2]_i_2/O
+                         net (fo=735, routed)         0.213     0.111    game/u_gpu_ebul_n_0
+    SLICE_X104Y85        FDCE                                         f  game/r_fire_angle_reg[3]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out3_video_clock rise edge)
+                                                      0.000     0.000 r  
+    U18                                               0.000     0.000 r  sys_clk (IN)
+                         net (fo=0)                   0.000     0.000    clocks/inst/clk_in1
+    U18                  IBUF (Prop_ibuf_I_O)         0.454     0.454 r  clocks/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.480     0.934    clocks/inst/clk_in1_video_clock
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT2)
+                                                     -3.231    -2.297 r  clocks/inst/mmcm_adv_inst/CLKOUT2
+                         net (fo=1, routed)           0.576    -1.721    clocks/inst/clk_out3_video_clock
+    BUFGCTRL_X0Y18       BUFG (Prop_bufg_I_O)         0.029    -1.692 r  clocks/inst/clkout3_buf/O
+                         net (fo=6061, routed)        0.874    -0.818    game/clk_out3
+    SLICE_X104Y85        FDCE                                         r  game/r_fire_angle_reg[3]/C
+                         clock pessimism              0.275    -0.543    
+    SLICE_X104Y85        FDCE (Remov_fdce_C_CLR)     -0.067    -0.610    game/r_fire_angle_reg[3]
+  -------------------------------------------------------------------
+                         required time                          0.610    
+                         arrival time                           0.111    
+  -------------------------------------------------------------------
+                         slack                                  0.721    
+
+
 
 
 

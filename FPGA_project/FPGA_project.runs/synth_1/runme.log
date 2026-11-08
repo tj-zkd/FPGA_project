@@ -18,18 +18,16 @@ Attempting to get a license for feature 'Synthesis' and/or device 'xc7z020'
 INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020'
 INFO: [Device 21-403] Loading part xc7z020clg400-2
 INFO: Launching helper process for spawning children vivado processes
-INFO: Helper process launched with PID 44020 
+INFO: Helper process launched with PID 18472 
 ---------------------------------------------------------------------------------
-Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 740.199 ; gain = 177.590
+Starting RTL Elaboration : Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 739.516 ; gain = 177.398
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-6157] synthesizing module 'design_file' [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v:3]
-	Parameter LINE0 bound to: HDMI TEST        - type: string 
-	Parameter LINE1 bound to: 1920X1080 30HZ   - type: string 
-	Parameter LINE2 bound to: AX7020 FPGA      - type: string 
-	Parameter LINE3 bound to: FRAME HEX        - type: string 
-INFO: [Synth 8-5534] Detected attribute (* ASYNC_REG = "TRUE" *) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v:13]
-INFO: [Synth 8-6157] synthesizing module 'video_clock' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.v:71]
-INFO: [Synth 8-6157] synthesizing module 'video_clock_clk_wiz' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock_clk_wiz.v:69]
+INFO: [Synth 8-5534] Detected attribute (* ASYNC_REG = "TRUE" *) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v:14]
+INFO: [Synth 8-5534] Detected attribute (* ASYNC_REG = "TRUE" *) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v:33]
+INFO: [Synth 8-5534] Detected attribute (* ASYNC_REG = "TRUE" *) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v:53]
+INFO: [Synth 8-6157] synthesizing module 'video_clock' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.v:72]
+INFO: [Synth 8-6157] synthesizing module 'video_clock_clk_wiz' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock_clk_wiz.v:70]
 INFO: [Synth 8-6157] synthesizing module 'IBUF' [E:/vivado/Vivado/2019.1/scripts/rt/data/unisim_comp.v:32856]
 	Parameter CAPACITANCE bound to: DONT_CARE - type: string 
 	Parameter IBUF_DELAY_VALUE bound to: 0 - type: string 
@@ -52,7 +50,7 @@ INFO: [Synth 8-6157] synthesizing module 'MMCME2_ADV' [E:/vivado/Vivado/2019.1/s
 	Parameter CLKOUT1_DUTY_CYCLE bound to: 0.500000 - type: float 
 	Parameter CLKOUT1_PHASE bound to: 0.000000 - type: float 
 	Parameter CLKOUT1_USE_FINE_PS bound to: FALSE - type: string 
-	Parameter CLKOUT2_DIVIDE bound to: 1 - type: integer 
+	Parameter CLKOUT2_DIVIDE bound to: 20 - type: integer 
 	Parameter CLKOUT2_DUTY_CYCLE bound to: 0.500000 - type: float 
 	Parameter CLKOUT2_PHASE bound to: 0.000000 - type: float 
 	Parameter CLKOUT2_USE_FINE_PS bound to: FALSE - type: string 
@@ -89,9 +87,126 @@ INFO: [Synth 8-6157] synthesizing module 'MMCME2_ADV' [E:/vivado/Vivado/2019.1/s
 INFO: [Synth 8-6155] done synthesizing module 'MMCME2_ADV' (2#1) [E:/vivado/Vivado/2019.1/scripts/rt/data/unisim_comp.v:39813]
 INFO: [Synth 8-6157] synthesizing module 'BUFG' [E:/vivado/Vivado/2019.1/scripts/rt/data/unisim_comp.v:1075]
 INFO: [Synth 8-6155] done synthesizing module 'BUFG' (3#1) [E:/vivado/Vivado/2019.1/scripts/rt/data/unisim_comp.v:1075]
-INFO: [Synth 8-6155] done synthesizing module 'video_clock_clk_wiz' (4#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock_clk_wiz.v:69]
-INFO: [Synth 8-6155] done synthesizing module 'video_clock' (5#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.v:71]
-INFO: [Synth 8-155] case statement is not full and has no default [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v:78]
+INFO: [Synth 8-6155] done synthesizing module 'video_clock_clk_wiz' (4#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock_clk_wiz.v:70]
+INFO: [Synth 8-6155] done synthesizing module 'video_clock' (5#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.v:72]
+INFO: [Synth 8-6157] synthesizing module 'touhou_core' [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:3]
+	Parameter ST_PLAY bound to: 2'b00 
+	Parameter ST_GAME_OVER bound to: 2'b01 
+	Parameter ST_VICTORY bound to: 2'b10 
+	Parameter ST_START bound to: 2'b11 
+	Parameter BOSS_W bound to: 10'b0000111000 
+	Parameter BOSS_H bound to: 10'b0001001010 
+	Parameter BOSS_X_INIT bound to: 10'b0011000100 
+	Parameter BOSS_Y_INIT bound to: 10'b0000101011 
+	Parameter BOSS_X_MIN bound to: 10'b0001010000 
+	Parameter BOSS_X_MAX bound to: 10'b0100110000 
+	Parameter BOSS_Y_MIN bound to: 10'b0000101011 
+	Parameter BOSS_Y_MAX bound to: 10'b0010010110 
+	Parameter BOSS_X_SPEED bound to: 10'b0000000010 
+	Parameter BOSS_Y_SPEED bound to: 10'b0000000001 
+	Parameter BOSS_MOVE_FRAMES bound to: 8'b00101101 
+	Parameter BOSS_WAIT_FRAMES bound to: 8'b11110000 
+	Parameter P_BULLET_NUM bound to: 8 - type: integer 
+	Parameter P_SHOOT_PERIOD bound to: 8 - type: integer 
+	Parameter P_BULLET_SPEED bound to: 8 - type: integer 
+	Parameter PI_Q13 bound to: 18'sb000110010010001000 
+	Parameter PI2_Q13 bound to: 18'sb001100100100010000 
+INFO: [Synth 8-6157] synthesizing module 'player_rom' [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:2]
+INFO: [Synth 8-5534] Detected attribute (* rom_style = "block" *) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:3]
+INFO: [Synth 8-3876] $readmem data file 'E:/FPGA/FPGA_project/FPGA_project/game_assets/player_rom.mem' is read successfully [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'player_rom' (6#1) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:2]
+INFO: [Synth 8-6157] synthesizing module 'boss_rom' [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:8]
+INFO: [Synth 8-5534] Detected attribute (* rom_style = "block" *) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:9]
+INFO: [Synth 8-3876] $readmem data file 'E:/FPGA/FPGA_project/FPGA_project/game_assets/boss_rom.mem' is read successfully [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:11]
+INFO: [Synth 8-6155] done synthesizing module 'boss_rom' (7#1) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:8]
+INFO: [Synth 8-6157] synthesizing module 'background_rom' [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:14]
+INFO: [Synth 8-5534] Detected attribute (* rom_style = "block" *) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:15]
+INFO: [Synth 8-3876] $readmem data file 'E:/FPGA/FPGA_project/FPGA_project/game_assets/background_rom.mem' is read successfully [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:17]
+INFO: [Synth 8-6155] done synthesizing module 'background_rom' (8#1) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v:14]
+INFO: [Synth 8-226] default block is never used [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:464]
+INFO: [Synth 8-6157] synthesizing module 'angle_lut' [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/angle_lut.v:3]
+INFO: [Synth 8-5534] Detected attribute (* rom_style = "block" *) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/angle_lut.v:4]
+INFO: [Synth 8-3876] $readmem data file 'E:/FPGA/FPGA_project/FPGA_project/game_assets/angle.mem' is read successfully [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/angle_lut.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'angle_lut' (9#1) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/angle_lut.v:3]
+INFO: [Synth 8-6157] synthesizing module 'gpu_bullet_manager' [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:4]
+	Parameter N_BULLETS bound to: 64 - type: integer 
+	Parameter S_IDLE bound to: 0 - type: integer 
+	Parameter S_SPAWN bound to: 1 - type: integer 
+	Parameter S_ERASE bound to: 2 - type: integer 
+	Parameter S_UPDATE bound to: 3 - type: integer 
+	Parameter S_DRAW bound to: 4 - type: integer 
+	Parameter S_CLEAR bound to: 5 - type: integer 
+	Parameter VRAM_W bound to: 384 - type: integer 
+	Parameter VRAM_H bound to: 448 - type: integer 
+	Parameter VRAM_DEPTH bound to: 172032 - type: integer 
+	Parameter MODE_NORMAL bound to: 2'b00 
+	Parameter MODE_FREEZE bound to: 2'b01 
+	Parameter MODE_BOUNCE bound to: 2'b10 
+	Parameter MODE_ACCEL bound to: 2'b11 
+	Parameter NS_IDLE bound to: 3'b000 
+	Parameter NS_LOAD bound to: 3'b001 
+	Parameter NS_SQRT bound to: 3'b010 
+	Parameter NS_DIVX bound to: 3'b011 
+	Parameter NS_DIVY bound to: 3'b100 
+INFO: [Synth 8-5534] Detected attribute (* ram_style = "block" *) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:44]
+INFO: [Synth 8-155] case statement is not full and has no default [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:640]
+INFO: [Synth 8-155] case statement is not full and has no default [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:751]
+WARNING: [Synth 8-5788] Register vram_waddr_reg in module gpu_bullet_manager is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:753]
+WARNING: [Synth 8-5788] Register vram_wdata_reg in module gpu_bullet_manager is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:753]
+WARNING: [Synth 8-5788] Register b_x_reg in module gpu_bullet_manager is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-5788] Register b_y_reg in module gpu_bullet_manager is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-5788] Register b_vx_reg in module gpu_bullet_manager is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-5788] Register b_vy_reg in module gpu_bullet_manager is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-5788] Register b_mode_reg in module gpu_bullet_manager is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-4767] Trying to implement RAM 'b_x_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "b_x_reg" dissolved into registers
+WARNING: [Synth 8-4767] Trying to implement RAM 'b_y_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "b_y_reg" dissolved into registers
+WARNING: [Synth 8-4767] Trying to implement RAM 'b_vx_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "b_vx_reg" dissolved into registers
+WARNING: [Synth 8-4767] Trying to implement RAM 'b_vy_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "b_vy_reg" dissolved into registers
+WARNING: [Synth 8-4767] Trying to implement RAM 'b_mode_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "b_mode_reg" dissolved into registers
+INFO: [Synth 8-6155] done synthesizing module 'gpu_bullet_manager' (10#1) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:4]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:551]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:552]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:552]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:553]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:553]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:553]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:554]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:554]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:554]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:554]
+WARNING: [Synth 8-6104] Input port 'val' has an internal driver [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:555]
+WARNING: [Synth 8-5788] Register p_bul_x_reg[0] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:251]
+WARNING: [Synth 8-5788] Register p_bul_x_reg[1] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:251]
+WARNING: [Synth 8-5788] Register p_bul_x_reg[2] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:251]
+WARNING: [Synth 8-5788] Register p_bul_x_reg[3] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:251]
+WARNING: [Synth 8-5788] Register p_bul_x_reg[4] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:251]
+WARNING: [Synth 8-5788] Register p_bul_x_reg[5] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:251]
+WARNING: [Synth 8-5788] Register p_bul_x_reg[6] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:251]
+WARNING: [Synth 8-5788] Register p_bul_x_reg[7] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:251]
+WARNING: [Synth 8-5788] Register p_bul_y_reg[0] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:252]
+WARNING: [Synth 8-5788] Register p_bul_y_reg[1] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:252]
+WARNING: [Synth 8-5788] Register p_bul_y_reg[2] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:252]
+WARNING: [Synth 8-5788] Register p_bul_y_reg[3] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:252]
+WARNING: [Synth 8-5788] Register p_bul_y_reg[4] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:252]
+WARNING: [Synth 8-5788] Register p_bul_y_reg[5] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:252]
+WARNING: [Synth 8-5788] Register p_bul_y_reg[6] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:252]
+WARNING: [Synth 8-5788] Register p_bul_y_reg[7] in module touhou_core is has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:252]
+INFO: [Synth 8-6155] done synthesizing module 'touhou_core' (11#1) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v:3]
 INFO: [Synth 8-638] synthesizing module 'rgb2dvi_0' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/synth/rgb2dvi_0.vhd:73]
 	Parameter kGenerateSerialClk bound to: 0 - type: bool 
 	Parameter kClkPrimitive bound to: MMCM - type: string 
@@ -110,8 +225,8 @@ INFO: [Synth 8-638] synthesizing module 'SyncAsync' [e:/FPGA/FPGA_project/FPGA_p
 	Parameter kResetTo bound to: 1'b1 
 	Parameter kStages bound to: 2 - type: integer 
 INFO: [Synth 8-5534] Detected attribute (* async_reg = "TRUE" *) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/xil_defaultlib/src/SyncAsync.vhd:73]
-INFO: [Synth 8-256] done synthesizing module 'SyncAsync' (6#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/xil_defaultlib/src/SyncAsync.vhd:72]
-INFO: [Synth 8-256] done synthesizing module 'ResetBridge' (7#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/xil_defaultlib/src/SyncAsyncReset.vhd:72]
+INFO: [Synth 8-256] done synthesizing module 'SyncAsync' (12#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/xil_defaultlib/src/SyncAsync.vhd:72]
+INFO: [Synth 8-256] done synthesizing module 'ResetBridge' (13#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/xil_defaultlib/src/SyncAsyncReset.vhd:72]
 INFO: [Synth 8-638] synthesizing module 'OutputSERDES' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/OutputSERDES.vhd:76]
 	Parameter kParallelWidth bound to: 10 - type: integer 
 	Parameter CAPACITANCE bound to: DONT_CARE - type: string 
@@ -170,17 +285,24 @@ INFO: [Synth 8-113] binding component instance 'SerializerMaster' to cell 'OSERD
 	Parameter TBYTE_SRC bound to: FALSE - type: string 
 	Parameter TRISTATE_WIDTH bound to: 1 - type: integer 
 INFO: [Synth 8-113] binding component instance 'SerializerSlave' to cell 'OSERDESE2' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/OutputSERDES.vhd:135]
-INFO: [Synth 8-256] done synthesizing module 'OutputSERDES' (8#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/OutputSERDES.vhd:76]
+INFO: [Synth 8-256] done synthesizing module 'OutputSERDES' (14#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/OutputSERDES.vhd:76]
 INFO: [Synth 8-638] synthesizing module 'TMDS_Encoder' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/TMDS_Encoder.vhd:80]
-INFO: [Synth 8-256] done synthesizing module 'TMDS_Encoder' (9#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/TMDS_Encoder.vhd:80]
-INFO: [Synth 8-256] done synthesizing module 'rgb2dvi' (10#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/rgb2dvi.vhd:91]
-INFO: [Synth 8-256] done synthesizing module 'rgb2dvi_0' (11#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/synth/rgb2dvi_0.vhd:73]
-INFO: [Synth 8-6155] done synthesizing module 'design_file' (12#1) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v:3]
+INFO: [Synth 8-256] done synthesizing module 'TMDS_Encoder' (15#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/TMDS_Encoder.vhd:80]
+INFO: [Synth 8-256] done synthesizing module 'rgb2dvi' (16#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/rgb2dvi.vhd:91]
+INFO: [Synth 8-256] done synthesizing module 'rgb2dvi_0' (17#1) [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/synth/rgb2dvi_0.vhd:73]
+WARNING: [Synth 8-6014] Unused sequential element phase_reg was removed.  [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v:20]
+INFO: [Synth 8-6155] done synthesizing module 'design_file' (18#1) [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v:3]
 WARNING: [Synth 8-3331] design TMDS_Encoder has unconnected port SerialClk
 WARNING: [Synth 8-3331] design TMDS_Encoder has unconnected port aRst
 WARNING: [Synth 8-3331] design rgb2dvi has unconnected port aRst
+WARNING: [Synth 8-3331] design angle_lut has unconnected port s_axis_phase_tdata[5]
+WARNING: [Synth 8-3331] design angle_lut has unconnected port s_axis_phase_tdata[4]
+WARNING: [Synth 8-3331] design angle_lut has unconnected port s_axis_phase_tdata[3]
+WARNING: [Synth 8-3331] design angle_lut has unconnected port s_axis_phase_tdata[2]
+WARNING: [Synth 8-3331] design angle_lut has unconnected port s_axis_phase_tdata[1]
+WARNING: [Synth 8-3331] design angle_lut has unconnected port s_axis_phase_tdata[0]
 ---------------------------------------------------------------------------------
-Finished RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 805.363 ; gain = 242.754
+Finished RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 922.027 ; gain = 359.910
 ---------------------------------------------------------------------------------
 
 Report Check Netlist: 
@@ -193,10 +315,10 @@ Report Check Netlist:
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 805.363 ; gain = 242.754
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:03 ; elapsed = 00:00:05 . Memory (MB): peak = 922.027 ; gain = 359.910
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 805.363 ; gain = 242.754
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:03 ; elapsed = 00:00:05 . Memory (MB): peak = 922.027 ; gain = 359.910
 ---------------------------------------------------------------------------------
 INFO: [Netlist 29-17] Analyzing 5 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
@@ -224,20 +346,20 @@ INFO: [Project 1-236] Implementation specific constraints were found while readi
 Resolution: To avoid this warning, move constraints listed in [.Xil/design_file_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
 Completed Processing XDC Constraints
 
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 937.426 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1076.781 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
-Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 937.426 ; gain = 0.000
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.033 . Memory (MB): peak = 1076.781 ; gain = 0.000
 ---------------------------------------------------------------------------------
-Finished Constraint Validation : Time (s): cpu = 00:00:09 ; elapsed = 00:00:10 . Memory (MB): peak = 937.426 ; gain = 374.816
+Finished Constraint Validation : Time (s): cpu = 00:00:07 ; elapsed = 00:00:09 . Memory (MB): peak = 1076.781 ; gain = 514.664
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Loading Part and Timing Information
 ---------------------------------------------------------------------------------
 Loading part: xc7z020clg400-2
 ---------------------------------------------------------------------------------
-Finished Loading Part and Timing Information : Time (s): cpu = 00:00:09 ; elapsed = 00:00:10 . Memory (MB): peak = 937.426 ; gain = 374.816
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:07 ; elapsed = 00:00:09 . Memory (MB): peak = 1076.781 ; gain = 514.664
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Applying 'set_property' XDC Constraints
@@ -247,11 +369,39 @@ Applied set_property DONT_TOUCH = true for clocks/inst. (constraint file  E:/FPG
 Applied set_property DONT_TOUCH = true for encoder. (constraint file  auto generated constraint, line ).
 Applied set_property DONT_TOUCH = true for clocks. (constraint file  auto generated constraint, line ).
 ---------------------------------------------------------------------------------
-Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:09 ; elapsed = 00:00:10 . Memory (MB): peak = 937.426 ; gain = 374.816
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:07 ; elapsed = 00:00:10 . Memory (MB): peak = 1076.781 ; gain = 514.664
 ---------------------------------------------------------------------------------
-INFO: [Synth 8-5587] ROM size for "glyph" is below threshold of ROM address width. It will be mapped to LUTs
+INFO: [Synth 8-7031] Trying to map ROM "memory" into Block RAM due to explicit "ram_style" or "rom_style" specification
+INFO: [Synth 8-7031] Trying to map ROM "memory" into Block RAM due to explicit "ram_style" or "rom_style" specification
+INFO: [Synth 8-7031] Trying to map ROM "memory" into Block RAM due to explicit "ram_style" or "rom_style" specification
+INFO: [Synth 8-7031] Trying to map ROM "lut" into Block RAM due to explicit "ram_style" or "rom_style" specification
+INFO: [Synth 8-5546] ROM "fan_off" won't be mapped to RAM because it is too sparse
+INFO: [Synth 8-5546] ROM "fan_off" won't be mapped to RAM because it is too sparse
+INFO: [Synth 8-5546] ROM "fan_off" won't be mapped to RAM because it is too sparse
+INFO: [Synth 8-5546] ROM "circle12_vx" won't be mapped to RAM because it is too sparse
+INFO: [Synth 8-5546] ROM "circle12_vy" won't be mapped to RAM because it is too sparse
+INFO: [Synth 8-5544] ROM "rot_cos" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+INFO: [Synth 8-5544] ROM "rot_cos1" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+INFO: [Synth 8-802] inferred FSM for state register 'norm_state_reg' in module 'gpu_bullet_manager'
+INFO: [Synth 8-5544] ROM "cur_msg_val" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+INFO: [Synth 8-5544] ROM "cur_msg_val" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+INFO: [Synth 8-5544] ROM "cur_msg_val" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+INFO: [Synth 8-5544] ROM "cur_msg_val" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+INFO: [Synth 8-5544] ROM "w_bg_pixel_rgb" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+INFO: [Synth 8-5544] ROM "cur_msg_val" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+INFO: [Synth 8-5544] ROM "cur_msg_val" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                 NS_IDLE |                              000 |                              000
+                 NS_LOAD |                              001 |                              001
+                 NS_SQRT |                              010 |                              010
+                 NS_DIVX |                              011 |                              011
+                 NS_DIVY |                              100 |                              100
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'norm_state_reg' using encoding 'sequential' in module 'gpu_bullet_manager'
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:10 ; elapsed = 00:00:11 . Memory (MB): peak = 937.426 ; gain = 374.816
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:12 ; elapsed = 00:00:15 . Memory (MB): peak = 1076.781 ; gain = 514.664
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -264,39 +414,130 @@ Start RTL Component Statistics
 ---------------------------------------------------------------------------------
 Detailed RTL Component Info : 
 +---Adders : 
-	   2 Input     12 Bit       Adders := 2     
-	   2 Input     10 Bit       Adders := 1     
-	   2 Input      9 Bit       Adders := 1     
-	   2 Input      8 Bit       Adders := 5     
+	   3 Input     33 Bit       Adders := 6     
+	   2 Input     32 Bit       Adders := 8     
+	   3 Input     22 Bit       Adders := 1     
+	   2 Input     20 Bit       Adders := 2     
+	   2 Input     19 Bit       Adders := 4     
+	   2 Input     18 Bit       Adders := 11    
+	   2 Input     17 Bit       Adders := 3     
+	   3 Input     17 Bit       Adders := 1     
+	   2 Input     16 Bit       Adders := 7     
+	   2 Input     15 Bit       Adders := 2     
+	   2 Input     12 Bit       Adders := 10    
+	   3 Input     12 Bit       Adders := 4     
+	   3 Input     11 Bit       Adders := 13    
+	   2 Input     11 Bit       Adders := 1     
+	   2 Input     10 Bit       Adders := 44    
+	   3 Input     10 Bit       Adders := 16    
+	   2 Input      9 Bit       Adders := 4     
+	   2 Input      8 Bit       Adders := 8     
 	   2 Input      7 Bit       Adders := 2     
-	   3 Input      6 Bit       Adders := 1     
-	   3 Input      5 Bit       Adders := 9     
+	   2 Input      6 Bit       Adders := 1     
+	   2 Input      5 Bit       Adders := 15    
+	   3 Input      5 Bit       Adders := 17    
 	   4 Input      5 Bit       Adders := 3     
-	   2 Input      5 Bit       Adders := 3     
+	   2 Input      4 Bit       Adders := 30    
 	   8 Input      4 Bit       Adders := 6     
-	   2 Input      4 Bit       Adders := 3     
+	   2 Input      3 Bit       Adders := 12    
+	   2 Input      2 Bit       Adders := 2     
 +---XORs : 
-	   3 Input      8 Bit         XORs := 1     
 	   2 Input      1 Bit         XORs := 42    
 +---Registers : 
-	               12 Bit    Registers := 2     
-	               10 Bit    Registers := 3     
-	                9 Bit    Registers := 3     
-	                8 Bit    Registers := 4     
-	                5 Bit    Registers := 3     
-	                4 Bit    Registers := 9     
-	                3 Bit    Registers := 2     
-	                2 Bit    Registers := 1     
-	                1 Bit    Registers := 18    
+	               64 Bit    Registers := 4     
+	               32 Bit    Registers := 3     
+	               24 Bit    Registers := 1     
+	               22 Bit    Registers := 1     
+	               20 Bit    Registers := 129   
+	               19 Bit    Registers := 4     
+	               18 Bit    Registers := 129   
+	               17 Bit    Registers := 3     
+	               16 Bit    Registers := 3     
+	               14 Bit    Registers := 1     
+	               12 Bit    Registers := 14    
+	               11 Bit    Registers := 1     
+	               10 Bit    Registers := 29    
+	                9 Bit    Registers := 5     
+	                8 Bit    Registers := 14    
+	                7 Bit    Registers := 1     
+	                5 Bit    Registers := 7     
+	                4 Bit    Registers := 17    
+	                3 Bit    Registers := 10    
+	                2 Bit    Registers := 67    
+	                1 Bit    Registers := 86    
++---Multipliers : 
+	                 4x34  Multipliers := 4     
+	                 5x34  Multipliers := 2     
++---RAMs : 
+	             336K Bit         RAMs := 1     
++---ROMs : 
+	                              ROMs := 4     
 +---Muxes : 
-	  27 Input     33 Bit        Muxes := 1     
-	   2 Input     33 Bit        Muxes := 1     
-	   2 Input     12 Bit        Muxes := 2     
+	   2 Input     64 Bit        Muxes := 33    
+	   7 Input     64 Bit        Muxes := 6     
+	   2 Input     32 Bit        Muxes := 3     
+	   9 Input     32 Bit        Muxes := 1     
+	   2 Input     24 Bit        Muxes := 2     
+	   5 Input     24 Bit        Muxes := 1     
+	   2 Input     22 Bit        Muxes := 1     
+	   5 Input     22 Bit        Muxes := 1     
+	   5 Input     20 Bit        Muxes := 3     
+	   7 Input     20 Bit        Muxes := 2     
+	   2 Input     20 Bit        Muxes := 4     
+	   7 Input     19 Bit        Muxes := 2     
+	   2 Input     19 Bit        Muxes := 4     
+	   2 Input     18 Bit        Muxes := 14    
+	  15 Input     18 Bit        Muxes := 2     
+	   7 Input     18 Bit        Muxes := 1     
+	   2 Input     17 Bit        Muxes := 3     
+	   5 Input     17 Bit        Muxes := 1     
+	   5 Input     16 Bit        Muxes := 2     
+	   2 Input     16 Bit        Muxes := 3     
+	  12 Input     16 Bit        Muxes := 2     
+	   7 Input     16 Bit        Muxes := 2     
+	   7 Input     15 Bit        Muxes := 1     
+	   3 Input     15 Bit        Muxes := 1     
+	   7 Input     12 Bit        Muxes := 1     
+	  19 Input     12 Bit        Muxes := 1     
+	   2 Input     12 Bit        Muxes := 11    
+	   2 Input     11 Bit        Muxes := 3     
+	   5 Input     11 Bit        Muxes := 1     
+	   2 Input     10 Bit        Muxes := 44    
+	   5 Input     10 Bit        Muxes := 1     
 	   4 Input     10 Bit        Muxes := 3     
-	   2 Input      9 Bit        Muxes := 3     
-	   2 Input      8 Bit        Muxes := 11    
-	   4 Input      8 Bit        Muxes := 1     
-	   2 Input      5 Bit        Muxes := 9     
+	   2 Input      9 Bit        Muxes := 8     
+	   2 Input      8 Bit        Muxes := 24    
+	   7 Input      8 Bit        Muxes := 3     
+	   3 Input      8 Bit        Muxes := 1     
+	   2 Input      7 Bit        Muxes := 7     
+	   7 Input      6 Bit        Muxes := 1     
+	  15 Input      6 Bit        Muxes := 2     
+	   3 Input      5 Bit        Muxes := 1     
+	   2 Input      5 Bit        Muxes := 18    
+	   5 Input      5 Bit        Muxes := 1     
+	   7 Input      5 Bit        Muxes := 2     
+	   8 Input      5 Bit        Muxes := 2     
+	  10 Input      5 Bit        Muxes := 1     
+	   6 Input      5 Bit        Muxes := 1     
+	  13 Input      5 Bit        Muxes := 1     
+	   2 Input      4 Bit        Muxes := 26    
+	   7 Input      4 Bit        Muxes := 1     
+	   5 Input      4 Bit        Muxes := 1     
+	   2 Input      3 Bit        Muxes := 11    
+	   5 Input      3 Bit        Muxes := 1     
+	   4 Input      3 Bit        Muxes := 2     
+	   8 Input      3 Bit        Muxes := 1     
+	   7 Input      3 Bit        Muxes := 1     
+	   2 Input      2 Bit        Muxes := 11    
+	   7 Input      2 Bit        Muxes := 2     
+	   8 Input      2 Bit        Muxes := 1     
+	   3 Input      2 Bit        Muxes := 1     
+	   8 Input      1 Bit        Muxes := 2     
+	   2 Input      1 Bit        Muxes := 400   
+	   7 Input      1 Bit        Muxes := 17    
+	   3 Input      1 Bit        Muxes := 4     
+	  15 Input      1 Bit        Muxes := 2     
+	   5 Input      1 Bit        Muxes := 8     
 ---------------------------------------------------------------------------------
 Finished RTL Component Statistics 
 ---------------------------------------------------------------------------------
@@ -307,24 +548,197 @@ Hierarchical RTL Component report
 Module design_file 
 Detailed RTL Component Info : 
 +---Adders : 
-	   2 Input     12 Bit       Adders := 2     
-	   2 Input     10 Bit       Adders := 1     
-	   2 Input      9 Bit       Adders := 1     
-	   2 Input      8 Bit       Adders := 5     
-	   2 Input      7 Bit       Adders := 2     
-	   3 Input      6 Bit       Adders := 1     
-+---XORs : 
-	   3 Input      8 Bit         XORs := 1     
+	   2 Input     19 Bit       Adders := 4     
+	   2 Input     12 Bit       Adders := 4     
 +---Registers : 
+	               19 Bit    Registers := 4     
 	               12 Bit    Registers := 2     
-	                8 Bit    Registers := 1     
+	                8 Bit    Registers := 4     
+	                4 Bit    Registers := 3     
 	                3 Bit    Registers := 2     
 +---Muxes : 
-	  27 Input     33 Bit        Muxes := 1     
-	   2 Input     33 Bit        Muxes := 1     
+	   2 Input     24 Bit        Muxes := 1     
+	   2 Input     19 Bit        Muxes := 4     
 	   2 Input     12 Bit        Muxes := 2     
-	   2 Input      8 Bit        Muxes := 11    
-	   4 Input      8 Bit        Muxes := 1     
+	   2 Input      1 Bit        Muxes := 4     
+Module player_rom 
+Detailed RTL Component Info : 
++---Registers : 
+	               12 Bit    Registers := 2     
++---ROMs : 
+	                              ROMs := 1     
+Module boss_rom 
+Detailed RTL Component Info : 
++---Registers : 
+	               12 Bit    Registers := 2     
++---ROMs : 
+	                              ROMs := 1     
+Module background_rom 
+Detailed RTL Component Info : 
++---Registers : 
+	                4 Bit    Registers := 2     
++---ROMs : 
+	                              ROMs := 1     
+Module angle_lut 
+Detailed RTL Component Info : 
++---Registers : 
+	               32 Bit    Registers := 1     
++---ROMs : 
+	                              ROMs := 1     
+Module gpu_bullet_manager 
+Detailed RTL Component Info : 
++---Adders : 
+	   3 Input     33 Bit       Adders := 6     
+	   3 Input     22 Bit       Adders := 1     
+	   2 Input     20 Bit       Adders := 2     
+	   2 Input     18 Bit       Adders := 10    
+	   2 Input     17 Bit       Adders := 3     
+	   3 Input     17 Bit       Adders := 1     
+	   2 Input     16 Bit       Adders := 6     
+	   2 Input     15 Bit       Adders := 2     
+	   2 Input     12 Bit       Adders := 6     
+	   3 Input     12 Bit       Adders := 2     
+	   3 Input     11 Bit       Adders := 1     
+	   2 Input     10 Bit       Adders := 2     
+	   2 Input      9 Bit       Adders := 1     
+	   2 Input      8 Bit       Adders := 4     
+	   2 Input      5 Bit       Adders := 2     
+	   3 Input      5 Bit       Adders := 1     
+	   2 Input      4 Bit       Adders := 2     
+	   2 Input      3 Bit       Adders := 2     
++---Registers : 
+	               64 Bit    Registers := 4     
+	               24 Bit    Registers := 1     
+	               22 Bit    Registers := 1     
+	               20 Bit    Registers := 129   
+	               18 Bit    Registers := 129   
+	               17 Bit    Registers := 3     
+	               11 Bit    Registers := 1     
+	               10 Bit    Registers := 4     
+	                9 Bit    Registers := 2     
+	                8 Bit    Registers := 5     
+	                5 Bit    Registers := 3     
+	                4 Bit    Registers := 2     
+	                3 Bit    Registers := 4     
+	                2 Bit    Registers := 65    
+	                1 Bit    Registers := 5     
++---Multipliers : 
+	                 4x34  Multipliers := 4     
+	                 5x34  Multipliers := 2     
++---RAMs : 
+	             336K Bit         RAMs := 1     
++---Muxes : 
+	   2 Input     64 Bit        Muxes := 33    
+	   7 Input     64 Bit        Muxes := 6     
+	   2 Input     24 Bit        Muxes := 1     
+	   5 Input     24 Bit        Muxes := 1     
+	   2 Input     22 Bit        Muxes := 1     
+	   5 Input     22 Bit        Muxes := 1     
+	   5 Input     20 Bit        Muxes := 3     
+	   7 Input     20 Bit        Muxes := 2     
+	   2 Input     20 Bit        Muxes := 4     
+	   7 Input     19 Bit        Muxes := 2     
+	   2 Input     18 Bit        Muxes := 14    
+	  15 Input     18 Bit        Muxes := 2     
+	   7 Input     18 Bit        Muxes := 1     
+	   2 Input     17 Bit        Muxes := 3     
+	   5 Input     17 Bit        Muxes := 1     
+	   5 Input     16 Bit        Muxes := 2     
+	   2 Input     16 Bit        Muxes := 2     
+	  12 Input     16 Bit        Muxes := 2     
+	   7 Input     16 Bit        Muxes := 1     
+	   7 Input     15 Bit        Muxes := 1     
+	   2 Input     11 Bit        Muxes := 2     
+	   5 Input     11 Bit        Muxes := 1     
+	   2 Input     10 Bit        Muxes := 2     
+	   5 Input     10 Bit        Muxes := 1     
+	   2 Input      9 Bit        Muxes := 3     
+	   2 Input      8 Bit        Muxes := 9     
+	   7 Input      8 Bit        Muxes := 3     
+	   7 Input      6 Bit        Muxes := 1     
+	  15 Input      6 Bit        Muxes := 2     
+	   3 Input      5 Bit        Muxes := 1     
+	   2 Input      5 Bit        Muxes := 4     
+	   5 Input      5 Bit        Muxes := 1     
+	   7 Input      5 Bit        Muxes := 1     
+	   2 Input      4 Bit        Muxes := 7     
+	   7 Input      4 Bit        Muxes := 1     
+	   5 Input      4 Bit        Muxes := 1     
+	   2 Input      3 Bit        Muxes := 5     
+	   5 Input      3 Bit        Muxes := 1     
+	   4 Input      3 Bit        Muxes := 2     
+	   8 Input      3 Bit        Muxes := 1     
+	   2 Input      2 Bit        Muxes := 9     
+	   7 Input      2 Bit        Muxes := 2     
+	   8 Input      2 Bit        Muxes := 1     
+	   8 Input      1 Bit        Muxes := 2     
+	   2 Input      1 Bit        Muxes := 214   
+	   7 Input      1 Bit        Muxes := 16    
+	   3 Input      1 Bit        Muxes := 3     
+	  15 Input      1 Bit        Muxes := 2     
+	   5 Input      1 Bit        Muxes := 8     
+Module touhou_core 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     32 Bit       Adders := 8     
+	   2 Input     18 Bit       Adders := 1     
+	   2 Input     16 Bit       Adders := 1     
+	   3 Input     12 Bit       Adders := 2     
+	   3 Input     11 Bit       Adders := 12    
+	   2 Input     11 Bit       Adders := 1     
+	   2 Input     10 Bit       Adders := 42    
+	   3 Input     10 Bit       Adders := 16    
+	   2 Input      9 Bit       Adders := 3     
+	   2 Input      8 Bit       Adders := 4     
+	   2 Input      7 Bit       Adders := 2     
+	   2 Input      6 Bit       Adders := 1     
+	   2 Input      5 Bit       Adders := 10    
+	   3 Input      5 Bit       Adders := 7     
+	   2 Input      4 Bit       Adders := 25    
+	   2 Input      3 Bit       Adders := 10    
+	   2 Input      2 Bit       Adders := 2     
++---Registers : 
+	               32 Bit    Registers := 2     
+	               16 Bit    Registers := 3     
+	               14 Bit    Registers := 1     
+	               12 Bit    Registers := 8     
+	               10 Bit    Registers := 22    
+	                8 Bit    Registers := 2     
+	                7 Bit    Registers := 1     
+	                5 Bit    Registers := 1     
+	                4 Bit    Registers := 1     
+	                3 Bit    Registers := 4     
+	                2 Bit    Registers := 1     
+	                1 Bit    Registers := 63    
++---Muxes : 
+	   2 Input     32 Bit        Muxes := 3     
+	   9 Input     32 Bit        Muxes := 1     
+	   7 Input     16 Bit        Muxes := 1     
+	   2 Input     16 Bit        Muxes := 1     
+	   3 Input     15 Bit        Muxes := 1     
+	   7 Input     12 Bit        Muxes := 1     
+	  19 Input     12 Bit        Muxes := 1     
+	   2 Input     12 Bit        Muxes := 9     
+	   2 Input     11 Bit        Muxes := 1     
+	   2 Input     10 Bit        Muxes := 42    
+	   2 Input      9 Bit        Muxes := 2     
+	   2 Input      8 Bit        Muxes := 15    
+	   3 Input      8 Bit        Muxes := 1     
+	   2 Input      7 Bit        Muxes := 7     
+	   2 Input      5 Bit        Muxes := 5     
+	   8 Input      5 Bit        Muxes := 2     
+	  10 Input      5 Bit        Muxes := 1     
+	   6 Input      5 Bit        Muxes := 1     
+	   7 Input      5 Bit        Muxes := 1     
+	  13 Input      5 Bit        Muxes := 1     
+	   2 Input      4 Bit        Muxes := 19    
+	   2 Input      3 Bit        Muxes := 6     
+	   7 Input      3 Bit        Muxes := 1     
+	   3 Input      2 Bit        Muxes := 1     
+	   2 Input      2 Bit        Muxes := 2     
+	   2 Input      1 Bit        Muxes := 182   
+	   3 Input      1 Bit        Muxes := 1     
+	   7 Input      1 Bit        Muxes := 1     
 Module SyncAsync 
 Detailed RTL Component Info : 
 +---Registers : 
@@ -366,6 +780,43 @@ Finished Part Resource Summary
 Start Cross Boundary and Area Optimization
 ---------------------------------------------------------------------------------
 Warning: Parallel synthesis criteria is not met 
+INFO: [Synth 8-5544] ROM "rot_cos" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+INFO: [Synth 8-5544] ROM "rot_cos1" won't be mapped to Block RAM because address size (4) smaller than threshold (5)
+DSP Report: Generating DSP sq_rad1, operation Mode is: A*B.
+DSP Report: operator sq_rad1 is absorbed into DSP sq_rad1.
+DSP Report: Generating DSP sq_rad0, operation Mode is: PCIN+A*B.
+DSP Report: operator sq_rad0 is absorbed into DSP sq_rad0.
+DSP Report: operator sq_rad1 is absorbed into DSP sq_rad0.
+DSP Report: Generating DSP p_0_out, operation Mode is: A*B.
+DSP Report: operator p_0_out is absorbed into DSP p_0_out.
+DSP Report: Generating DSP p_1_out, operation Mode is: PCIN+A*B.
+DSP Report: operator p_1_out is absorbed into DSP p_1_out.
+DSP Report: operator p_0_out is absorbed into DSP p_1_out.
+DSP Report: Generating DSP p_0_out, operation Mode is: A*B.
+DSP Report: operator p_0_out is absorbed into DSP p_0_out.
+DSP Report: Generating DSP p_1_out, operation Mode is: PCIN+A*B.
+DSP Report: operator p_1_out is absorbed into DSP p_1_out.
+DSP Report: operator p_0_out is absorbed into DSP p_1_out.
+DSP Report: Generating DSP p_0_out, operation Mode is: A*(B:0xfd6).
+DSP Report: operator p_0_out is absorbed into DSP p_0_out.
+DSP Report: Generating DSP p_1_out, operation Mode is: PCIN+A*(B:0x3e03).
+DSP Report: operator p_1_out is absorbed into DSP p_1_out.
+DSP Report: operator p_0_out is absorbed into DSP p_1_out.
+DSP Report: Generating DSP p_0_out, operation Mode is: A*(B:0x3e03).
+DSP Report: operator p_0_out is absorbed into DSP p_0_out.
+DSP Report: Generating DSP p_1_out, operation Mode is: PCIN-A*(B:0xfd6).
+DSP Report: operator p_1_out is absorbed into DSP p_1_out.
+DSP Report: operator p_0_out is absorbed into DSP p_1_out.
+DSP Report: Generating DSP p_0_out, operation Mode is: A*B.
+DSP Report: operator p_0_out is absorbed into DSP p_0_out.
+DSP Report: Generating DSP p_1_out, operation Mode is: PCIN-A*B.
+DSP Report: operator p_1_out is absorbed into DSP p_1_out.
+DSP Report: operator p_0_out is absorbed into DSP p_1_out.
+DSP Report: Generating DSP p_0_out, operation Mode is: A*B.
+DSP Report: operator p_0_out is absorbed into DSP p_0_out.
+DSP Report: Generating DSP p_1_out, operation Mode is: PCIN-A*B.
+DSP Report: operator p_1_out is absorbed into DSP p_1_out.
+DSP Report: operator p_0_out is absorbed into DSP p_1_out.
 INFO: [Synth 8-4471] merging register 'DataEncoders[1].DataEncoder/pC1_1_reg' into 'DataEncoders[1].DataEncoder/pC0_1_reg' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/TMDS_Encoder.vhd:115]
 INFO: [Synth 8-4471] merging register 'DataEncoders[1].DataEncoder/pC1_2_reg' into 'DataEncoders[1].DataEncoder/pC0_2_reg' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/TMDS_Encoder.vhd:149]
 INFO: [Synth 8-4471] merging register 'DataEncoders[1].DataEncoder/pVde_1_reg' into 'DataEncoders[0].DataEncoder/pVde_1_reg' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/TMDS_Encoder.vhd:110]
@@ -376,17 +827,187 @@ INFO: [Synth 8-4471] merging register 'DataEncoders[2].DataEncoder/pC1_1_reg' in
 INFO: [Synth 8-4471] merging register 'DataEncoders[2].DataEncoder/pC1_2_reg' into 'DataEncoders[1].DataEncoder/pC0_2_reg' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/TMDS_Encoder.vhd:149]
 INFO: [Synth 8-4471] merging register 'DataEncoders[2].DataEncoder/pVde_1_reg' into 'DataEncoders[0].DataEncoder/pVde_1_reg' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/TMDS_Encoder.vhd:110]
 INFO: [Synth 8-4471] merging register 'DataEncoders[2].DataEncoder/pVde_2_reg' into 'DataEncoders[0].DataEncoder/pVde_2_reg' [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/src/TMDS_Encoder.vhd:150]
-INFO: [Synth 8-5587] ROM size for "glyph" is below threshold of ROM address width. It will be mapped to LUTs
 WARNING: [Synth 8-3331] design rgb2dvi has unconnected port aRst
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/u_gpu_ebul/\dv_num_reg[0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/\r_angle_step_reg[0] )
+INFO: [Synth 8-3886] merging instance 'game/r_angle_step_reg[3]' (FDPE) to 'game/r_angle_step_reg[10]'
+INFO: [Synth 8-3886] merging instance 'game/r_angle_step_reg[9]' (FDCE) to 'game/r_angle_step_reg[15]'
+INFO: [Synth 8-3886] merging instance 'game/r_angle_step_reg[13]' (FDCE) to 'game/r_angle_step_reg[15]'
+INFO: [Synth 8-3886] merging instance 'game/r_angle_step_reg[14]' (FDCE) to 'game/r_angle_step_reg[15]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d1_reg[0]' (FDR) to 'game/r_font_color_d1_reg[1]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d1_reg[0]' (FD) to 'game/r_boss_hp_color_d1_reg[1]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d1_reg[1]' (FDR) to 'game/r_font_color_d1_reg[2]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d1_reg[1]' (FD) to 'game/r_boss_hp_color_d1_reg[2]'
+INFO: [Synth 8-3886] merging instance 'game/u_gpu_ebul/i_872/vram_reg_mux_sel__8' (FD) to 'game/u_gpu_ebul/i_872/vram_reg_mux_sel__7'
+INFO: [Synth 8-3886] merging instance 'game/u_gpu_ebul/i_872/vram_reg_mux_sel__4' (FD) to 'game/u_gpu_ebul/i_872/vram_reg_mux_sel__7'
+INFO: [Synth 8-3886] merging instance 'game/u_gpu_ebul/i_872/vram_reg_mux_sel__0' (FD) to 'game/u_gpu_ebul/i_872/vram_reg_mux_sel'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d1_reg[4]' (FDR) to 'game/r_font_color_d1_reg[6]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d1_reg[4]' (FD) to 'game/r_boss_hp_color_d1_reg[5]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d1_reg[5]' (FDR) to 'game/r_font_color_d1_reg[6]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d1_reg[5]' (FD) to 'game/r_boss_hp_color_d1_reg[6]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d1_reg[8]' (FDS) to 'game/r_font_color_d1_reg[11]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d1_reg[8]' (FD) to 'game/r_boss_hp_color_d1_reg[9]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d1_reg[9]' (FDS) to 'game/r_font_color_d1_reg[11]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d1_reg[9]' (FD) to 'game/r_boss_hp_color_d1_reg[11]'
+INFO: [Synth 8-3886] merging instance 'game/u_gpu_ebul/i_872/vram_reg_mux_sel__7' (FD) to 'game/u_gpu_ebul/i_872/vram_reg_mux_sel__3'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d2_reg[0]' (FD) to 'game/r_font_color_d2_reg[1]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d2_reg[0]' (FD) to 'game/r_boss_hp_color_d2_reg[1]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d2_reg[1]' (FD) to 'game/r_font_color_d2_reg[2]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d2_reg[1]' (FD) to 'game/r_boss_hp_color_d2_reg[2]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d2_reg[4]' (FD) to 'game/r_font_color_d2_reg[5]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d2_reg[4]' (FD) to 'game/r_boss_hp_color_d2_reg[5]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d2_reg[5]' (FD) to 'game/r_font_color_d2_reg[6]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d2_reg[5]' (FD) to 'game/r_boss_hp_color_d2_reg[6]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d2_reg[8]' (FD) to 'game/r_font_color_d2_reg[9]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d2_reg[8]' (FD) to 'game/r_boss_hp_color_d2_reg[9]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d2_reg[9]' (FD) to 'game/r_font_color_d2_reg[11]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d2_reg[9]' (FD) to 'game/r_boss_hp_color_d2_reg[11]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d3_reg[0]' (FD) to 'game/r_font_color_d3_reg[1]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d3_reg[0]' (FD) to 'game/r_boss_hp_color_d3_reg[1]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d3_reg[1]' (FD) to 'game/r_font_color_d3_reg[2]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d3_reg[1]' (FD) to 'game/r_boss_hp_color_d3_reg[2]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d3_reg[4]' (FD) to 'game/r_font_color_d3_reg[5]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d3_reg[4]' (FD) to 'game/r_boss_hp_color_d3_reg[5]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d3_reg[5]' (FD) to 'game/r_font_color_d3_reg[6]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d3_reg[5]' (FD) to 'game/r_boss_hp_color_d3_reg[6]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d3_reg[8]' (FD) to 'game/r_font_color_d3_reg[9]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d3_reg[8]' (FD) to 'game/r_boss_hp_color_d3_reg[9]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d3_reg[9]' (FD) to 'game/r_font_color_d3_reg[11]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d3_reg[9]' (FD) to 'game/r_boss_hp_color_d3_reg[11]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d4_reg[0]' (FD) to 'game/r_font_color_d4_reg[1]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d4_reg[0]' (FD) to 'game/r_boss_hp_color_d4_reg[1]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d4_reg[1]' (FD) to 'game/r_font_color_d4_reg[2]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d4_reg[1]' (FD) to 'game/r_boss_hp_color_d4_reg[2]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d4_reg[4]' (FD) to 'game/r_font_color_d4_reg[5]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d4_reg[4]' (FD) to 'game/r_boss_hp_color_d4_reg[5]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d4_reg[5]' (FD) to 'game/r_font_color_d4_reg[6]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d4_reg[5]' (FD) to 'game/r_boss_hp_color_d4_reg[6]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d4_reg[8]' (FD) to 'game/r_font_color_d4_reg[9]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d4_reg[8]' (FD) to 'game/r_boss_hp_color_d4_reg[9]'
+INFO: [Synth 8-3886] merging instance 'game/r_font_color_d4_reg[9]' (FD) to 'game/r_font_color_d4_reg[11]'
+INFO: [Synth 8-3886] merging instance 'game/r_boss_hp_color_d4_reg[9]' (FD) to 'game/r_boss_hp_color_d4_reg[11]'
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/\p_bul_x_reg[7][0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/\p_bul_x_reg[6][0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/\p_bul_x_reg[5][0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/\p_bul_x_reg[4][0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/\p_bul_x_reg[3][0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/\p_bul_x_reg[2][0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/\p_bul_x_reg[1][0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/\p_bul_x_reg[0][0] )
+WARNING: [Synth 8-3332] Sequential element (vram_reg_mux_sel__1) is unused and will be removed from module gpu_bullet_manager.
+WARNING: [Synth 8-3332] Sequential element (vram_reg_mux_sel__2) is unused and will be removed from module gpu_bullet_manager.
+WARNING: [Synth 8-3332] Sequential element (vram_reg_mux_sel__5) is unused and will be removed from module gpu_bullet_manager.
+WARNING: [Synth 8-3332] Sequential element (vram_reg_mux_sel__6) is unused and will be removed from module gpu_bullet_manager.
 INFO: [Synth 8-3886] merging instance 'encoder/U0/DataEncoders[0].DataEncoder/n0q_m_2_reg[0]' (FD) to 'encoder/U0/DataEncoders[0].DataEncoder/n1q_m_2_reg[0]'
 INFO: [Synth 8-3886] merging instance 'encoder/U0/DataEncoders[1].DataEncoder/n0q_m_2_reg[0]' (FD) to 'encoder/U0/DataEncoders[1].DataEncoder/n1q_m_2_reg[0]'
 INFO: [Synth 8-3886] merging instance 'encoder/U0/DataEncoders[2].DataEncoder/n0q_m_2_reg[0]' (FD) to 'encoder/U0/DataEncoders[2].DataEncoder/n1q_m_2_reg[0]'
 INFO: [Synth 8-3333] propagating constant 0 across sequential element (encoder/U0/\DataEncoders[1].DataEncoder/pC0_1_reg )
 INFO: [Synth 8-3886] merging instance 'encoder/U0/DataEncoders[1].DataEncoder/pC0_2_reg' (FD) to 'encoder/U0/DataEncoders[1].DataEncoder/pC0_1_reg'
 INFO: [Synth 8-3333] propagating constant 0 across sequential element (encoder/U0/\DataEncoders[1].DataEncoder/pC0_1_reg )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (game/u_gpu_ebul/\n_adx_reg[0] )
+INFO: [Synth 8-3886] merging instance 'game/r_angle_step_reg[5]' (FDCE) to 'game/r_boss_phase_reg[1]'
 ---------------------------------------------------------------------------------
-Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:17 ; elapsed = 00:00:18 . Memory (MB): peak = 937.426 ; gain = 374.816
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:41 ; elapsed = 00:00:45 . Memory (MB): peak = 1243.852 ; gain = 681.734
 ---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+ROM:
++-------------------+-------------+---------------+----------------+
+|Module Name        | RTL Object  | Depth x Width | Implemented As | 
++-------------------+-------------+---------------+----------------+
+|gpu_bullet_manager | circle20_vy | 32x15         | LUT            | 
+|gpu_bullet_manager | circle20_vx | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
+|gpu_bullet_manager | circle20_vy | 32x15         | LUT            | 
+|gpu_bullet_manager | circle20_vx | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
+|touhou_core        | p_0_out     | 32x15         | LUT            | 
++-------------------+-------------+---------------+----------------+
+
+
+Block RAM: Preliminary Mapping  Report (see note below)
++--------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name         | RTL Object | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++--------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|gpu_bullet_manager: | vram_reg   | 256 K x 2(READ_FIRST)  | W |   | 256 K x 2(WRITE_FIRST) |   | R | Port A and B     | 0      | 12     | 
++--------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+Note: The table above is a preliminary report that shows the Block RAMs at the current stage of the synthesis flow. Some Block RAMs may be reimplemented as non Block RAM primitives later in the synthesis flow. Multiple instantiated Block RAMs are reported only once. 
+
+DSP: Preliminary Mapping  Report (see note below)
++-------------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name        | DSP Mapping       | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++-------------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|gpu_bullet_manager | A*B               | 10     | 10     | -      | -      | 20     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | PCIN+A*B          | 10     | 10     | -      | -      | 20     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | A*B               | 17     | 16     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | PCIN+A*B          | 17     | 14     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | A*B               | 17     | 16     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | PCIN+A*B          | 17     | 14     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | A*(B:0xfd6)       | 16     | 13     | -      | -      | 29     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | PCIN+A*(B:0x3e03) | 16     | 15     | -      | -      | 31     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | A*(B:0x3e03)      | 16     | 15     | -      | -      | 31     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | PCIN-A*(B:0xfd6)  | 16     | 13     | -      | -      | 31     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | A*B               | 17     | 16     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | PCIN-A*B          | 17     | 14     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | A*B               | 17     | 16     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|gpu_bullet_manager | PCIN-A*B          | 17     | 14     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 0    | 0    | 
++-------------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6837] The timing for the instance game/i_0/u_reimu/data_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_0/u_reimu/data_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_0/u_reimu/data_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_0/u_reimu/data_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_0/u_reimu/data_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_0/u_reimu/data_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_8 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_9 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_10 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_1/u_boss/data_reg_0_11 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_2/u_bg/data_reg_1_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_2/u_bg/data_reg_1_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_2/u_bg/data_reg_1_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_2/u_bg/data_reg_1_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/i_3/u_math/m_axis_dout_tdata_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/i_872/vram_reg_1_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/i_872/vram_reg_1_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/i_872/vram_reg_3_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/i_872/vram_reg_3_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/i_872/vram_reg_5_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/i_872/vram_reg_5_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:146]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:146]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:146]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:146]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
 
 Report RTL Partitions: 
 +-+--------------+------------+----------+
@@ -398,13 +1019,27 @@ Start Applying XDC Timing Constraints
 ---------------------------------------------------------------------------------
 WARNING: [Synth 8-565] redefining clock 'sys_clk'
 ---------------------------------------------------------------------------------
-Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:25 ; elapsed = 00:00:27 . Memory (MB): peak = 937.426 ; gain = 374.816
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:47 ; elapsed = 00:00:51 . Memory (MB): peak = 1243.852 ; gain = 681.734
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Timing Optimization
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Timing Optimization : Time (s): cpu = 00:00:30 ; elapsed = 00:00:32 . Memory (MB): peak = 1013.266 ; gain = 450.656
+Finished Timing Optimization : Time (s): cpu = 00:00:56 ; elapsed = 00:01:00 . Memory (MB): peak = 1350.531 ; gain = 788.414
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Block RAM: Final Mapping  Report
++--------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name         | RTL Object | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++--------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|gpu_bullet_manager: | vram_reg   | 256 K x 2(READ_FIRST)  | W |   | 256 K x 2(WRITE_FIRST) |   | R | Port A and B     | 0      | 12     | 
++--------------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -415,8 +1050,27 @@ Report RTL Partitions:
 ---------------------------------------------------------------------------------
 Start Technology Mapping
 ---------------------------------------------------------------------------------
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:146]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:146]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:146]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:146]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-5844] Detected registers with asynchronous reset at DSP/BRAM block boundary. Consider using synchronous reset for optimal packing [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v:145]
+INFO: [Synth 8-6837] The timing for the instance game/u_math/m_axis_dout_tdata_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/vram_reg_1_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/vram_reg_1_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/vram_reg_3_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/vram_reg_3_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/vram_reg_5_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
+INFO: [Synth 8-6837] The timing for the instance game/u_gpu_ebul/vram_reg_5_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the block ram. Providing additional output register may help in improving timing.
 ---------------------------------------------------------------------------------
-Finished Technology Mapping : Time (s): cpu = 00:00:31 ; elapsed = 00:00:32 . Memory (MB): peak = 1014.316 ; gain = 451.707
+Finished Technology Mapping : Time (s): cpu = 00:01:00 ; elapsed = 00:01:05 . Memory (MB): peak = 1356.336 ; gain = 794.219
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -440,7 +1094,7 @@ Start Final Netlist Cleanup
 Finished Final Netlist Cleanup
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished IO Insertion : Time (s): cpu = 00:00:32 ; elapsed = 00:00:34 . Memory (MB): peak = 1014.316 ; gain = 451.707
+Finished IO Insertion : Time (s): cpu = 00:01:02 ; elapsed = 00:01:06 . Memory (MB): peak = 1356.336 ; gain = 794.219
 ---------------------------------------------------------------------------------
 
 Report Check Netlist: 
@@ -453,7 +1107,7 @@ Report Check Netlist:
 Start Renaming Generated Instances
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Instances : Time (s): cpu = 00:00:32 ; elapsed = 00:00:34 . Memory (MB): peak = 1014.316 ; gain = 451.707
+Finished Renaming Generated Instances : Time (s): cpu = 00:01:02 ; elapsed = 00:01:06 . Memory (MB): peak = 1356.336 ; gain = 794.219
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -465,25 +1119,59 @@ Report RTL Partitions:
 Start Rebuilding User Hierarchy
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:32 ; elapsed = 00:00:34 . Memory (MB): peak = 1014.316 ; gain = 451.707
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:01:02 ; elapsed = 00:01:07 . Memory (MB): peak = 1356.336 ; gain = 794.219
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Ports
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Ports : Time (s): cpu = 00:00:32 ; elapsed = 00:00:34 . Memory (MB): peak = 1014.316 ; gain = 451.707
+Finished Renaming Generated Ports : Time (s): cpu = 00:01:02 ; elapsed = 00:01:07 . Memory (MB): peak = 1356.336 ; gain = 794.219
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:32 ; elapsed = 00:00:34 . Memory (MB): peak = 1014.316 ; gain = 451.707
+Finished Handling Custom Attributes : Time (s): cpu = 00:01:03 ; elapsed = 00:01:07 . Memory (MB): peak = 1356.336 ; gain = 794.219
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Nets
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Nets : Time (s): cpu = 00:00:32 ; elapsed = 00:00:34 . Memory (MB): peak = 1014.316 ; gain = 451.707
+Finished Renaming Generated Nets : Time (s): cpu = 00:01:03 ; elapsed = 00:01:07 . Memory (MB): peak = 1356.336 ; gain = 794.219
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Static Shift Register Report:
++------------+---------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|Module Name | RTL Name                        | Length | Width | Reset Signal | Pull out first Reg | Pull out last Reg | SRL16E | SRLC32E | 
++------------+---------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|design_file | game/r_is_boss_bd_d4_reg        | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_p_area_d4_reg            | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_player_visible_d4_reg    | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_pbul_draw_d4_reg         | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_is_boss_hp_d4_reg        | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_ui_border_d4_reg         | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_border_d4_reg            | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_in_play_d4_reg           | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_boss_hp_color_d4_reg[11] | 4      | 6     | NO           | NO                 | YES               | 6      | 0       | 
+|design_file | game/r_bg_black_d4_reg          | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_ebul_frozen_d3_reg       | 3      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_ebul_draw_d3_reg         | 3      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_in_ui_d4_reg             | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_font_on_d4_reg           | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | game/r_font_color_d4_reg[11]    | 3      | 4     | NO           | NO                 | YES               | 4      | 0       | 
+|design_file | game/r_font_color_d4_reg[3]     | 4      | 2     | NO           | NO                 | YES               | 2      | 0       | 
+|design_file | game/r_v_en_d4_reg              | 4      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | inside_d_reg[7]                 | 8      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | de_d_reg[7]                     | 8      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | hs_d_reg[7]                     | 8      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|design_file | vs_d_reg[7]                     | 8      | 1     | NO           | NO                 | YES               | 1      | 0       | 
++------------+---------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Writing Synthesis Report
@@ -499,34 +1187,66 @@ Report Cell Usage:
 +------+------------+------+
 |      |Cell        |Count |
 +------+------------+------+
-|1     |BUFG        |     3|
-|2     |CARRY4      |    12|
-|3     |LUT1        |    11|
-|4     |LUT2        |    77|
-|5     |LUT3        |    55|
-|6     |LUT4        |    52|
-|7     |LUT5        |    63|
-|8     |LUT6        |   211|
-|9     |MMCME2_ADV  |     1|
-|10    |MUXF7       |    11|
-|11    |OSERDESE2   |     4|
-|12    |OSERDESE2_1 |     4|
-|13    |FDCE        |     3|
-|14    |FDPE        |     2|
-|15    |FDRE        |   152|
-|16    |FDSE        |    15|
-|17    |IBUF        |     1|
-|18    |OBUF        |     1|
-|19    |OBUFDS      |     4|
+|1     |BUFG        |     4|
+|2     |CARRY4      |   456|
+|3     |DSP48E1     |    14|
+|4     |LUT1        |   244|
+|5     |LUT2        |   988|
+|6     |LUT3        |   467|
+|7     |LUT4        |   739|
+|8     |LUT5        |  1131|
+|9     |LUT6        |  4497|
+|10    |MMCME2_ADV  |     1|
+|11    |MUXF7       |  1321|
+|12    |MUXF8       |   621|
+|13    |OSERDESE2   |     4|
+|14    |OSERDESE2_1 |     4|
+|15    |RAMB36E1_18 |     1|
+|16    |RAMB36E1_20 |     1|
+|17    |RAMB36E1_22 |     1|
+|18    |RAMB36E1_24 |     1|
+|19    |RAMB36E1_26 |     1|
+|20    |RAMB36E1_27 |     6|
+|21    |RAMB36E1_28 |     6|
+|22    |RAMB36E1_29 |     1|
+|23    |RAMB36E1_30 |     1|
+|24    |RAMB36E1_31 |     1|
+|25    |RAMB36E1_32 |     1|
+|26    |RAMB36E1_33 |     1|
+|27    |RAMB36E1_34 |     1|
+|28    |RAMB36E1_35 |     1|
+|29    |RAMB36E1_36 |     1|
+|30    |RAMB36E1_37 |     1|
+|31    |RAMB36E1_38 |     1|
+|32    |RAMB36E1_39 |     1|
+|33    |RAMB36E1_40 |     1|
+|34    |RAMB36E1_41 |     1|
+|35    |RAMB36E1_42 |     1|
+|36    |RAMB36E1_43 |     1|
+|37    |RAMB36E1_44 |     1|
+|38    |RAMB36E1_45 |     1|
+|39    |RAMB36E1_46 |     1|
+|40    |RAMB36E1_47 |     1|
+|41    |RAMB36E1_48 |     1|
+|42    |RAMB36E1_49 |     1|
+|43    |RAMB36E1_50 |     1|
+|44    |SRL16E      |    30|
+|45    |FDCE        |   703|
+|46    |FDPE        |    40|
+|47    |FDRE        |  5476|
+|48    |FDSE        |    17|
+|49    |IBUF        |     5|
+|50    |OBUF        |     1|
+|51    |OBUFDS      |     4|
 +------+------------+------+
 
 Report Instance Areas: 
 +------+---------------------------------------+--------------------+------+
 |      |Instance                               |Module              |Cells |
 +------+---------------------------------------+--------------------+------+
-|1     |top                                    |                    |   682|
-|2     |  clocks                               |video_clock         |     5|
-|3     |    inst                               |video_clock_clk_wiz |     5|
+|1     |top                                    |                    | 16806|
+|2     |  clocks                               |video_clock         |     6|
+|3     |    inst                               |video_clock_clk_wiz |     6|
 |4     |  encoder                              |rgb2dvi_0           |   345|
 |5     |    U0                                 |rgb2dvi             |   345|
 |6     |      ClockSerializer                  |OutputSERDES        |     3|
@@ -538,29 +1258,35 @@ Report Instance Areas:
 |12    |      \DataEncoders[2].DataSerializer  |OutputSERDES_4      |     3|
 |13    |      LockLostReset                    |ResetBridge         |     3|
 |14    |        SyncAsyncx                     |SyncAsync           |     2|
+|15    |  game                                 |touhou_core         | 16012|
+|16    |    u_bg                               |background_rom      |     8|
+|17    |    u_boss                             |boss_rom            |    29|
+|18    |    u_gpu_ebul                         |gpu_bullet_manager  | 13437|
+|19    |    u_math                             |angle_lut           |   153|
+|20    |    u_reimu                            |player_rom          |    33|
 +------+---------------------------------------+--------------------+------+
 ---------------------------------------------------------------------------------
-Finished Writing Synthesis Report : Time (s): cpu = 00:00:32 ; elapsed = 00:00:34 . Memory (MB): peak = 1014.316 ; gain = 451.707
+Finished Writing Synthesis Report : Time (s): cpu = 00:01:03 ; elapsed = 00:01:07 . Memory (MB): peak = 1356.336 ; gain = 794.219
 ---------------------------------------------------------------------------------
-Synthesis finished with 0 errors, 0 critical warnings and 2 warnings.
-Synthesis Optimization Runtime : Time (s): cpu = 00:00:26 ; elapsed = 00:00:31 . Memory (MB): peak = 1014.316 ; gain = 319.645
-Synthesis Optimization Complete : Time (s): cpu = 00:00:32 ; elapsed = 00:00:34 . Memory (MB): peak = 1014.316 ; gain = 451.707
+Synthesis finished with 0 errors, 0 critical warnings and 6 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:57 ; elapsed = 00:01:05 . Memory (MB): peak = 1356.336 ; gain = 639.465
+Synthesis Optimization Complete : Time (s): cpu = 00:01:03 ; elapsed = 00:01:07 . Memory (MB): peak = 1356.336 ; gain = 794.219
 INFO: [Project 1-571] Translating synthesized netlist
-INFO: [Netlist 29-17] Analyzing 28 Unisim elements for replacement
+INFO: [Netlist 29-17] Analyzing 2456 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-570] Preparing netlist for logic optimization
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1026.207 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.003 . Memory (MB): peak = 1356.336 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
 INFO: [Common 17-83] Releasing license: Synthesis
-70 Infos, 6 Warnings, 0 Critical Warnings and 0 Errors encountered.
+243 Infos, 56 Warnings, 0 Critical Warnings and 0 Errors encountered.
 synth_design completed successfully
-synth_design: Time (s): cpu = 00:00:37 ; elapsed = 00:00:41 . Memory (MB): peak = 1026.207 ; gain = 728.277
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1026.207 ; gain = 0.000
+synth_design: Time (s): cpu = 00:01:08 ; elapsed = 00:01:13 . Memory (MB): peak = 1356.336 ; gain = 1056.398
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1356.336 ; gain = 0.000
 WARNING: [Constraints 18-5210] No constraints selected for write.
 Resolution: This message can indicate that there are no constraints for the design, or it can indicate that the used_in flags are set such that the constraints are ignored. This later case is used when running synth_design to not write synthesis constraints to the resulting checkpoint. Instead, project constraints are read when the synthesized design is opened.
 INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/synth_1/design_file.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_utilization -file design_file_utilization_synth.rpt -pb design_file_utilization_synth.pb
-INFO: [Common 17-206] Exiting Vivado at Thu Nov  5 16:30:01 2026...
+INFO: [Common 17-206] Exiting Vivado at Sun Nov  8 18:57:48 2026...

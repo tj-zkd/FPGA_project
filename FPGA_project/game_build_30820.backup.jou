@@ -1,0 +1,12 @@
+#-----------------------------------------------------------
+# Vivado v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Thu Nov  5 17:02:41 2026
+# Process ID: 30820
+# Current directory: E:/FPGA/FPGA_project
+# Command line: vivado.exe -mode batch -source FPGA_project/setup_game.tcl -log FPGA_project/game_build.log -journal FPGA_project/game_build.jou
+# Log file: E:/FPGA/FPGA_project/FPGA_project/game_build.log
+# Journal file: E:/FPGA/FPGA_project\FPGA_project/game_build.jou
+#-----------------------------------------------------------
+source FPGA_project/setup_game.tcl

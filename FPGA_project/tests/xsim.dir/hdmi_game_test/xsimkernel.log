@@ -1,0 +1,7 @@
+Running: xsim.dir/hdmi_game_test/xsimk.exe -runall -simmode gui -wdb hdmi_game_test.wdb -simrunnum 0 -socket 65108
+Design successfully loaded
+Design Loading Memory Usage: 9544 KB (Peak: 9544 KB)
+Design Loading CPU Usage: 77 ms
+Simulation completed
+Simulation Memory Usage: 10404 KB (Peak: 10404 KB)
+Simulation CPU Usage: 71593 ms

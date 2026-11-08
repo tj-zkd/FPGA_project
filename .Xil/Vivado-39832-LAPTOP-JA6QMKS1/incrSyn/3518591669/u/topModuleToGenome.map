@@ -1,0 +1,2 @@
+touhou_core: touhou_core__GC0, gpu_bullet_manager, 
+gpu_bullet_manager: gpu_bullet_manager__GB4, gpu_bullet_manager__GB3, gpu_bullet_manager__GB2, gpu_bullet_manager__GB1, gpu_bullet_manager__GB0, 

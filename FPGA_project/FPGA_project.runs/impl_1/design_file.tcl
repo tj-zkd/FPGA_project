@@ -66,7 +66,6 @@ set ACTIVE_STEP write_bitstream
 set rc [catch {
   create_msg_db write_bitstream.pb
   set_param chipscope.maxJobs 6
-  set_param xicom.use_bs_reader 1
   open_checkpoint design_file_routed.dcp
   set_property webtalk.parent_dir E:/FPGA/FPGA_project/FPGA_project/FPGA_project.cache/wt [current_project]
   set_property XPM_LIBRARIES XPM_CDC [current_project]
