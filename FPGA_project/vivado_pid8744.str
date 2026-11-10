@@ -1,0 +1,170 @@
+/*
+
+Xilinx Vivado v2019.1 (64-bit) [Major: 2019, Minor: 1]
+SW Build: 2552052 on Fri May 24 14:49:42 MDT 2019
+IP Build: 2548770 on Fri May 24 18:01:18 MDT 2019
+
+Process ID (PID): 8744
+License: Customer
+
+Current time: 	Tue Nov 10 20:46:18 CST 2026
+Time zone: 	China Standard Time (Asia/Shanghai)
+
+OS: Windows 10
+OS Version: 10.0
+OS Architecture: amd64
+Available processors (cores): 24
+
+Screen size: 2560x1600
+Screen resolution (DPI): 150
+Available screens: 1
+Available disk space: 57 GB
+Default font: family=Dialog,name=Dialog,style=plain,size=18
+
+Java version: 	9.0.4 64-bit
+Java home: 	E:/vivado/Vivado/2019.1/tps/win64/jre9.0.4
+Java executable location: 	E:/vivado/Vivado/2019.1/tps/win64/jre9.0.4/bin/java.exe
+Java initial memory (-Xms): 	128 MB
+Java maximum memory (-Xmx):	 3 GB
+
+
+User name: 	Pc
+User home directory: C:/Users/Pc
+User working directory: E:/FPGA/FPGA_project/FPGA_project
+User country: 	CN
+User language: 	zh
+User locale: 	zh_CN
+
+RDI_BASEROOT: E:/vivado/Vivado
+HDI_APPROOT: E:/vivado/Vivado/2019.1
+RDI_DATADIR: E:/vivado/Vivado/2019.1/data
+RDI_BINDIR: E:/vivado/Vivado/2019.1/bin
+
+Vivado preferences file location: C:/Users/Pc/AppData/Roaming/Xilinx/Vivado/2019.1/vivado.xml
+Vivado preferences directory: C:/Users/Pc/AppData/Roaming/Xilinx/Vivado/2019.1/
+Vivado layouts directory: C:/Users/Pc/AppData/Roaming/Xilinx/Vivado/2019.1/layouts
+PlanAhead jar file location: 	E:/vivado/Vivado/2019.1/lib/classes/planAhead.jar
+Vivado log file location: 	E:/FPGA/FPGA_project/FPGA_project/vivado.log
+Vivado journal file location: 	E:/FPGA/FPGA_project/FPGA_project/vivado.jou
+Engine tmp dir: 	E:/FPGA/FPGA_project/FPGA_project/.Xil/Vivado-8744-LAPTOP-JA6QMKS1
+
+Xilinx Environment Variables
+----------------------------
+XILINX: E:/vivado/Vivado/2019.1/ids_lite/ISE
+XILINX_DSP: E:/vivado/Vivado/2019.1/ids_lite/ISE
+XILINX_PLANAHEAD: E:/vivado/Vivado/2019.1
+XILINX_SDK: E:/vivado/SDK/2019.1
+XILINX_VIVADO: E:/vivado/Vivado/2019.1
+XILINX_VIVADO_HLS: E:/vivado/Vivado/2019.1
+
+
+GUI allocated memory:	150 MB
+GUI max memory:		3,072 MB
+Engine allocated memory: 740 MB
+
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+*/
+
+// TclEventType: START_GUI
+// Tcl Message: start_gui 
+// TclEventType: PROJECT_OPEN_DIALOG
+// by (cl):  Open Project : addNotify
+// Opening Vivado Project: E:\FPGA\FPGA_project\FPGA_project\FPGA_project.xpr. Version: Vivado v2019.1 
+// TclEventType: DEBUG_PROBE_SET_CHANGE
+// TclEventType: MSGMGR_MOVEMSG
+// TclEventType: FILE_SET_NEW
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_CURRENT
+// TclEventType: PROJECT_DASHBOARD_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// Tcl Message: open_project E:/FPGA/FPGA_project/FPGA_project/FPGA_project.xpr 
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: PROJECT_NEW
+// [GUI Memory]: 105 MB (+107252kb) [00:00:14]
+// [Engine Memory]: 694 MB (+575982kb) [00:00:14]
+// [GUI Memory]: 122 MB (+12313kb) [00:00:15]
+// [GUI Memory]: 129 MB (+854kb) [00:00:16]
+// [Engine Memory]: 735 MB (+6379kb) [00:00:16]
+// WARNING: HEventQueue.dispatchEvent() is taking  2455 ms.
+// Tcl Message: open_project E:/FPGA/FPGA_project/FPGA_project/FPGA_project.xpr 
+// Tcl Message: Scanning sources... Finished scanning sources 
+// Tcl Message: INFO: [IP_Flow 19-234] Refreshing IP repositories INFO: [IP_Flow 19-1700] Loaded user IP repository 'e:/FPGA/FPGA_project/FPGA_project/vendor_ip'. INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'E:/vivado/Vivado/2019.1/data/ip'. 
+// HMemoryUtils.trashcanNow. Engine heap size: 740 MB. GUI used memory: 68 MB. Current time: 11/10/26, 8:46:19 PM CST
+// Project name: FPGA_project; location: E:/FPGA/FPGA_project/FPGA_project; part: xc7z020clg400-2
+dismissDialog("Open Project"); // by (cl)
+// Tcl Message: update_compile_order -fileset sources_1 
+selectTree(PAResourceEtoH.FlowNavigatorTreePanel_FLOW_NAVIGATOR_TREE, "[, Synthesis, Run Synthesis]", 14, false); // u (O, cl)
+// Run Command: PAResourceCommand.PACommandNames_RUN_SYNTHESIS
+// A (cl): Run Synthesis: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (A)
+// by (cl):  Resetting Runs : addNotify
+dismissDialog("Run Synthesis"); // A (cl)
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_RESET
+// Tcl Message: reset_run synth_1 
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_RESET
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_RESET
+// TclEventType: RUN_MODIFY
+// f (cl): Launch Runs: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (f)
+// by (cl):  Starting Design Runs : addNotify
+dismissDialog("Launch Runs"); // f (cl)
+// TclEventType: RUN_LAUNCH
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_STATUS_CHANGE
+// Tcl Message: launch_runs synth_1 -jobs 12 
+// Tcl Message: [Tue Nov 10 20:46:31 2026] Launched synth_1... Run output will be captured here: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/synth_1/runme.log 
+// 'k' command handler elapsed time: 6 seconds
+dismissDialog("Starting Design Runs"); // by (cl)
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_STEP_COMPLETED
+// ah (cl): Synthesis Completed: addNotify
+// Elapsed time: 240 seconds
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (ah)
+// Run Command: PAResourceCommand.PACommandNames_RUN_IMPLEMENTATION
+// f (cl): Launch Runs: addNotify
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a (f)
+// by (cl):  Starting Design Runs : addNotify
+dismissDialog("Launch Runs"); // f (cl)
+// TclEventType: RUN_LAUNCH
+// TclEventType: RUN_MODIFY
+// Tcl Message: launch_runs impl_1 -jobs 12 
+// Tcl Message: [Tue Nov 10 20:50:34 2026] Launched impl_1... Run output will be captured here: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/runme.log 
+dismissDialog("Starting Design Runs"); // by (cl)
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_STEP_COMPLETED
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_STEP_COMPLETED
+// ah (cl): Implementation Completed: addNotify
+// Elapsed time: 368 seconds
+selectButton(RDIResource.BaseDialog_CANCEL, "Cancel"); // a (ah)
+dismissDialog("Implementation Completed"); // ah (cl)
+// TclEventType: DG_GRAPH_STALE
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: DG_GRAPH_STALE
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: DG_GRAPH_STALE
+// TclEventType: FILE_SET_CHANGE
+// HMemoryUtils.trashcanNow. Engine heap size: 753 MB. GUI used memory: 71 MB. Current time: 11/10/26, 9:16:24 PM CST
+// HMemoryUtils.trashcanNow. Engine heap size: 753 MB. GUI used memory: 67 MB. Current time: 11/10/26, 9:46:24 PM CST
+// HMemoryUtils.trashcanNow. Engine heap size: 753 MB. GUI used memory: 66 MB. Current time: 11/10/26, 10:16:24 PM CST

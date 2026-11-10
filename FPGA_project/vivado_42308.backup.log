@@ -1,0 +1,22 @@
+#-----------------------------------------------------------
+# Vivado v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Mon Nov  9 08:09:40 2026
+# Process ID: 42308
+# Current directory: E:/FPGA/FPGA_project/FPGA_project
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent13148 E:\FPGA\FPGA_project\FPGA_project\FPGA_project.xpr
+# Log file: E:/FPGA/FPGA_project/FPGA_project/vivado.log
+# Journal file: E:/FPGA/FPGA_project/FPGA_project\vivado.jou
+#-----------------------------------------------------------
+start_gui
+open_project E:/FPGA/FPGA_project/FPGA_project/FPGA_project.xpr
+Scanning sources...
+Finished scanning sources
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1700] Loaded user IP repository 'e:/FPGA/FPGA_project/FPGA_project/vendor_ip'.
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'E:/vivado/Vivado/2019.1/data/ip'.
+open_project: Time (s): cpu = 00:00:32 ; elapsed = 00:00:13 . Memory (MB): peak = 768.613 ; gain = 80.434
+update_compile_order -fileset sources_1
+exit
+INFO: [Common 17-206] Exiting Vivado at Mon Nov  9 08:13:45 2026...

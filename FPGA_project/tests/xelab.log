@@ -1,14 +1,16 @@
 Vivado Simulator 2019.1
 Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
-Running: E:/vivado/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe hdmi_game_tb -s hdmi_game_test 
+Running: E:/vivado/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe uart_game_tb -s uart_game_test 
 Multi-threading is on. Using 22 slave threads.
 Starting static elaboration
-WARNING: [VRFC 10-3645] port 'hdmi_oen' remains unconnected for this instance [E:/FPGA/FPGA_project/FPGA_project/tests/hdmi_game_tb.v:11]
+WARNING: [VRFC 10-3645] port 'FIXED_IO_mio' remains unconnected for this instance [E:/FPGA/FPGA_project/FPGA_project/tests/uart_game_tb.v:13]
 Completed static elaboration
 Starting simulation data flow analysis
 Completed simulation data flow analysis
 Time Resolution for simulation is 1ps
+Compiling module work.uart_ps_wrapper
 Compiling module work.video_clock
+Compiling module work.ps_keyboard
 Compiling module work.player_rom
 Compiling module work.boss_rom
 Compiling module work.background_rom
@@ -17,5 +19,5 @@ Compiling module work.gpu_bullet_manager(N_BULLETS=64)
 Compiling module work.touhou_core
 Compiling module work.rgb2dvi_0
 Compiling module work.design_file
-Compiling module work.hdmi_game_tb
-Built simulation snapshot hdmi_game_test
+Compiling module work.uart_game_tb
+Built simulation snapshot uart_game_test

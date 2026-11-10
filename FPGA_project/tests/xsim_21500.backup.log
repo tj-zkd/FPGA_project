@@ -1,0 +1,20 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Tue Nov 10 19:35:33 2026
+# Process ID: 21500
+# Current directory: E:/FPGA/FPGA_project/FPGA_project/tests
+# Command line: xsim.exe -mode tcl -source {xsim.dir/ps_keyboard_test/xsim_script.tcl}
+# Log file: E:/FPGA/FPGA_project/FPGA_project/tests/xsim.log
+# Journal file: E:/FPGA/FPGA_project/FPGA_project/tests\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/ps_keyboard_test/xsim_script.tcl
+# xsim {ps_keyboard_test} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+PASS: coherent mask, heartbeat, timeout, release, reset, reconnect
+$finish called at time : 1320 ns : File "E:/FPGA/FPGA_project/FPGA_project/tests/ps_keyboard_tb.v" Line 20
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Nov 10 19:35:38 2026...

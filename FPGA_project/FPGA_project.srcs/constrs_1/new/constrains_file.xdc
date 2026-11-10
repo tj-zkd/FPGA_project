@@ -23,3 +23,7 @@ set_property PACKAGE_PIN T17 [get_ports {key_n[2]}]
 set_property PACKAGE_PIN R17 [get_ports {key_n[3]}]
 set_property IOSTANDARD LVCMOS33 [get_ports {key_n[*]}]
 set_false_path -from [get_ports {key_n[*]}] -to [get_cells -hier -filter {NAME =~ *key_meta_reg*}]
+
+# PS GPIO is asynchronous to game_clk. Only the first capture stage is excepted.
+# Heartbeat and mask pass two stages; mask is captured one cycle later.
+set_false_path -to [get_pins -hier -filter {NAME =~ */keyboard/meta_reg*/D}]

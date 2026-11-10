@@ -2,8 +2,8 @@
 # Vivado v2019.1 (64-bit)
 # SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
 # IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
-# Start of session at: Sun Nov  8 19:03:12 2026
-# Process ID: 39268
+# Start of session at: Tue Nov 10 20:50:42 2026
+# Process ID: 13172
 # Current directory: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1
 # Command line: vivado.exe -log design_file.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source design_file.tcl -notrace
 # Log file: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file.vdi
@@ -17,7 +17,7 @@ Command: link_design -top design_file -part xc7z020clg400-2
 Design is defaulting to srcset: sources_1
 Design is defaulting to constrset: constrs_1
 INFO: [Device 21-403] Loading part xc7z020clg400-2
-INFO: [Netlist 29-17] Analyzing 2456 Unisim elements for replacement
+INFO: [Netlist 29-17] Analyzing 2454 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-479] Netlist was created with Vivado 2019.1
 INFO: [Project 1-570] Preparing netlist for logic optimization
@@ -28,19 +28,225 @@ Finished Parsing XDC File [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/s
 Parsing XDC File [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.xdc] for cell 'clocks/inst'
 INFO: [Timing 38-35] Done setting XDC timing constraints. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.xdc:57]
 INFO: [Timing 38-2] Deriving generated clocks [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.xdc:57]
-get_clocks: Time (s): cpu = 00:00:05 ; elapsed = 00:00:06 . Memory (MB): peak = 1266.926 ; gain = 555.633
+get_clocks: Time (s): cpu = 00:00:08 ; elapsed = 00:00:08 . Memory (MB): peak = 1275.133 ; gain = 552.160
 Finished Parsing XDC File [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.xdc] for cell 'clocks/inst'
+Parsing XDC File [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc] for cell 'ps/uart_ps_i/ps7/inst'
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:40]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:41]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:42]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:43]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:44]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:45]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:46]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:47]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:48]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:49]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:50]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:51]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:52]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:53]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:54]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:55]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:56]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:57]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:58]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:59]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:60]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:61]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:62]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:63]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:64]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:65]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:66]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:67]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:68]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:69]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:70]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:71]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:72]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:73]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:74]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:75]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:76]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:77]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:78]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:79]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:80]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:81]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:82]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:83]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:84]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:85]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:86]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:87]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:88]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:89]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:90]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:91]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:92]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:93]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:94]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:95]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:96]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:97]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:98]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:99]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:100]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:101]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:102]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:103]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:104]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:105]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:106]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:107]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:108]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:109]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:110]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:111]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:112]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:113]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:114]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:115]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:116]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:117]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:118]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:119]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:120]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:121]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:122]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:123]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:124]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:125]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:126]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:127]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:128]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:129]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:130]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:131]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:132]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:133]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:134]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:135]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'iostandard', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:136]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PACKAGE_PIN', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:137]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'slew', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:138]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+CRITICAL WARNING: [Netlist 29-160] Cannot set property 'PIO_DIRECTION', because the property does not exist for objects of type 'pin'. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:139]
+Resolution: Modify the set_property command to apply the property on the correct object type. Since the property is being applied as a scoped constraint, ensure the proper connectivity of the object port objects can be translated into pin objects. This could be due to the insertion of IO Buffers between the top level terminal and cell pin. If the goal is to apply constraints that will migrate to top level ports it is required that IO Buffers manually be instanced.
+INFO: [Common 17-14] Message 'Netlist 29-160' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings. [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc:139]
+Finished Parsing XDC File [e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc] for cell 'ps/uart_ps_i/ps7/inst'
 Parsing XDC File [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/constrs_1/new/constrains_file.xdc]
 WARNING: [Constraints 18-619] A clock with name 'sys_clk' already exists, overwriting the previous clock with the same name. [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/constrs_1/new/constrains_file.xdc:3]
+WARNING: [Vivado 12-508] No pins matched 'get_pins -hier -filter {NAME =~ */keyboard/meta_reg*/D}'. [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/constrs_1/new/constrains_file.xdc:29]
+CRITICAL WARNING: [Vivado 12-4739] set_false_path:No valid object(s) found for '-to [get_pins -hier -filter {NAME =~ */keyboard/meta_reg*/D}]'. [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/constrs_1/new/constrains_file.xdc:29]
+Resolution: Check if the specified object(s) exists in the current design. If it does, ensure that the correct design hierarchy was specified for the object. If you are working with clocks, make sure create_clock was used to create the clock object before it is referenced.
 Finished Parsing XDC File [E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/constrs_1/new/constrains_file.xdc]
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1268.938 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1279.129 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
-12 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+13 Infos, 2 Warnings, 101 Critical Warnings and 0 Errors encountered.
 link_design completed successfully
-link_design: Time (s): cpu = 00:00:09 ; elapsed = 00:00:12 . Memory (MB): peak = 1268.938 ; gain = 969.594
+link_design: Time (s): cpu = 00:00:15 ; elapsed = 00:00:18 . Memory (MB): peak = 1279.129 ; gain = 976.414
 Command: opt_design
 Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
 INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
@@ -51,55 +257,55 @@ INFO: [DRC 23-27] Running DRC with 2 threads
 INFO: [Project 1-461] DRC finished with 0 Errors
 INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.485 . Memory (MB): peak = 1268.938 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.625 . Memory (MB): peak = 1279.129 ; gain = 0.000
 
 Starting Cache Timing Information Task
 INFO: [Timing 38-35] Done setting XDC timing constraints.
-Ending Cache Timing Information Task | Checksum: 22b395e3e
+Ending Cache Timing Information Task | Checksum: 233d7a3d7
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.297 . Memory (MB): peak = 1276.883 ; gain = 7.945
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.422 . Memory (MB): peak = 1295.539 ; gain = 16.410
 
 Starting Logic Optimization Task
 
 Phase 1 Retarget
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
 INFO: [Opt 31-49] Retargeted 0 cell(s).
-Phase 1 Retarget | Checksum: 210ee18f0
+Phase 1 Retarget | Checksum: 2b411c229
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.400 . Memory (MB): peak = 1410.973 ; gain = 0.043
-INFO: [Opt 31-389] Phase Retarget created 27 cells and removed 95 cells
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.603 . Memory (MB): peak = 1421.168 ; gain = 0.043
+INFO: [Opt 31-389] Phase Retarget created 21 cells and removed 114 cells
 INFO: [Opt 31-1021] In phase Retarget, 5 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
 
 Phase 2 Constant propagation
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Phase 2 Constant propagation | Checksum: 2afc78316
+Phase 2 Constant propagation | Checksum: 24d6dfad8
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.462 . Memory (MB): peak = 1410.973 ; gain = 0.043
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.704 . Memory (MB): peak = 1421.168 ; gain = 0.043
 INFO: [Opt 31-389] Phase Constant propagation created 0 cells and removed 0 cells
 
 Phase 3 Sweep
-Phase 3 Sweep | Checksum: 2c3ece537
+Phase 3 Sweep | Checksum: 27b085b14
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.588 . Memory (MB): peak = 1410.973 ; gain = 0.043
-INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 0 cells
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.997 . Memory (MB): peak = 1421.168 ; gain = 0.043
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 32 cells
 
 Phase 4 BUFG optimization
-Phase 4 BUFG optimization | Checksum: 2c3ece537
+Phase 4 BUFG optimization | Checksum: 27b085b14
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.733 . Memory (MB): peak = 1410.973 ; gain = 0.043
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1421.168 ; gain = 0.043
 INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
 
 Phase 5 Shift Register Optimization
 INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
-Phase 5 Shift Register Optimization | Checksum: 2c3ece537
+Phase 5 Shift Register Optimization | Checksum: 27b085b14
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.820 . Memory (MB): peak = 1410.973 ; gain = 0.043
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1421.168 ; gain = 0.043
 INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
 
 Phase 6 Post Processing Netlist
-Phase 6 Post Processing Netlist | Checksum: 2c3ece537
+Phase 6 Post Processing Netlist | Checksum: 27b085b14
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.852 . Memory (MB): peak = 1410.973 ; gain = 0.043
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1421.168 ; gain = 0.043
 INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
 Opt_design Change Summary
 =========================
@@ -108,9 +314,9 @@ Opt_design Change Summary
 -------------------------------------------------------------------------------------------------------------------------
 |  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
 -------------------------------------------------------------------------------------------------------------------------
-|  Retarget                     |              27  |              95  |                                              5  |
+|  Retarget                     |              21  |             114  |                                              5  |
 |  Constant propagation         |               0  |               0  |                                              0  |
-|  Sweep                        |               0  |               0  |                                              0  |
+|  Sweep                        |               0  |              32  |                                              0  |
 |  BUFG optimization            |               0  |               0  |                                              0  |
 |  Shift Register Optimization  |               0  |               0  |                                              0  |
 |  Post Processing Netlist      |               0  |               0  |                                              0  |
@@ -120,15 +326,15 @@ Opt_design Change Summary
 
 Starting Connectivity Check Task
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.013 . Memory (MB): peak = 1410.973 ; gain = 0.000
-Ending Logic Optimization Task | Checksum: 1e1b39240
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.021 . Memory (MB): peak = 1421.168 ; gain = 0.000
+Ending Logic Optimization Task | Checksum: 14092096e
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.970 . Memory (MB): peak = 1410.973 ; gain = 0.043
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1421.168 ; gain = 0.043
 
 Starting Power Optimization Task
 INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
 INFO: [Timing 38-35] Done setting XDC timing constraints.
-INFO: [Physopt 32-619] Estimated Timing Summary | WNS=4.250 | TNS=0.000 |
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=4.807 | TNS=0.000 |
 Running Vector-less Activity Propagation...
 INFO: [Pwropt 34-9] Applying IDT optimizations ...
 INFO: [Pwropt 34-10] Applying ODC optimizations ...
@@ -142,40 +348,40 @@ INFO: [Pwropt 34-201] Structural ODC has moved 6 WE to EN ports
 Number of BRAM Ports augmented: 8 newly gated: 11 Total Ports: 78
 Number of Flops added for Enable Generation: 1
 
-Ending PowerOpt Patch Enables Task | Checksum: 1cc0ebeff
+Ending PowerOpt Patch Enables Task | Checksum: 25a9c81a3
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.114 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Ending Power Optimization Task | Checksum: 1cc0ebeff
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.165 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Ending Power Optimization Task | Checksum: 25a9c81a3
 
-Time (s): cpu = 00:00:07 ; elapsed = 00:00:04 . Memory (MB): peak = 1672.840 ; gain = 261.867
+Time (s): cpu = 00:00:10 ; elapsed = 00:00:06 . Memory (MB): peak = 1690.207 ; gain = 269.039
 
 Starting Final Cleanup Task
 
 Starting Logic Optimization Task
 INFO: [Timing 38-35] Done setting XDC timing constraints.
-Ending Logic Optimization Task | Checksum: 117f333f5
+Ending Logic Optimization Task | Checksum: 172523bad
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.713 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Ending Final Cleanup Task | Checksum: 117f333f5
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Ending Final Cleanup Task | Checksum: 172523bad
 
-Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Starting Netlist Obfuscation Task
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Ending Netlist Obfuscation Task | Checksum: 117f333f5
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 172523bad
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1690.207 ; gain = 0.000
 INFO: [Common 17-83] Releasing license: Implementation
-37 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+38 Infos, 2 Warnings, 101 Critical Warnings and 0 Errors encountered.
 opt_design completed successfully
-opt_design: Time (s): cpu = 00:00:12 ; elapsed = 00:00:09 . Memory (MB): peak = 1672.840 ; gain = 403.902
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 1672.840 ; gain = 0.000
+opt_design: Time (s): cpu = 00:00:18 ; elapsed = 00:00:13 . Memory (MB): peak = 1690.207 ; gain = 411.078
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.007 . Memory (MB): peak = 1690.207 ; gain = 0.000
 INFO: [Timing 38-480] Writing timing data to binary archive.
 Writing placer database...
 Writing XDEF routing.
 Writing XDEF routing logical nets.
 Writing XDEF routing special nets.
-Write XDEF Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.026 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Write XDEF Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.055 . Memory (MB): peak = 1690.207 ; gain = 0.000
 INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file_opt.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_drc -file design_file_drc_opted.rpt -pb design_file_drc_opted.pb -rpx design_file_drc_opted.rpx
 Command: report_drc -file design_file_drc_opted.rpt -pb design_file_drc_opted.pb -rpx design_file_drc_opted.rpx
@@ -221,37 +427,37 @@ INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 
 Phase 1 Placer Initialization
 
 Phase 1.1 Placer Initialization Netlist Sorting
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Phase 1.1 Placer Initialization Netlist Sorting | Checksum: ee4a6137
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.003 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: ecb4ce83
 
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.007 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.012 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
 INFO: [Timing 38-35] Done setting XDC timing constraints.
-Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 10b92de1c
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: fc5327cf
 
-Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.876 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 1.3 Build Placer Netlist Model
-Phase 1.3 Build Placer Netlist Model | Checksum: 1da96b56b
+Phase 1.3 Build Placer Netlist Model | Checksum: 146f26d47
 
-Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 1.4 Constrain Clocks/Macros
-Phase 1.4 Constrain Clocks/Macros | Checksum: 1da96b56b
+Phase 1.4 Constrain Clocks/Macros | Checksum: 146f26d47
 
-Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Phase 1 Placer Initialization | Checksum: 1da96b56b
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Phase 1 Placer Initialization | Checksum: 146f26d47
 
-Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 2 Global Placement
 
 Phase 2.1 Floorplanning
-Phase 2.1 Floorplanning | Checksum: 111b82503
+Phase 2.1 Floorplanning | Checksum: 17c098482
 
-Time (s): cpu = 00:00:04 ; elapsed = 00:00:03 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:04 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 2.2 Global Placement Core
 
@@ -264,7 +470,7 @@ INFO: [Physopt 32-670] No setup violation found.  Shift Register Optimization wa
 INFO: [Physopt 32-670] No setup violation found.  BRAM Register Optimization was not performed.
 INFO: [Physopt 32-949] No candidate nets found for HD net replication
 INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Summary of Physical Synthesis Optimizations
 ============================================
@@ -282,55 +488,55 @@ Summary of Physical Synthesis Optimizations
 ----------------------------------------------------------------------------------------------------------------------------------------
 
 
-Phase 2.2.1 Physical Synthesis In Placer | Checksum: 19c44ed97
+Phase 2.2.1 Physical Synthesis In Placer | Checksum: c5594bb4
 
-Time (s): cpu = 00:00:10 ; elapsed = 00:00:07 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Phase 2.2 Global Placement Core | Checksum: 1338ef483
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:11 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Phase 2.2 Global Placement Core | Checksum: 1d6aef101
 
-Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Phase 2 Global Placement | Checksum: 1338ef483
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:12 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Phase 2 Global Placement | Checksum: 1d6aef101
 
-Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:12 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 3 Detail Placement
 
 Phase 3.1 Commit Multi Column Macros
-Phase 3.1 Commit Multi Column Macros | Checksum: 14accceaa
+Phase 3.1 Commit Multi Column Macros | Checksum: 1981818bf
 
-Time (s): cpu = 00:00:12 ; elapsed = 00:00:08 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:18 ; elapsed = 00:00:12 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 3.2 Commit Most Macros & LUTRAMs
-Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 123372de1
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 1ce4d848a
 
-Time (s): cpu = 00:00:13 ; elapsed = 00:00:09 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:14 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 3.3 Area Swap Optimization
-Phase 3.3 Area Swap Optimization | Checksum: 140d9a287
+Phase 3.3 Area Swap Optimization | Checksum: 10cf065a5
 
-Time (s): cpu = 00:00:13 ; elapsed = 00:00:09 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:14 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 3.4 Pipeline Register Optimization
-Phase 3.4 Pipeline Register Optimization | Checksum: 107b749e0
+Phase 3.4 Pipeline Register Optimization | Checksum: 1d18c081c
 
-Time (s): cpu = 00:00:13 ; elapsed = 00:00:09 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:14 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 3.5 Small Shape Detail Placement
-Phase 3.5 Small Shape Detail Placement | Checksum: 1824df0ff
+Phase 3.5 Small Shape Detail Placement | Checksum: 2025c872e
 
-Time (s): cpu = 00:00:16 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:18 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 3.6 Re-assign LUT pins
-Phase 3.6 Re-assign LUT pins | Checksum: 2381979f0
+Phase 3.6 Re-assign LUT pins | Checksum: 12ef8f13f
 
-Time (s): cpu = 00:00:17 ; elapsed = 00:00:13 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:19 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 3.7 Pipeline Register Optimization
-Phase 3.7 Pipeline Register Optimization | Checksum: 1f56f1a99
+Phase 3.7 Pipeline Register Optimization | Checksum: 735d4eb8
 
-Time (s): cpu = 00:00:17 ; elapsed = 00:00:13 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Phase 3 Detail Placement | Checksum: 1f56f1a99
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:19 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Phase 3 Detail Placement | Checksum: 735d4eb8
 
-Time (s): cpu = 00:00:17 ; elapsed = 00:00:13 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:19 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 4 Post Placement Optimization and Clean-Up
 
@@ -338,59 +544,59 @@ Phase 4.1 Post Commit Optimization
 INFO: [Timing 38-35] Done setting XDC timing constraints.
 
 Phase 4.1.1 Post Placement Optimization
-Post Placement Optimization Initialization | Checksum: 24d61bbfa
+Post Placement Optimization Initialization | Checksum: 13c5eece3
 
 Phase 4.1.1.1 BUFG Insertion
 INFO: [Place 46-56] BUFG insertion identified 0 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to Illegal Netlist: 0.
-Phase 4.1.1.1 BUFG Insertion | Checksum: 24d61bbfa
+Phase 4.1.1.1 BUFG Insertion | Checksum: 13c5eece3
 
-Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
-INFO: [Place 30-746] Post Placement Timing Summary WNS=4.388. For the most accurate timing information please run report_timing.
-Phase 4.1.1 Post Placement Optimization | Checksum: 252d9e68b
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:21 . Memory (MB): peak = 1690.207 ; gain = 0.000
+INFO: [Place 30-746] Post Placement Timing Summary WNS=3.904. For the most accurate timing information please run report_timing.
+Phase 4.1.1 Post Placement Optimization | Checksum: 1c3ff5f2d
 
-Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Phase 4.1 Post Commit Optimization | Checksum: 252d9e68b
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:21 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Phase 4.1 Post Commit Optimization | Checksum: 1c3ff5f2d
 
-Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:21 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 4.2 Post Placement Cleanup
-Phase 4.2 Post Placement Cleanup | Checksum: 252d9e68b
+Phase 4.2 Post Placement Cleanup | Checksum: 1c3ff5f2d
 
-Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:21 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 4.3 Placer Reporting
-Phase 4.3 Placer Reporting | Checksum: 252d9e68b
+Phase 4.3 Placer Reporting | Checksum: 1c3ff5f2d
 
-Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:21 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 4.4 Final Placement Cleanup
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Phase 4.4 Final Placement Cleanup | Checksum: 22161b41d
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Phase 4.4 Final Placement Cleanup | Checksum: 1724edac5
 
-Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Phase 4 Post Placement Optimization and Clean-Up | Checksum: 22161b41d
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:21 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 1724edac5
 
-Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Ending Placer Task | Checksum: 124fd49cd
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:21 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Ending Placer Task | Checksum: 73b129b9
 
-Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:21 . Memory (MB): peak = 1690.207 ; gain = 0.000
 INFO: [Common 17-83] Releasing license: Implementation
-64 Infos, 22 Warnings, 0 Critical Warnings and 0 Errors encountered.
+65 Infos, 23 Warnings, 101 Critical Warnings and 0 Errors encountered.
 place_design completed successfully
-place_design: Time (s): cpu = 00:00:20 ; elapsed = 00:00:15 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1672.840 ; gain = 0.000
+place_design: Time (s): cpu = 00:00:31 ; elapsed = 00:00:23 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1690.207 ; gain = 0.000
 INFO: [Timing 38-480] Writing timing data to binary archive.
 Writing placer database...
 Writing XDEF routing.
 Writing XDEF routing logical nets.
 Writing XDEF routing special nets.
-Write XDEF Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.694 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Write XDEF Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.768 . Memory (MB): peak = 1690.207 ; gain = 0.000
 INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file_placed.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_io -file design_file_io_placed.rpt
-report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.024 . Memory (MB): peak = 1672.840 ; gain = 0.000
+report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.063 . Memory (MB): peak = 1690.207 ; gain = 0.000
 INFO: [runtcl-4] Executing : report_utilization -file design_file_utilization_placed.rpt -pb design_file_utilization_placed.pb
 INFO: [runtcl-4] Executing : report_control_sets -verbose -file design_file_control_sets_placed.rpt
-report_control_sets: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.103 . Memory (MB): peak = 1672.840 ; gain = 0.000
+report_control_sets: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.207 . Memory (MB): peak = 1690.207 ; gain = 0.000
 Command: route_design
 Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
 INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
@@ -402,41 +608,41 @@ INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more in
 
 Starting Routing Task
 INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 2 CPUs
-Checksum: PlaceDB: fa709573 ConstDB: 0 ShapeSum: 2a8cb45a RouteDB: 0
+Checksum: PlaceDB: 9f15d55 ConstDB: 0 ShapeSum: 69bfcc64 RouteDB: 0
 
 Phase 1 Build RT Design
-Phase 1 Build RT Design | Checksum: 5e3acec2
+Phase 1 Build RT Design | Checksum: efa0d811
 
-Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
-Post Restoration Checksum: NetGraph: 5df698c2 NumContArr: 443600 Constraints: 0 Timing: 0
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:23 . Memory (MB): peak = 1690.207 ; gain = 0.000
+Post Restoration Checksum: NetGraph: 2a3c9585 NumContArr: c564428c Constraints: 0 Timing: 0
 
 Phase 2 Router Initialization
 
 Phase 2.1 Create Timer
-Phase 2.1 Create Timer | Checksum: 5e3acec2
+Phase 2.1 Create Timer | Checksum: efa0d811
 
-Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:23 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 2.2 Fix Topology Constraints
-Phase 2.2 Fix Topology Constraints | Checksum: 5e3acec2
+Phase 2.2 Fix Topology Constraints | Checksum: efa0d811
 
-Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:23 . Memory (MB): peak = 1690.207 ; gain = 0.000
 
 Phase 2.3 Pre Route Cleanup
-Phase 2.3 Pre Route Cleanup | Checksum: 5e3acec2
+Phase 2.3 Pre Route Cleanup | Checksum: efa0d811
 
-Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 1672.840 ; gain = 0.000
+Time (s): cpu = 00:00:27 ; elapsed = 00:00:23 . Memory (MB): peak = 1690.207 ; gain = 0.000
  Number of Nodes with overlaps = 0
 
 Phase 2.4 Update Timing
-Phase 2.4 Update Timing | Checksum: ba864254
+Phase 2.4 Update Timing | Checksum: 1e78dc614
 
-Time (s): cpu = 00:00:17 ; elapsed = 00:00:14 . Memory (MB): peak = 1678.246 ; gain = 5.406
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=4.669  | TNS=0.000  | WHS=-0.602 | THS=-116.303|
+Time (s): cpu = 00:00:32 ; elapsed = 00:00:26 . Memory (MB): peak = 1692.156 ; gain = 1.949
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=4.080  | TNS=0.000  | WHS=-0.429 | THS=-81.155|
 
-Phase 2 Router Initialization | Checksum: d17864ac
+Phase 2 Router Initialization | Checksum: 271afee78
 
-Time (s): cpu = 00:00:18 ; elapsed = 00:00:15 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:34 ; elapsed = 00:00:28 . Memory (MB): peak = 1790.023 ; gain = 99.816
 
 Router Utilization Summary
   Global Vertical Routing Utilization    = 0 %
@@ -444,78 +650,71 @@ Router Utilization Summary
   Routable Net Status*
   *Does not include unroutable nets such as driverless and loadless.
   Run report_route_status for detailed report.
-  Number of Failed Nets               = 11602
+  Number of Failed Nets               = 11753
     (Failed Nets is the sum of unrouted and partially routed nets)
-  Number of Unrouted Nets             = 11602
+  Number of Unrouted Nets             = 11753
   Number of Partially Routed Nets     = 0
   Number of Node Overlaps             = 0
 
 
 Phase 3 Initial Routing
-Phase 3 Initial Routing | Checksum: 14c6db8ab
+Phase 3 Initial Routing | Checksum: 1a6de2a99
 
-Time (s): cpu = 00:00:20 ; elapsed = 00:00:16 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:30 . Memory (MB): peak = 1790.023 ; gain = 99.816
 
 Phase 4 Rip-up And Reroute
 
 Phase 4.1 Global Iteration 0
- Number of Nodes with overlaps = 2469
- Number of Nodes with overlaps = 126
- Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 2441
+ Number of Nodes with overlaps = 109
+ Number of Nodes with overlaps = 3
  Number of Nodes with overlaps = 0
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.847  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.697  | TNS=0.000  | WHS=N/A    | THS=N/A    |
 
-Phase 4.1 Global Iteration 0 | Checksum: 14ce85fe4
+Phase 4.1 Global Iteration 0 | Checksum: 1b7aab9db
 
-Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
-Phase 4 Rip-up And Reroute | Checksum: 14ce85fe4
+Time (s): cpu = 00:00:49 ; elapsed = 00:00:37 . Memory (MB): peak = 1796.316 ; gain = 106.109
+Phase 4 Rip-up And Reroute | Checksum: 1b7aab9db
 
-Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:49 ; elapsed = 00:00:37 . Memory (MB): peak = 1796.316 ; gain = 106.109
 
 Phase 5 Delay and Skew Optimization
 
 Phase 5.1 Delay CleanUp
+Phase 5.1 Delay CleanUp | Checksum: 1b7aab9db
 
-Phase 5.1.1 Update Timing
-Phase 5.1.1 Update Timing | Checksum: 1238791b8
-
-Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.847  | TNS=0.000  | WHS=N/A    | THS=N/A    |
-
-Phase 5.1 Delay CleanUp | Checksum: 1238791b8
-
-Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:49 ; elapsed = 00:00:37 . Memory (MB): peak = 1796.316 ; gain = 106.109
 
 Phase 5.2 Clock Skew Optimization
-Phase 5.2 Clock Skew Optimization | Checksum: 1238791b8
+Phase 5.2 Clock Skew Optimization | Checksum: 1b7aab9db
 
-Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
-Phase 5 Delay and Skew Optimization | Checksum: 1238791b8
+Time (s): cpu = 00:00:49 ; elapsed = 00:00:37 . Memory (MB): peak = 1796.316 ; gain = 106.109
+Phase 5 Delay and Skew Optimization | Checksum: 1b7aab9db
 
-Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:49 ; elapsed = 00:00:37 . Memory (MB): peak = 1796.316 ; gain = 106.109
 
 Phase 6 Post Hold Fix
 
 Phase 6.1 Hold Fix Iter
 
 Phase 6.1.1 Update Timing
-Phase 6.1.1 Update Timing | Checksum: 1660cde8e
+Phase 6.1.1 Update Timing | Checksum: 15cdaa83e
 
-Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
-INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.847  | TNS=0.000  | WHS=0.105  | THS=0.000  |
+Time (s): cpu = 00:00:50 ; elapsed = 00:00:38 . Memory (MB): peak = 1796.316 ; gain = 106.109
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=3.697  | TNS=0.000  | WHS=0.054  | THS=0.000  |
 
-Phase 6.1 Hold Fix Iter | Checksum: 124f21a8e
+Phase 6.1 Hold Fix Iter | Checksum: 15cdaa83e
 
-Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
-Phase 6 Post Hold Fix | Checksum: 124f21a8e
+Time (s): cpu = 00:00:50 ; elapsed = 00:00:38 . Memory (MB): peak = 1796.316 ; gain = 106.109
+Phase 6 Post Hold Fix | Checksum: 15cdaa83e
 
-Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:50 ; elapsed = 00:00:38 . Memory (MB): peak = 1796.316 ; gain = 106.109
 
 Phase 7 Route finalize
 
 Router Utilization Summary
-  Global Vertical Routing Utilization    = 3.63514 %
-  Global Horizontal Routing Utilization  = 3.99915 %
+  Global Vertical Routing Utilization    = 3.7624 %
+  Global Horizontal Routing Utilization  = 4.09542 %
   Routable Net Status*
   *Does not include unroutable nets such as driverless and loadless.
   Run report_route_status for detailed report.
@@ -525,45 +724,45 @@ Router Utilization Summary
   Number of Partially Routed Nets     = 0
   Number of Node Overlaps             = 0
 
-Phase 7 Route finalize | Checksum: 177a7c5de
+Phase 7 Route finalize | Checksum: 123a3d4e6
 
-Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:50 ; elapsed = 00:00:38 . Memory (MB): peak = 1796.316 ; gain = 106.109
 
 Phase 8 Verifying routed nets
 
  Verification completed successfully
-Phase 8 Verifying routed nets | Checksum: 177a7c5de
+Phase 8 Verifying routed nets | Checksum: 123a3d4e6
 
-Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:50 ; elapsed = 00:00:38 . Memory (MB): peak = 1796.316 ; gain = 106.109
 
 Phase 9 Depositing Routes
-Phase 9 Depositing Routes | Checksum: 1054f9bfa
+Phase 9 Depositing Routes | Checksum: 1092211ae
 
-Time (s): cpu = 00:00:28 ; elapsed = 00:00:22 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:51 ; elapsed = 00:00:40 . Memory (MB): peak = 1796.316 ; gain = 106.109
 
 Phase 10 Post Router Timing
-INFO: [Route 35-57] Estimated Timing Summary | WNS=3.847  | TNS=0.000  | WHS=0.105  | THS=0.000  |
+INFO: [Route 35-57] Estimated Timing Summary | WNS=3.697  | TNS=0.000  | WHS=0.054  | THS=0.000  |
 
 INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
-Phase 10 Post Router Timing | Checksum: 1054f9bfa
+Phase 10 Post Router Timing | Checksum: 1092211ae
 
-Time (s): cpu = 00:00:28 ; elapsed = 00:00:22 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:51 ; elapsed = 00:00:40 . Memory (MB): peak = 1796.316 ; gain = 106.109
 INFO: [Route 35-16] Router Completed Successfully
 
-Time (s): cpu = 00:00:28 ; elapsed = 00:00:22 . Memory (MB): peak = 1777.211 ; gain = 104.371
+Time (s): cpu = 00:00:51 ; elapsed = 00:00:40 . Memory (MB): peak = 1796.316 ; gain = 106.109
 
 Routing Is Done.
 INFO: [Common 17-83] Releasing license: Implementation
-82 Infos, 22 Warnings, 0 Critical Warnings and 0 Errors encountered.
+82 Infos, 23 Warnings, 101 Critical Warnings and 0 Errors encountered.
 route_design completed successfully
-route_design: Time (s): cpu = 00:00:30 ; elapsed = 00:00:23 . Memory (MB): peak = 1777.211 ; gain = 104.371
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1777.211 ; gain = 0.000
+route_design: Time (s): cpu = 00:00:54 ; elapsed = 00:00:41 . Memory (MB): peak = 1796.316 ; gain = 106.109
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.003 . Memory (MB): peak = 1796.316 ; gain = 0.000
 INFO: [Timing 38-480] Writing timing data to binary archive.
 Writing placer database...
 Writing XDEF routing.
 Writing XDEF routing logical nets.
 Writing XDEF routing special nets.
-Write XDEF Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.858 . Memory (MB): peak = 1777.211 ; gain = 0.000
+Write XDEF Complete: Time (s): cpu = 00:00:04 ; elapsed = 00:00:02 . Memory (MB): peak = 1796.316 ; gain = 0.000
 INFO: [Common 17-1381] The checkpoint 'E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file_routed.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_drc -file design_file_drc_routed.rpt -pb design_file_drc_routed.pb -rpx design_file_drc_routed.rpx
 Command: report_drc -file design_file_drc_routed.rpt -pb design_file_drc_routed.pb -rpx design_file_drc_routed.rpx
@@ -583,8 +782,9 @@ INFO: [Timing 38-35] Done setting XDC timing constraints.
 Running Vector-less Activity Propagation...
 
 Finished Running Vector-less Activity Propagation
-94 Infos, 22 Warnings, 0 Critical Warnings and 0 Errors encountered.
+94 Infos, 23 Warnings, 101 Critical Warnings and 0 Errors encountered.
 report_power completed successfully
+report_power: Time (s): cpu = 00:00:08 ; elapsed = 00:00:05 . Memory (MB): peak = 1820.480 ; gain = 0.000
 INFO: [runtcl-4] Executing : report_route_status -file design_file_route_status.rpt -pb design_file_route_status.pb
 INFO: [runtcl-4] Executing : report_timing_summary -max_paths 10 -file design_file_timing_summary_routed.rpt -pb design_file_timing_summary_routed.pb -rpx design_file_timing_summary_routed.rpx -warn_on_violation 
 INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Delay Type: min_max.
@@ -595,127 +795,4 @@ INFO: [runtcl-4] Executing : report_clock_utilization -file design_file_clock_ut
 INFO: [runtcl-4] Executing : report_bus_skew -warn_on_violation -file design_file_bus_skew_routed.rpt -pb design_file_bus_skew_routed.pb -rpx design_file_bus_skew_routed.rpx
 INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Delay Type: min_max.
 INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
-INFO: [Common 17-206] Exiting Vivado at Sun Nov  8 19:04:28 2026...
-#-----------------------------------------------------------
-# Vivado v2019.1 (64-bit)
-# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
-# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
-# Start of session at: Sun Nov  8 19:06:24 2026
-# Process ID: 36024
-# Current directory: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1
-# Command line: vivado.exe -log design_file.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source design_file.tcl -notrace
-# Log file: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1/design_file.vdi
-# Journal file: E:/FPGA/FPGA_project/FPGA_project/FPGA_project.runs/impl_1\vivado.jou
-#-----------------------------------------------------------
-source design_file.tcl -notrace
-Command: open_checkpoint design_file_routed.dcp
-
-Starting open_checkpoint Task
-
-Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.019 . Memory (MB): peak = 299.203 ; gain = 0.000
-INFO: [Device 21-403] Loading part xc7z020clg400-2
-INFO: [Netlist 29-17] Analyzing 2441 Unisim elements for replacement
-INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
-INFO: [Project 1-479] Netlist was created with Vivado 2019.1
-INFO: [Project 1-570] Preparing netlist for logic optimization
-INFO: [Timing 38-478] Restoring timing data from binary archive.
-INFO: [Timing 38-479] Binary timing data restore complete.
-INFO: [Project 1-856] Restoring constraints from binary archive.
-INFO: [Project 1-853] Binary constraint restore complete.
-Reading XDEF placement.
-Reading placer database...
-Reading XDEF routing.
-Read XDEF File: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.891 . Memory (MB): peak = 1260.254 ; gain = 2.984
-Restored from archive | CPU: 1.000000 secs | Memory: 0.000000 MB |
-Finished XDEF File Restore: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.891 . Memory (MB): peak = 1260.254 ; gain = 2.984
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1260.254 ; gain = 0.000
-INFO: [Project 1-111] Unisim Transformation Summary:
-No Unisim elements were transformed.
-
-INFO: [Project 1-604] Checkpoint was created with Vivado v2019.1 (64-bit) build 2552052
-open_checkpoint: Time (s): cpu = 00:00:10 ; elapsed = 00:00:12 . Memory (MB): peak = 1260.254 ; gain = 961.051
-Command: write_bitstream -force design_file.bit
-Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
-INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
-Running DRC as a precondition to command write_bitstream
-INFO: [IP_Flow 19-234] Refreshing IP repositories
-INFO: [IP_Flow 19-1704] No user IP repositories specified
-INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'E:/vivado/Vivado/2019.1/data/ip'.
-INFO: [DRC 23-27] Running DRC with 2 threads
-WARNING: [DRC CHECK-3] Report rule limit reached: REQP-1839 rule limit reached: 20 violations have been found.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out input game/u_gpu_ebul/p_0_out/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out input game/u_gpu_ebul/p_0_out/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__0 input game/u_gpu_ebul/p_0_out__0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__0 input game/u_gpu_ebul/p_0_out__0/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__1 input game/u_gpu_ebul/p_0_out__1/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__2 input game/u_gpu_ebul/p_0_out__2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__3 input game/u_gpu_ebul/p_0_out__3/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__3 input game/u_gpu_ebul/p_0_out__3/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__4 input game/u_gpu_ebul/p_0_out__4/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_0_out__4 input game/u_gpu_ebul/p_0_out__4/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out input game/u_gpu_ebul/p_1_out/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out input game/u_gpu_ebul/p_1_out/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__0 input game/u_gpu_ebul/p_1_out__0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__0 input game/u_gpu_ebul/p_1_out__0/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__1 input game/u_gpu_ebul/p_1_out__1/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__2 input game/u_gpu_ebul/p_1_out__2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__3 input game/u_gpu_ebul/p_1_out__3/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__3 input game/u_gpu_ebul/p_1_out__3/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__4 input game/u_gpu_ebul/p_1_out__4/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/p_1_out__4 input game/u_gpu_ebul/p_1_out__4/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/sq_rad0 input game/u_gpu_ebul/sq_rad0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/sq_rad0 input game/u_gpu_ebul/sq_rad0/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/sq_rad1 input game/u_gpu_ebul/sq_rad1/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPIP-1] Input pipelining: DSP game/u_gpu_ebul/sq_rad1 input game/u_gpu_ebul/sq_rad1/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
-WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out output game/u_gpu_ebul/p_1_out/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
-WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__0 output game/u_gpu_ebul/p_1_out__0/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
-WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__1 output game/u_gpu_ebul/p_1_out__1/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
-WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__2 output game/u_gpu_ebul/p_1_out__2/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
-WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__3 output game/u_gpu_ebul/p_1_out__3/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
-WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__4 output game/u_gpu_ebul/p_1_out__4/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
-WARNING: [DRC DPOP-1] PREG Output pipelining: DSP game/u_gpu_ebul/sq_rad0 output game/u_gpu_ebul/sq_rad0/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
-WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out multiplier stage game/u_gpu_ebul/p_1_out/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
-WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__0 multiplier stage game/u_gpu_ebul/p_1_out__0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
-WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__1 multiplier stage game/u_gpu_ebul/p_1_out__1/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
-WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__2 multiplier stage game/u_gpu_ebul/p_1_out__2/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
-WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__3 multiplier stage game/u_gpu_ebul/p_1_out__3/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
-WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/p_1_out__4 multiplier stage game/u_gpu_ebul/p_1_out__4/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
-WARNING: [DRC DPOP-2] MREG Output pipelining: DSP game/u_gpu_ebul/sq_rad0 multiplier stage game/u_gpu_ebul/sq_rad0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_0 has an input control pin game/u_gpu_ebul/vram_reg_0_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_0_ENARDEN_cooolgate_en_sig_5) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_0 has an input control pin game/u_gpu_ebul/vram_reg_0_0/WEA[0] (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_1 has an input control pin game/u_gpu_ebul/vram_reg_0_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_1_ENARDEN_cooolgate_en_sig_6) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_0_1 has an input control pin game/u_gpu_ebul/vram_reg_0_1/WEA[0] (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_1_0 has an input control pin game/u_gpu_ebul/vram_reg_1_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_1_1 has an input control pin game/u_gpu_ebul/vram_reg_1_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_0_0_i_8_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_0 has an input control pin game/u_gpu_ebul/vram_reg_2_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_0_ENARDEN_cooolgate_en_sig_7) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_0 has an input control pin game/u_gpu_ebul/vram_reg_2_0/WEA[0] (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_1 has an input control pin game/u_gpu_ebul/vram_reg_2_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_1_ENARDEN_cooolgate_en_sig_8) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_2_1 has an input control pin game/u_gpu_ebul/vram_reg_2_1/WEA[0] (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_3_0 has an input control pin game/u_gpu_ebul/vram_reg_3_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_3_1 has an input control pin game/u_gpu_ebul/vram_reg_3_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_2_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_0 has an input control pin game/u_gpu_ebul/vram_reg_4_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_0_ENARDEN_cooolgate_en_sig_9) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_0 has an input control pin game/u_gpu_ebul/vram_reg_4_0/WEA[0] (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_1 has an input control pin game/u_gpu_ebul/vram_reg_4_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_1_ENARDEN_cooolgate_en_sig_10) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_4_1 has an input control pin game/u_gpu_ebul/vram_reg_4_1/WEA[0] (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_5_0 has an input control pin game/u_gpu_ebul/vram_reg_5_0/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_gpu_ebul/vram_reg_5_1 has an input control pin game/u_gpu_ebul/vram_reg_5_1/ENARDEN (net: game/u_gpu_ebul/vram_reg_4_0_i_3_n_0) which is driven by a register (game/u_gpu_ebul/vram_we_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_math/m_axis_dout_tdata_reg has an input control pin game/u_math/m_axis_dout_tdata_reg/ADDRARDADDR[13] (net: game/u_math/Q[8]) which is driven by a register (game/r_fire_angle_reg[14]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 game/u_math/m_axis_dout_tdata_reg has an input control pin game/u_math/m_axis_dout_tdata_reg/ADDRARDADDR[14] (net: game/u_math/Q[9]) which is driven by a register (game/r_fire_angle_reg[15]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-WARNING: [DRC ZPS7-1] PS7 block required: The PS7 cell must be used in this Zynq design in order to enable correct default configuration.
-INFO: [Vivado 12-3199] DRC finished with 0 Errors, 60 Warnings
-INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
-INFO: [Designutils 20-2272] Running write_bitstream with 2 threads.
-Loading data files...
-Loading site data...
-Loading route data...
-Processing options...
-Creating bitmap...
-Creating bitstream...
-Writing bitstream ./design_file.bit...
-INFO: [Vivado 12-1842] Bitgen Completed Successfully.
-INFO: [Project 1-120] WebTalk data collection is mandatory when using a WebPACK part without a full Vivado license. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
-INFO: [Common 17-83] Releasing license: Implementation
-22 Infos, 60 Warnings, 0 Critical Warnings and 0 Errors encountered.
-write_bitstream completed successfully
-write_bitstream: Time (s): cpu = 00:00:15 ; elapsed = 00:00:15 . Memory (MB): peak = 1792.230 ; gain = 531.977
-INFO: [Common 17-206] Exiting Vivado at Sun Nov  8 19:06:52 2026...
+INFO: [Common 17-206] Exiting Vivado at Tue Nov 10 20:52:49 2026...

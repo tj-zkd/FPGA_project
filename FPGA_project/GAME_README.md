@@ -56,3 +56,15 @@ related-clock renderer operation and debounced board start/pause chord.
 The TMDS and clock IPs are replaced with behavioral stubs in that top-level test;
 physical serial encoding is checked by implementation, not that simulation.
 A rendered logical frame is in tests/game_frame.png.
+
+## UART keyboard version (2026-11-10)
+The current RTL includes PS UART1 -> GPIO EMIO keyboard control.
+Use uart_control/README_UART.md and setup_uart.tcl for this version.
+Outputs are touhou_uart.bit plus uart_control/keyboard.elf; both must be loaded.
+The earlier touhou_ax7020.bit remains a board-button-only build.
+
+## Direct USB keyboard version (2026-11-10)
+Current RTL now exports PS DDR for Linux USB HOST support.
+Use setup_usb_host.tcl and usb_host_control/README_USB¼üÅÌ.md for this source version.
+Direct keyboard boot uses touhou_usb_keyboard.bit plus the matching Linux boot package.
+The prior UART and board-button bitstreams remain available as prebuilt versions.

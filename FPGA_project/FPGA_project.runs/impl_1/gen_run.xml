@@ -1,42 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<GenRun Id="impl_1" LaunchPart="xc7z020clg400-2" LaunchTime="1794135785">
+<GenRun Id="impl_1" LaunchPart="xc7z020clg400-2" LaunchTime="1794315034">
   <File Type="BITSTR-BMM" Name="design_file_bd.bmm"/>
-  <File Type="OPT-METHODOLOGY-DRC" Name="design_file_methodology_drc_opted.rpt"/>
-  <File Type="INIT-TIMING" Name="design_file_timing_summary_init.rpt"/>
   <File Type="ROUTE-PWR" Name="design_file_power_routed.rpt"/>
   <File Type="PA-TCL" Name="design_file.tcl"/>
-  <File Type="OPT-TIMING" Name="design_file_timing_summary_opted.rpt"/>
   <File Type="OPT-DCP" Name="design_file_opt.dcp"/>
   <File Type="ROUTE-PWR-SUM" Name="design_file_power_summary_routed.pb"/>
   <File Type="REPORTS-TCL" Name="design_file_reports.tcl"/>
   <File Type="OPT-DRC" Name="design_file_drc_opted.rpt"/>
   <File Type="OPT-HWDEF" Name="design_file.hwdef"/>
   <File Type="PWROPT-DCP" Name="design_file_pwropt.dcp"/>
-  <File Type="PWROPT-DRC" Name="design_file_drc_pwropted.rpt"/>
-  <File Type="PWROPT-TIMING" Name="design_file_timing_summary_pwropted.rpt"/>
   <File Type="PLACE-DCP" Name="design_file_placed.dcp"/>
   <File Type="PLACE-IO" Name="design_file_io_placed.rpt"/>
-  <File Type="PLACE-CLK" Name="design_file_clock_utilization_placed.rpt"/>
   <File Type="PLACE-UTIL" Name="design_file_utilization_placed.rpt"/>
   <File Type="PLACE-UTIL-PB" Name="design_file_utilization_placed.pb"/>
   <File Type="PLACE-CTRL" Name="design_file_control_sets_placed.rpt"/>
-  <File Type="PLACE-SIMILARITY" Name="design_file_incremental_reuse_placed.rpt"/>
   <File Type="PLACE-PRE-SIMILARITY" Name="design_file_incremental_reuse_pre_placed.rpt"/>
   <File Type="BG-BGN" Name="design_file.bgn"/>
-  <File Type="PLACE-TIMING" Name="design_file_timing_summary_placed.rpt"/>
   <File Type="POSTPLACE-PWROPT-DCP" Name="design_file_postplace_pwropt.dcp"/>
   <File Type="BG-BIN" Name="design_file.bin"/>
-  <File Type="POSTPLACE-PWROPT-TIMING" Name="design_file_timing_summary_postplace_pwropted.rpt"/>
   <File Type="PHYSOPT-DCP" Name="design_file_physopt.dcp"/>
-  <File Type="PHYSOPT-DRC" Name="design_file_drc_physopted.rpt"/>
   <File Type="BITSTR-MSK" Name="design_file.msk"/>
-  <File Type="PHYSOPT-TIMING" Name="design_file_timing_summary_physopted.rpt"/>
   <File Type="ROUTE-ERROR-DCP" Name="design_file_routed_error.dcp"/>
   <File Type="ROUTE-DCP" Name="design_file_routed.dcp"/>
   <File Type="ROUTE-BLACKBOX-DCP" Name="design_file_routed_bb.dcp"/>
   <File Type="ROUTE-DRC" Name="design_file_drc_routed.rpt"/>
   <File Type="ROUTE-DRC-PB" Name="design_file_drc_routed.pb"/>
-  <File Type="BITSTR-LTX" Name="debug_nets.ltx"/>
   <File Type="BITSTR-LTX" Name="design_file.ltx"/>
   <File Type="ROUTE-DRC-RPX" Name="design_file_drc_routed.rpx"/>
   <File Type="BITSTR-MMI" Name="design_file.mmi"/>
@@ -50,24 +38,17 @@
   <File Type="ROUTE-TIMINGSUMMARY" Name="design_file_timing_summary_routed.rpt"/>
   <File Type="ROUTE-TIMING-PB" Name="design_file_timing_summary_routed.pb"/>
   <File Type="ROUTE-TIMING-RPX" Name="design_file_timing_summary_routed.rpx"/>
-  <File Type="ROUTE-SIMILARITY" Name="design_file_incremental_reuse_routed.rpt"/>
+  <File Type="RDI-RDI" Name="design_file.vdi"/>
   <File Type="ROUTE-CLK" Name="design_file_clock_utilization_routed.rpt"/>
   <File Type="ROUTE-BUS-SKEW" Name="design_file_bus_skew_routed.rpt"/>
   <File Type="ROUTE-BUS-SKEW-PB" Name="design_file_bus_skew_routed.pb"/>
   <File Type="ROUTE-BUS-SKEW-RPX" Name="design_file_bus_skew_routed.rpx"/>
   <File Type="POSTROUTE-PHYSOPT-DCP" Name="design_file_postroute_physopt.dcp"/>
   <File Type="POSTROUTE-PHYSOPT-BLACKBOX-DCP" Name="design_file_postroute_physopt_bb.dcp"/>
-  <File Type="POSTROUTE-PHYSOPT-TIMING" Name="design_file_timing_summary_postroute_physopted.rpt"/>
-  <File Type="POSTROUTE-PHYSOPT-TIMING-PB" Name="design_file_timing_summary_postroute_physopted.pb"/>
-  <File Type="POSTROUTE-PHYSOPT-TIMING-RPX" Name="design_file_timing_summary_postroute_physopted.rpx"/>
-  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW" Name="design_file_bus_skew_postroute_physopted.rpt"/>
-  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW-PB" Name="design_file_bus_skew_postroute_physopted.pb"/>
   <File Type="BG-BIT" Name="design_file.bit"/>
-  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW-RPX" Name="design_file_bus_skew_postroute_physopted.rpx"/>
   <File Type="BITSTR-RBT" Name="design_file.rbt"/>
   <File Type="BITSTR-NKY" Name="design_file.nky"/>
   <File Type="BG-DRC" Name="design_file.drc"/>
-  <File Type="RDI-RDI" Name="design_file.vdi"/>
   <File Type="WBT-USG" Name="usage_statistics_webtalk.html"/>
   <FileSet Name="sources" Type="DesignSrcs" RelSrcDir="$PSRCDIR/sources_1">
     <Filter Type="Srcs"/>
@@ -79,6 +60,13 @@
       </FileInfo>
     </File>
     <File Path="$PSRCDIR/sources_1/ip/video_clock/video_clock.xci">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/bd/uart_ps/uart_ps.bd">
       <FileInfo>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>
@@ -106,7 +94,21 @@
         <Attr Name="UsedIn" Val="simulation"/>
       </FileInfo>
     </File>
+    <File Path="$PSRCDIR/sources_1/new/ps_keyboard.v">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
     <File Path="$PSRCDIR/sources_1/new/touhou_core.v">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/bd/uart_ps/hdl/uart_ps_wrapper.v">
       <FileInfo>
         <Attr Name="UsedIn" Val="synthesis"/>
         <Attr Name="UsedIn" Val="implementation"/>

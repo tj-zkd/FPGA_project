@@ -2,12 +2,12 @@
 # xsim v2019.1 (64-bit)
 # SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
 # IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
-# Start of session at: Thu Nov  5 17:06:25 2026
-# Process ID: 21628
+# Start of session at: Tue Nov 10 19:39:30 2026
+# Process ID: 45140
 # Current directory: E:/FPGA/FPGA_project/FPGA_project/tests
-# Command line: xsim.exe -mode tcl -source {xsim.dir/hdmi_game_test/xsim_script.tcl}
+# Command line: xsim.exe -mode tcl -source {xsim.dir/uart_game_test/xsim_script.tcl}
 # Log file: E:/FPGA/FPGA_project/FPGA_project/tests/xsim.log
 # Journal file: E:/FPGA/FPGA_project/FPGA_project/tests\xsim.jou
 #-----------------------------------------------------------
-source xsim.dir/hdmi_game_test/xsim_script.tcl
+source xsim.dir/uart_game_test/xsim_script.tcl
 run -all

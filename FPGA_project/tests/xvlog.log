@@ -1,6 +1,19 @@
 INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v" into library work
 INFO: [VRFC 10-311] analyzing module design_file
-INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/tests/hdmi_game_tb.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/ps_keyboard.v" into library work
+INFO: [VRFC 10-311] analyzing module ps_keyboard
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v" into library work
+INFO: [VRFC 10-311] analyzing module touhou_core
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v" into library work
+INFO: [VRFC 10-311] analyzing module gpu_bullet_manager
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v" into library work
+INFO: [VRFC 10-311] analyzing module player_rom
+INFO: [VRFC 10-311] analyzing module boss_rom
+INFO: [VRFC 10-311] analyzing module background_rom
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/angle_lut.v" into library work
+INFO: [VRFC 10-311] analyzing module angle_lut
+INFO: [VRFC 10-2263] Analyzing Verilog file "E:/FPGA/FPGA_project/FPGA_project/tests/uart_game_tb.v" into library work
 INFO: [VRFC 10-311] analyzing module video_clock
 INFO: [VRFC 10-311] analyzing module rgb2dvi_0
-INFO: [VRFC 10-311] analyzing module hdmi_game_tb
+INFO: [VRFC 10-311] analyzing module uart_ps_wrapper
+INFO: [VRFC 10-311] analyzing module uart_game_tb

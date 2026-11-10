@@ -1,0 +1,47 @@
+attempting to launch hw_server
+
+****** Xilinx hw_server v2019.1
+  **** Build date : May 24 2019 at 15:13:31
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+INFO: hw_server application started
+INFO: Use Ctrl-C to exit hw_server application
+
+
+
+****** Xilinx hw_server v2019.1
+
+  **** Build date : May 24 2019 at 15:13:31
+
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+
+
+INFO: hw_server application started
+
+INFO: Use Ctrl-C to exit hw_server application
+
+
+
+
+INFO: To connect to this hw_server instance use url: TCP:127.0.0.1:3121
+
+
+
+ARM is already stopped; continuing initialization.
+Initializing board DDR and USB PHY...
+initializing  0%    0MB   0.0MB/s  ??:?? ETA 21%    0MB   1.6MB/s  ??:?? ETA 36%    1MB   1.4MB/s  ??:?? ETA 51%    1MB   1.3MB/s  ??:?? ETA 66%    2MB   1.3MB/s  ??:?? ETA 79%    3MB   1.2MB/s  ??:?? ETA 96%    3MB   1.2MB/s  00:00 ETA100%    3MB   1.2MB/s  00:03    
+Loading Linux and keyboard service (approximately 19 MB)...
+  0%    0MB   0.0MB/s  ??:?? ETA  0%    0MB   0.3MB/s  ??:?? ETA  2%    0MB   0.4MB/s  ??:?? ETA  3%    0MB   0.4MB/s  ??:?? ETA  4%    0MB   0.4MB/s  ??:?? ETA  6%    1MB   0.4MB/s  ??:?? ETA  7%    1MB   0.4MB/s  00:42 ETA  9%    1MB   0.4MB/s  00:41 ETA 10%    1MB   0.4MB/s  00:40 ETA 11%    2MB   0.4MB/s  00:40 ETA 12%    2MB   0.4MB/s  00:38 ETA 13%    2MB   0.4MB/s  00:38 ETA 15%    2MB   0.4MB/s  00:38 ETA 16%    2MB   0.4MB/s  00:37 ETA 17%    3MB   0.4MB/s  00:37 ETA 18%    3MB   0.4MB/s  00:36 ETA 20%    3MB   0.4MB/s  00:35 ETA 21%    3MB   0.4MB/s  00:35 ETA 22%    3MB   0.4MB/s  00:34 ETA 23%    4MB   0.4MB/s  00:34 ETA 25%    4MB   0.4MB/s  00:33 ETA 26%    4MB   0.4MB/s  00:33 ETA 27%    4MB   0.4MB/s  00:32 ETA 28%    5MB   0.4MB/s  00:31 ETA 30%    5MB   0.4MB/s  00:31 ETA 31%    5MB   0.4MB/s  00:30 ETA 32%    5MB   0.4MB/s  00:30 ETA 33%    5MB   0.4MB/s  00:29 ETA 35%    6MB   0.4MB/s  00:29 ETA 36%    6MB   0.4MB/s  00:28 ETA 37%    6MB   0.4MB/s  00:28 ETA 38%    6MB   0.4MB/s  00:27 ETA 39%    7MB   0.4MB/s  00:26 ETA 41%    7MB   0.4MB/s  00:26 ETA 42%    7MB   0.4MB/s  00:25 ETA 43%    7MB   0.4MB/s  00:25 ETA 44%    7MB   0.4MB/s  00:24 ETA 46%    8MB   0.4MB/s  00:24 ETA 47%    8MB   0.4MB/s  00:23 ETA 49%    8MB   0.4MB/s  00:22 ETA 50%    8MB   0.4MB/s  00:22 ETA 51%    9MB   0.4MB/s  00:21 ETA 52%    9MB   0.4MB/s  00:21 ETA 54%    9MB   0.4MB/s  00:20 ETA 55%    9MB   0.4MB/s  00:19 ETA 56%    9MB   0.4MB/s  00:19 ETA 57%   10MB   0.4MB/s  00:18 ETA 59%   10MB   0.4MB/s  00:18 ETA 60%   10MB   0.4MB/s  00:17 ETA 61%   10MB   0.4MB/s  00:17 ETA 62%   11MB   0.4MB/s  00:16 ETA 64%   11MB   0.4MB/s  00:16 ETA 65%   11MB   0.4MB/s  00:15 ETA 66%   11MB   0.4MB/s  00:14 ETA 68%   11MB   0.4MB/s  00:14 ETA 69%   12MB   0.4MB/s  00:13 ETA 70%   12MB   0.4MB/s  00:13 ETA 71%   12MB   0.4MB/s  00:12 ETA 72%   12MB   0.4MB/s  00:12 ETA 74%   12MB   0.4MB/s  00:11 ETA 75%   13MB   0.4MB/s  00:10 ETA 76%   13MB   0.4MB/s  00:10 ETA 78%   13MB   0.4MB/s  00:09 ETA 79%   14MB   0.4MB/s  00:08 ETA 81%   14MB   0.4MB/s  00:08 ETA 82%   14MB   0.4MB/s  00:07 ETA 83%   14MB   0.4MB/s  00:07 ETA 84%   14MB   0.4MB/s  00:06 ETA 86%   15MB   0.4MB/s  00:06 ETA 87%   15MB   0.4MB/s  00:05 ETA 88%   15MB   0.4MB/s  00:05 ETA 89%   15MB   0.4MB/s  00:04 ETA 91%   15MB   0.4MB/s  00:03 ETA 92%   16MB   0.4MB/s  00:03 ETA 93%   16MB   0.4MB/s  00:02 ETA 94%   16MB   0.4MB/s  00:02 ETA 96%   16MB   0.4MB/s  00:01 ETA 97%   17MB   0.4MB/s  00:01 ETA 98%   17MB   0.4MB/s  00:00 ETA 99%   17MB   0.4MB/s  00:00 ETA100%   17MB   0.4MB/s  00:44    
+Successfully downloaded E:/FPGA/FPGA_project/FPGA_project/usb_host_control/zImage
+  0%    0MB   0.0MB/s  ??:?? ETA100%    0MB   0.4MB/s  00:00    
+Successfully downloaded E:/FPGA/FPGA_project/FPGA_project/usb_host_control/system.dtb
+  0%    0MB   0.0MB/s  ??:?? ETA 75%    0MB   0.4MB/s  ??:?? ETA100%    0MB   0.4MB/s  00:00    
+Successfully downloaded E:/FPGA/FPGA_project/FPGA_project/usb_host_control/keyboard_initramfs.cpio.gz
+Downloading Program -- E:/FPGA/FPGA_project/FPGA_project/usb_host_control/boot_linux.elf
+	section, .text: 0x01000000 - 0x0100004b
+  0%    0MB   0.0MB/s  ??:?? ETA100%    0MB   0.0MB/s  00:00    
+Setting PC to Program Start Address 0x01000000
+Successfully downloaded E:/FPGA/FPGA_project/FPGA_project/usb_host_control/boot_linux.elf
+Linux boot started. Wait for enumeration, then use the keyboard in J3 HOST.
+J5 and J6 must both be fitted. Enter/P starts; WASD/arrows move.

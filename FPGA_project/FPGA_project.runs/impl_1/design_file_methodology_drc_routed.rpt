@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Sun Nov  8 19:04:25 2026
+| Date         : Tue Nov 10 20:52:42 2026
 | Host         : LAPTOP-JA6QMKS1 running 64-bit major release  (build 9200)
 | Command      : report_methodology -file design_file_methodology_drc_routed.rpt -pb design_file_methodology_drc_routed.pb -rpx design_file_methodology_drc_routed.rpx
 | Design       : design_file
@@ -1433,7 +1433,7 @@ Related violations: <none>
 
 LUTAR-1#2 Warning
 LUT drives async reset alert  
-LUT cell game/u_gpu_ebul/FSM_sequential_norm_state[2]_i_3, with 2 or more inputs, drives asynchronous preset/clear pin(s) game/p_bul_act_reg[0]/CLR, game/p_bul_act_reg[1]/CLR, game/p_bul_act_reg[2]/CLR, game/p_bul_act_reg[3]/CLR, game/p_bul_act_reg[4]/CLR, game/p_bul_act_reg[5]/CLR, game/p_bul_act_reg[6]/CLR, game/p_bul_act_reg[7]/CLR, game/p_ptr_reg[0]/CLR, game/p_ptr_reg[1]/CLR, game/p_ptr_reg[2]/CLR, game/r_angle_step_reg[11]/CLR, game/r_angle_step_reg[12]/CLR, game/r_angle_step_reg[15]/CLR, game/r_angle_step_reg[1]/CLR (the first 15 of 735 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+LUT cell game/u_gpu_ebul/FSM_sequential_norm_state[2]_i_3, with 2 or more inputs, drives asynchronous preset/clear pin(s) game/p_bul_act_reg[0]/CLR, game/p_bul_act_reg[1]/CLR, game/p_bul_act_reg[2]/CLR, game/p_bul_act_reg[3]/CLR, game/p_bul_act_reg[4]/CLR, game/p_bul_act_reg[5]/CLR, game/p_bul_act_reg[6]/CLR, game/p_bul_act_reg[7]/CLR, game/p_ptr_reg[0]/CLR, game/p_ptr_reg[1]/CLR, game/p_ptr_reg[2]/CLR, game/r_angle_step_reg[11]/CLR, game/r_angle_step_reg[12]/CLR, game/r_angle_step_reg[15]/CLR, game/r_angle_step_reg[1]/CLR (the first 15 of 734 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
 Related violations: <none>
 
 LUTAR-1#3 Warning

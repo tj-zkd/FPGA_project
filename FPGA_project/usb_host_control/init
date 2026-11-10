@@ -1,0 +1,14 @@
+#!/bin/sh
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /run /tmp
+printf '
+AX7020 USB keyboard game: insert keyboard in J3 HOST; fit J5 and J6.
+'
+while true; do
+ /usr/bin/touhou-usb-keyboard
+ echo 'Keyboard service stopped; retrying in one second.'
+ sleep 1
+done

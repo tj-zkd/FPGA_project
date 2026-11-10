@@ -2,20 +2,20 @@
 # xsim v2019.1 (64-bit)
 # SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
 # IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
-# Start of session at: Thu Nov  5 17:06:25 2026
-# Process ID: 21628
+# Start of session at: Tue Nov 10 19:39:30 2026
+# Process ID: 45140
 # Current directory: E:/FPGA/FPGA_project/FPGA_project/tests
-# Command line: xsim.exe -mode tcl -source {xsim.dir/hdmi_game_test/xsim_script.tcl}
+# Command line: xsim.exe -mode tcl -source {xsim.dir/uart_game_test/xsim_script.tcl}
 # Log file: E:/FPGA/FPGA_project/FPGA_project/tests/xsim.log
 # Journal file: E:/FPGA/FPGA_project/FPGA_project/tests\xsim.jou
 #-----------------------------------------------------------
-source xsim.dir/hdmi_game_test/xsim_script.tcl
-# xsim {hdmi_game_test} -autoloadwcfg -runall
+source xsim.dir/uart_game_test/xsim_script.tcl
+# xsim {uart_game_test} -autoloadwcfg -runall
 Vivado Simulator 2019.1
 Time resolution is 1 ps
 run -all
-PASS: full HDMI raster, known RGB, dual clock renderer, board key start/pause
-$finish called at time : 60638130 ns : File "E:/FPGA/FPGA_project/FPGA_project/tests/hdmi_game_tb.v" Line 30
-run: Time (s): cpu = 00:00:00 ; elapsed = 00:01:14 . Memory (MB): peak = 222.246 ; gain = 0.000
+PASS: HDMI raster, known RGB, PS publication, UART start/move/pause/resume
+$finish called at time : 73349175 ns : File "E:/FPGA/FPGA_project/FPGA_project/tests/uart_game_tb.v" Line 37
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:47 . Memory (MB): peak = 222.285 ; gain = 0.000
 exit
-INFO: [Common 17-206] Exiting xsim at Thu Nov  5 17:07:45 2026...
+INFO: [Common 17-206] Exiting xsim at Tue Nov 10 19:40:23 2026...

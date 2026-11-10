@@ -36,7 +36,9 @@ read_verilog -library xil_defaultlib {
   E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/angle_lut.v
   E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/game_roms.v
   E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/gpu_bullet_manager.v
+  E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/ps_keyboard.v
   E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/touhou_core.v
+  E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/hdl/uart_ps_wrapper.v
   E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/new/design_file.v
 }
 read_ip -quiet E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/rgb2dvi_0/rgb2dvi_0.xci
@@ -51,6 +53,10 @@ read_ip -quiet E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/
 set_property used_in_implementation false [get_files -all e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock_board.xdc]
 set_property used_in_implementation false [get_files -all e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock.xdc]
 set_property used_in_implementation false [get_files -all e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/ip/video_clock/video_clock_ooc.xdc]
+
+add_files E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/uart_ps.bd
+set_property used_in_implementation false [get_files -all e:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc]
+set_property used_in_implementation false [get_files -all E:/FPGA/FPGA_project/FPGA_project/FPGA_project.srcs/sources_1/bd/uart_ps/uart_ps_ooc.xdc]
 
 # Mark all dcp files as not used in implementation to prevent them from being
 # stitched into the results of this synthesis run. Any black boxes in the

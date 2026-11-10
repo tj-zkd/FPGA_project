@@ -9,6 +9,15 @@ set_property DONT_TOUCH TRUE [get_cells -hier -filter {REF_NAME==rgb2dvi_0 || OR
 # IP: ip/video_clock/video_clock.xci
 set_property DONT_TOUCH TRUE [get_cells -hier -filter {REF_NAME==video_clock || ORIG_REF_NAME==video_clock} -quiet] -quiet
 
+# Block Designs: bd/uart_ps/uart_ps.bd
+set_property DONT_TOUCH TRUE [get_cells -hier -filter {REF_NAME==uart_ps || ORIG_REF_NAME==uart_ps} -quiet] -quiet
+
+# IP: bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xci
+set_property DONT_TOUCH TRUE [get_cells -hier -filter {REF_NAME==uart_ps_ps7_0 || ORIG_REF_NAME==uart_ps_ps7_0} -quiet] -quiet
+
+# IP: bd/uart_ps/ip/uart_ps_zero_0/uart_ps_zero_0.xci
+set_property DONT_TOUCH TRUE [get_cells -hier -filter {REF_NAME==uart_ps_zero_0 || ORIG_REF_NAME==uart_ps_zero_0} -quiet] -quiet
+
 # XDC: ip/rgb2dvi_0/src/rgb2dvi.xdc
 set_property DONT_TOUCH TRUE [get_cells [split [join [get_cells -hier -filter {REF_NAME==rgb2dvi_0 || ORIG_REF_NAME==rgb2dvi_0} -quiet] {/U0 } ]/U0 ] -quiet] -quiet
 
@@ -21,3 +30,8 @@ set_property DONT_TOUCH TRUE [get_cells [split [join [get_cells -hier -filter {R
 #dup# set_property DONT_TOUCH TRUE [get_cells [split [join [get_cells -hier -filter {REF_NAME==video_clock || ORIG_REF_NAME==video_clock} -quiet] {/inst } ]/inst ] -quiet] -quiet
 
 # XDC: ip/video_clock/video_clock_ooc.xdc
+
+# XDC: bd/uart_ps/ip/uart_ps_ps7_0/uart_ps_ps7_0.xdc
+set_property DONT_TOUCH TRUE [get_cells [split [join [get_cells -hier -filter {REF_NAME==uart_ps_ps7_0 || ORIG_REF_NAME==uart_ps_ps7_0} -quiet] {/inst } ]/inst ] -quiet] -quiet
+
+# XDC: bd/uart_ps/uart_ps_ooc.xdc

@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date             : Sun Nov  8 19:04:27 2026
+| Date             : Tue Nov 10 20:52:47 2026
 | Host             : LAPTOP-JA6QMKS1 running 64-bit major release  (build 9200)
 | Command          : report_power -file design_file_power_routed.rpt -pb design_file_power_summary_routed.pb -rpx design_file_power_routed.rpx
 | Design           : design_file
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.410        |
+| Total On-Chip Power (W)  | 1.978        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.297        |
-| Device Static (W)        | 0.113        |
+| Dynamic (W)              | 1.824        |
+| Device Static (W)        | 0.153        |
 | Effective TJA (C/W)      | 11.5         |
-| Max Ambient (C)          | 80.3         |
-| Junction Temperature (C) | 29.7         |
+| Max Ambient (C)          | 62.2         |
+| Junction Temperature (C) | 47.8         |
 | Confidence Level         | Low          |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -53,20 +53,21 @@ Table of Contents
 | On-Chip                 | Power (W) | Used     | Available | Utilization (%) |
 +-------------------------+-----------+----------+-----------+-----------------+
 | Clocks                  |     0.010 |        7 |       --- |             --- |
-| Slice Logic             |     0.007 |    16716 |       --- |             --- |
-|   LUT as Logic          |     0.007 |     7195 |     53200 |           13.52 |
-|   CARRY4                |    <0.001 |      456 |     13300 |            3.43 |
-|   Register              |    <0.001 |     6237 |    106400 |            5.86 |
-|   F7/F8 Muxes           |    <0.001 |     1927 |     53200 |            3.62 |
-|   LUT as Shift Register |    <0.001 |       23 |     17400 |            0.13 |
-|   Others                |     0.000 |       47 |       --- |             --- |
-| Signals                 |     0.011 |    11602 |       --- |             --- |
+| Slice Logic             |     0.007 |    16858 |       --- |             --- |
+|   LUT as Logic          |     0.006 |     7187 |     53200 |           13.51 |
+|   CARRY4                |    <0.001 |      451 |     13300 |            3.39 |
+|   Register              |    <0.001 |     6263 |    106400 |            5.89 |
+|   F7/F8 Muxes           |    <0.001 |     1936 |     53200 |            3.64 |
+|   LUT as Shift Register |    <0.001 |       24 |     17400 |            0.14 |
+|   Others                |     0.000 |      183 |       --- |             --- |
+| Signals                 |     0.011 |    11623 |       --- |             --- |
 | Block RAM               |     0.026 |       39 |       140 |           27.86 |
 | MMCM                    |     0.105 |        1 |         4 |           25.00 |
 | DSPs                    |     0.002 |       14 |       220 |            6.36 |
 | I/O                     |     0.136 |       14 |       125 |           11.20 |
-| Static Power            |     0.113 |          |           |                 |
-| Total                   |     0.410 |          |           |                 |
+| PS7                     |     1.528 |        1 |       --- |             --- |
+| Static Power            |     0.153 |          |           |                 |
+| Total                   |     1.978 |          |           |                 |
 +-------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -76,8 +77,8 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.066 |       0.056 |      0.009 |
-| Vccaux    |       1.800 |     0.069 |       0.058 |      0.011 |
+| Vccint    |       1.000 |     0.074 |       0.056 |      0.018 |
+| Vccaux    |       1.800 |     0.074 |       0.058 |      0.016 |
 | Vcco33    |       3.300 |     0.042 |       0.041 |      0.001 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
 | Vcco18    |       1.800 |     0.000 |       0.000 |      0.000 |
@@ -85,16 +86,16 @@ Table of Contents
 | Vcco135   |       1.350 |     0.000 |       0.000 |      0.000 |
 | Vcco12    |       1.200 |     0.000 |       0.000 |      0.000 |
 | Vccaux_io |       1.800 |     0.000 |       0.000 |      0.000 |
-| Vccbram   |       1.000 |     0.004 |       0.002 |      0.002 |
+| Vccbram   |       1.000 |     0.006 |       0.002 |      0.004 |
 | MGTAVcc   |       1.000 |     0.000 |       0.000 |      0.000 |
 | MGTAVtt   |       1.200 |     0.000 |       0.000 |      0.000 |
 | MGTVccaux |       1.800 |     0.000 |       0.000 |      0.000 |
-| Vccpint   |       1.000 |     0.018 |       0.000 |      0.018 |
-| Vccpaux   |       1.800 |     0.010 |       0.000 |      0.010 |
-| Vccpll    |       1.800 |     0.003 |       0.000 |      0.003 |
-| Vcco_ddr  |       1.500 |     0.000 |       0.000 |      0.000 |
+| Vccpint   |       1.000 |     0.757 |       0.723 |      0.034 |
+| Vccpaux   |       1.800 |     0.061 |       0.050 |      0.010 |
+| Vccpll    |       1.800 |     0.019 |       0.016 |      0.003 |
+| Vcco_ddr  |       1.500 |     0.459 |       0.457 |      0.002 |
 | Vcco_mio0 |       1.800 |     0.000 |       0.000 |      0.000 |
-| Vcco_mio1 |       1.800 |     0.000 |       0.000 |      0.000 |
+| Vcco_mio1 |       1.800 |     0.001 |       0.000 |      0.001 |
 | Vccadc    |       1.800 |     0.020 |       0.000 |      0.020 |
 +-----------+-------------+-----------+-------------+------------+
 
@@ -156,7 +157,7 @@ Table of Contents
 +--------------------------------------+-----------+
 | Name                                 | Power (W) |
 +--------------------------------------+-----------+
-| design_file                          |     0.297 |
+| design_file                          |     1.824 |
 |   clocks                             |     0.105 |
 |     inst                             |     0.105 |
 |   encoder                            |     0.139 |
@@ -165,11 +166,14 @@ Table of Contents
 |       DataEncoders[0].DataSerializer |     0.034 |
 |       DataEncoders[1].DataSerializer |     0.035 |
 |       DataEncoders[2].DataSerializer |     0.035 |
-|   game                               |     0.050 |
+|   game                               |     0.049 |
 |     u_bg                             |     0.004 |
 |     u_boss                           |     0.008 |
-|     u_gpu_ebul                       |     0.028 |
+|     u_gpu_ebul                       |     0.027 |
 |     u_reimu                          |     0.004 |
+|   ps                                 |     1.528 |
+|     uart_ps_i                        |     1.528 |
+|       ps7                            |     1.528 |
 +--------------------------------------+-----------+
 
 

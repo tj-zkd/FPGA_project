@@ -1,12 +1,32 @@
 `timescale 1ns / 1ps
 // AX7020 Touhou-style game: 1920x1080p30 HDMI; centered 2x game scene.
 module design_file(
+ inout wire [53:0] FIXED_IO_mio,
+ inout wire FIXED_IO_ps_clk,FIXED_IO_ps_porb,FIXED_IO_ps_srstb,
+ inout wire [14:0] DDR_addr,
+ inout wire [2:0] DDR_ba,
+ inout wire DDR_cas_n,DDR_ck_n,DDR_ck_p,DDR_cke,DDR_cs_n,
+ inout wire [3:0] DDR_dm,
+ inout wire [31:0] DDR_dq,
+ inout wire [3:0] DDR_dqs_n,DDR_dqs_p,
+ inout wire DDR_odt,DDR_ras_n,DDR_reset_n,DDR_we_n,
+ inout wire FIXED_IO_ddr_vrn,FIXED_IO_ddr_vrp,
  input wire sys_clk,
  input wire [3:0] key_n,
  output wire hdmi_oen,
  output wire TMDS_clk_p, TMDS_clk_n,
  output wire [2:0] TMDS_data_p, TMDS_data_n
 );
+ wire [7:0] ps_word;
+ uart_ps_wrapper ps(.FIXED_IO_0_mio(FIXED_IO_mio),
+ .FIXED_IO_0_ps_clk(FIXED_IO_ps_clk),.FIXED_IO_0_ps_porb(FIXED_IO_ps_porb),
+ .FIXED_IO_0_ps_srstb(FIXED_IO_ps_srstb),
+ .FIXED_IO_0_ddr_vrn(FIXED_IO_ddr_vrn),.FIXED_IO_0_ddr_vrp(FIXED_IO_ddr_vrp),
+ .DDR_addr(DDR_addr),.DDR_ba(DDR_ba),.DDR_cas_n(DDR_cas_n),
+ .DDR_ck_n(DDR_ck_n),.DDR_ck_p(DDR_ck_p),.DDR_cke(DDR_cke),.DDR_cs_n(DDR_cs_n),
+ .DDR_dm(DDR_dm),.DDR_dq(DDR_dq),.DDR_dqs_n(DDR_dqs_n),.DDR_dqs_p(DDR_dqs_p),
+ .DDR_odt(DDR_odt),.DDR_ras_n(DDR_ras_n),.DDR_reset_n(DDR_reset_n),.DDR_we_n(DDR_we_n),
+ .ps_keys(ps_word));
  wire pclk, sclk, game_clk, locked;
  video_clock clocks(.clk_in1(sys_clk), .reset(1'b0),
    .clk_out1(pclk), .clk_out2(sclk), .clk_out3(game_clk), .locked(locked));
@@ -45,7 +65,9 @@ module design_file(
    end
  end
  // KEY1 up, KEY2 down, KEY3 left, KEY4 right.
- wire start=keys[2] && keys[3];
+ wire board_start=keys[2] && keys[3];
+ wire [4:0] uart_keys;
+ wire start=board_start || uart_keys[4];
  // Center a 2x scaled 640x480 game in the 1920x1080 HDMI raster.
  wire inside=x>=320 && x<1600 && y>=60 && y<1020;
  wire [11:0] gx=(x-12'd320)>>1, gy=(y-12'd60)>>1;
@@ -53,10 +75,12 @@ module design_file(
  (* ASYNC_REG="TRUE" *) reg [2:0] game_ready=0;
  always @(posedge game_clk or negedge locked)
    if(!locked) game_ready<=0; else game_ready<={game_ready[1:0],1'b1};
+ ps_keyboard keyboard(.clk(game_clk),.reset_n(game_ready[2]),
+ .ps_word(ps_word[5:0]),.keys(uart_keys));
  touhou_core game(.pixel_clk(game_clk),.reset_n(game_ready[2]),
    .scan_x(gx[9:0]),.scan_y(gy[9:0]),.scan_en(de && inside),.scan_vs(vs),
-   .i_btn_up(keys[0]),.i_btn_down(keys[1]),
-   .i_btn_left(keys[2] && !start),.i_btn_right(keys[3] && !start),
+   .i_btn_up(keys[0] || uart_keys[0]),.i_btn_down(keys[1] || uart_keys[1]),
+   .i_btn_left((keys[2] && !board_start) || uart_keys[2]),.i_btn_right((keys[3] && !board_start) || uart_keys[3]),
    .i_btn_start(start),.vga_data_pin(game_rgb));
  // Core runs at half pixel clock: four core stages = eight HDMI pixels.
  // Clocks are phase-related MMCM outputs; STA checks both crossing directions.

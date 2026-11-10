@@ -1,0 +1,45 @@
+{
+  "source": "E:\\FPGA\\resource\\AX7020_2023.1\\course_s4_linux\\01~07_ax_peta\\sd_boot\\image.ub",
+  "source_sha256": "63a3b8b178768547c2451ff470a858822605e0f6eac2d1899922c1f183cc7f63",
+  "kernel": "Linux 6.1.5, supplied ALINX AX7020 PetaLinux 2023.1 image",
+  "load_addresses": {
+    "zImage": 67108864,
+    "system.dtb": 134217728,
+    "keyboard_initramfs.cpio.gz": 150994944
+  },
+  "files": {
+    "zImage": {
+      "size": 18375144,
+      "sha256": "db7c64ce1b414cd42242914b301bddcdb4367fc52678ed42225edd187bb60f58"
+    },
+    "system.dtb": {
+      "size": 17981,
+      "sha256": "42e2d97a7506e9298a615d7b0d428bb936ec062726b6c0ef1a5250e0200e8dbe"
+    },
+    "keyboard_initramfs.cpio.gz": {
+      "size": 261620,
+      "sha256": "556e9767a2f6171b381ab2bd2836f295bb6bab9e82b181db5d99cbc7477da407"
+    },
+    "touhou-usb-keyboard": {
+      "size": 557844,
+      "sha256": "d06f7e2c063e97b039d7b122be792cb796ef2aacbfb9f938d14db3b6a6ecbe6a"
+    },
+    "../touhou_usb_keyboard.bit": {
+      "size": 4045671,
+      "sha256": "e31dfc2b137cbb0013324179d74abe1a68e94fc8261fc148e4e0f9df580e191b"
+    },
+    "ps7_init.tcl": {
+      "size": 35039,
+      "sha256": "e94b0952f6750559dc7874e1e000cd20682b990f9b32af33cd122b189c8f4d3d"
+    },
+    "boot_linux.elf": {
+      "size": 66092,
+      "sha256": "0dae5ad86000bb18fd96edfdc6e8a865bb5eeee14f3fbf01c692d4adf81d6956"
+    },
+    "start_usb_keyboard.tcl": {
+      "size": 2564,
+      "sha256": "3a1a03209dc25ec002357670b9a64dd4df3e15cec3fac586c1e1befd54b2f64b"
+    }
+  },
+  "validation": "offline validated; physical USB/DDR/Linux boot requires board test"
+}

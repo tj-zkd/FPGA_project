@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Sun Nov  8 19:03:38 2026
+| Date         : Tue Nov 10 20:51:23 2026
 | Host         : LAPTOP-JA6QMKS1 running 64-bit major release  (build 9200)
 | Command      : report_drc -file design_file_drc_opted.rpt -pb design_file_drc_opted.pb -rpx design_file_drc_opted.rpx
 | Design       : design_file
@@ -24,7 +24,7 @@ Table of Contents
       Design limits: <entire design considered>
            Ruledeck: default
              Max violations: <unlimited>
-             Violations found: 60
+             Violations found: 59
 +-----------+----------+----------------------------+------------+
 | Rule      | Severity | Description                | Violations |
 +-----------+----------+----------------------------+------------+
@@ -33,7 +33,6 @@ Table of Contents
 | DPOP-1    | Warning  | PREG Output pipelining     | 7          |
 | DPOP-2    | Warning  | MREG Output pipelining     | 7          |
 | REQP-1839 | Warning  | RAMB36 async control check | 20         |
-| ZPS7-1    | Warning  | PS7 block required         | 1          |
 +-----------+----------+----------------------------+------------+
 
 2. REPORT DETAILS
@@ -331,11 +330,6 @@ Related violations: <none>
 REQP-1839#20 Warning
 RAMB36 async control check  
 The RAMB36E1 game/u_math/m_axis_dout_tdata_reg has an input control pin game/u_math/m_axis_dout_tdata_reg/ADDRARDADDR[14] (net: game/u_math/Q[9]) which is driven by a register (game/r_fire_angle_reg[15]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-ZPS7-1#1 Warning
-PS7 block required  
-The PS7 cell must be used in this Zynq design in order to enable correct default configuration.
 Related violations: <none>
 
 
