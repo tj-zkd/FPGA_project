@@ -12,8 +12,8 @@ module card7_engine_tb;
  for(i=0;i<1024;i=i+1)begin d.active[i]=1;d.kind[i]=3;d.bx[i]=20'sd14336;d.by[i]=20'sd5120;d.vx[i]=0;d.vy[i]=0;d.bullet_age[i]=0;d.orientation[i]=0;end
  tick;if(overflow||missed)$fatal(1,"capacity fault");$display("PASS four overlapping layers, count 15/14/80/104 with transition clears, max workload %0d cycles",cycles);
  en=0;@(negedge clk);if(d.active!=0||draw||hit)$fatal(1,"phase exit did not clear");
- en=1;hp=100;@(negedge clk);d.age=1800;tick;if(!d.enabled_layers[0] || d.enabled_layers[1] || d.enabled_layers[2])$fatal(1,"30 second trigger");
- d.age=3600;tick;if(!d.enabled_layers[1])$fatal(1,"60 second trigger");
- d.age=5400;tick;if(!d.enabled_layers[2])$fatal(1,"90 second trigger");
+ en=1;hp=100;@(negedge clk);d.age=1800;tick;if(d.enabled_layers[0])$fatal(1,"30 second threshold strictness");d.age=1801;tick;if(!d.enabled_layers[0] || d.enabled_layers[1] || d.enabled_layers[2])$fatal(1,"30 second trigger");
+ d.age=3600;tick;if(d.enabled_layers[1])$fatal(1,"60 second threshold strictness");d.age=3601;tick;if(!d.enabled_layers[1])$fatal(1,"60 second trigger");
+ d.age=5400;tick;if(d.enabled_layers[2])$fatal(1,"90 second threshold strictness");d.age=5401;tick;if(!d.enabled_layers[2])$fatal(1,"90 second trigger");
  $display("PASS 30/60/90 second triggers");$finish;end
 endmodule
