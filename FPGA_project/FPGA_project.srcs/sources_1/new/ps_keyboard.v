@@ -6,7 +6,8 @@ module ps_keyboard #(parameter TIMEOUT_CYCLES=11132813)(
  input clk,reset_n,input [5:0] ps_word,output reg [4:0] keys=0);
  (* ASYNC_REG="TRUE" *) reg [5:0] meta=0,sync=0;
  reg seen=0,pending=0;
- reg [23:0] age=0;
+ localparam AGE_WIDTH = TIMEOUT_CYCLES < 2 ? 1 : $clog2(TIMEOUT_CYCLES + 1);
+ reg [AGE_WIDTH-1:0] age=0;
  always @(posedge clk) begin
   meta<=ps_word;sync<=meta;
   if(!reset_n) begin keys<=0;seen<=sync[5];pending<=0;age<=0;end

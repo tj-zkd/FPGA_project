@@ -1,6 +1,9 @@
 `timescale 1ns/1ps
 // Adapted from local FPGA-Touhou technical document, section 5.2.
-module touhou_core(
+module touhou_core #(
+    // Zero leaves the laser unassigned; 1..6 selects its firing phase.
+    parameter [2:0] LASER_PHASE = 3'd0
+)(
  input wire pixel_clk, reset_n,
  input wire [9:0] scan_x, scan_y,
  input wire scan_en, scan_vs,
@@ -17,8 +20,7 @@ module touhou_core(
     always @(posedge w_clk_25M or negedge w_rst_n)
       if (!w_rst_n) {r_vs_d1,r_vs_d0} <= 0;
       else {r_vs_d1,r_vs_d0} <= {r_vs_d0,vga_vs_pin};
-    // 暂停门控：游戏中按 R15 翻转 r_pause，屏蔽帧脉冲后所有游戏逻辑冻结。
-    // VGA 时序与渲染由 w_clk_25M 持续驱动，故暂停时画面静止显示而非黑屏。
+    // Game logic follows the incoming frame sync and stops while paused.
     reg r_pause;
     wire w_frame_pulse = (r_vs_d0 && !r_vs_d1) && !r_pause;
 
@@ -87,6 +89,7 @@ module touhou_core(
     wire [3:0] w_speed = i_sw_slow ? 4'd1 : 4'd4;
     wire w_player_invincible = (r_inv_cnt > 0) || i_sw_invincible;
     wire w_hit_pulse;
+    wire w_bullet_hit_pulse;
 
     reg r_hit_flag;
     always @(posedge w_clk_25M or negedge w_rst_n) begin
@@ -98,6 +101,36 @@ module touhou_core(
 
     reg [9:0] r_boss_hp;
     reg [2:0] r_boss_phase;
+    // Independent settings for nonspell 1, spell 1, nonspell 2, spell 2,
+    // nonspell 3 and spell 3. Times are in seconds at 60 frames per second.
+    localparam [9:0] PHASE_HP_1 = 100, PHASE_HP_2 = 100, PHASE_HP_3 = 100,
+                     PHASE_HP_4 = 100, PHASE_HP_5 = 100, PHASE_HP_6 = 100;
+    localparam [6:0] PHASE_TIME_1 = 30, PHASE_TIME_2 = 30, PHASE_TIME_3 = 30,
+                     PHASE_TIME_4 = 40, PHASE_TIME_5 = 30, PHASE_TIME_6 = 99;
+    reg [6:0] r_phase_seconds;
+    reg [5:0] r_phase_frame;
+    function [9:0] phase_hp;
+        input [2:0] phase;
+        begin
+            case (phase)
+                1: phase_hp = PHASE_HP_1; 2: phase_hp = PHASE_HP_2;
+                3: phase_hp = PHASE_HP_3; 4: phase_hp = PHASE_HP_4;
+                5: phase_hp = PHASE_HP_5; 6: phase_hp = PHASE_HP_6;
+                default: phase_hp = PHASE_HP_1;
+            endcase
+        end
+    endfunction
+    function [6:0] phase_time;
+        input [2:0] phase;
+        begin
+            case (phase)
+                1: phase_time = PHASE_TIME_1; 2: phase_time = PHASE_TIME_2;
+                3: phase_time = PHASE_TIME_3; 4: phase_time = PHASE_TIME_4;
+                5: phase_time = PHASE_TIME_5; 6: phase_time = PHASE_TIME_6;
+                default: phase_time = PHASE_TIME_1;
+            endcase
+        end
+    endfunction
     reg signed [15:0] r_angle_step;
 
     localparam [9:0] BOSS_W = 10'd56;
@@ -130,6 +163,14 @@ module touhou_core(
     reg [9:0] p_bul_x[0:P_BULLET_NUM-1];
     reg [9:0] p_bul_y[0:P_BULLET_NUM-1];
     reg [P_BULLET_NUM-1:0] p_bul_act;
+    wire [P_BULLET_NUM-1:0] w_boss_hit_slots;
+    genvar hit_slot;
+    generate for (hit_slot = 0; hit_slot < P_BULLET_NUM; hit_slot = hit_slot + 1) begin : g_boss_hit
+        assign w_boss_hit_slots[hit_slot] = p_bul_act[hit_slot] &&
+            p_bul_y[hit_slot] > 16 + P_BULLET_SPEED &&
+            p_bul_x[hit_slot] + 10'd4 > r_boss_x && p_bul_x[hit_slot] < r_boss_x + BOSS_W &&
+            p_bul_y[hit_slot] + 10'd8 > r_boss_y + 10'd17 && p_bul_y[hit_slot] < r_boss_y + BOSS_H;
+    end endgenerate
     reg [2:0] p_ptr;
     reg [2:0] r_p_fire_cd;
 
@@ -152,7 +193,7 @@ module touhou_core(
     always @(posedge w_clk_25M or negedge w_rst_n) begin
         if (!w_rst_n) begin
             r_player_x <= 208; r_player_y <= 400; r_inv_cnt <= 0;
-            r_boss_hp <= 600; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
+            r_boss_hp <= PHASE_HP_1; r_phase_seconds <= PHASE_TIME_1; r_phase_frame <= 0; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
             r_boss_x <= BOSS_X_INIT; r_boss_y <= BOSS_Y_INIT;
             r_boss_dir_right <= 1'b1; r_boss_dir_down <= 1'b1;
             r_boss_move_active <= 1'b0; r_boss_move_timer <= BOSS_WAIT_FRAMES;
@@ -160,7 +201,7 @@ module touhou_core(
             game_state <= ST_START; r_lives <= 3;
         end else if (w_start_edge && game_state != ST_PLAY) begin
             r_player_x <= 208; r_player_y <= 400; r_inv_cnt <= 0;
-            r_boss_hp <= 600; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
+            r_boss_hp <= PHASE_HP_1; r_phase_seconds <= PHASE_TIME_1; r_phase_frame <= 0; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
             r_boss_x <= BOSS_X_INIT; r_boss_y <= BOSS_Y_INIT;
             r_boss_dir_right <= 1'b1; r_boss_dir_down <= 1'b1;
             r_boss_move_active <= 1'b0; r_boss_move_timer <= BOSS_WAIT_FRAMES;
@@ -184,12 +225,11 @@ module touhou_core(
                     if (i_btn_left && r_player_x > 32 + w_speed) r_player_x <= r_player_x - w_speed;
                     if (i_btn_right && r_player_x < 416 - 28 - w_speed) r_player_x <= r_player_x + w_speed;
 
-                    if (r_boss_hp == 0) game_state <= ST_VICTORY;
                 end
 
-                // Boss 二维巡航移动: 第 1/6 阶段固定在顶端中点，其余阶段继续巡航。
+                // Boss 二维巡航移动: 第 1、4、6 阶段固定，其余阶段继续巡航。
                 if (r_boss_hp > 0) begin
-                    if (r_boss_hp > 500 || r_boss_hp <= 100) begin
+                    if (r_boss_phase == 3'd1 || r_boss_phase == 3'd4 || r_boss_phase == 3'd6) begin
                         r_boss_x <= BOSS_X_INIT;
                         r_boss_y <= BOSS_Y_INIT;
                         r_boss_move_active <= 1'b0;
@@ -278,19 +318,27 @@ module touhou_core(
                     end
                 end
 
-                // Boss 六阶段弹幕控制器: 每 100 HP 切换一种弹幕形态
-                if (r_boss_hp > 500) begin
-                    r_boss_phase <= 3'd1; r_angle_step <= 16'sd1100;
-                end else if (r_boss_hp > 400) begin
-                    r_boss_phase <= 3'd2; r_angle_step <= -16'sd1500;
-                end else if (r_boss_hp > 300) begin
-                    r_boss_phase <= 3'd3; r_angle_step <= 16'sd2100;
-                end else if (r_boss_hp > 200) begin
-                    r_boss_phase <= 3'd4; r_angle_step <= -16'sd358;
-                end else if (r_boss_hp > 100) begin
-                    r_boss_phase <= 3'd5; r_angle_step <= 16'sd3400;
-                end else if (r_boss_hp > 0) begin
-                    r_boss_phase <= 3'd6; r_angle_step <= -16'sd4100;
+                // HP depletion or timeout advances exactly one phase. Reloads
+                // take priority over any projectile hit on the transition frame.
+                if (r_boss_hp == 0 || (r_boss_hp == 1 && |w_boss_hit_slots) ||
+                    (r_phase_seconds == 1 && r_phase_frame == 59)) begin
+                    if (r_boss_phase == 6) begin
+                        r_boss_hp <= 0;
+                        r_phase_seconds <= 0;
+                        if (!(r_hit_flag && !w_player_invincible && r_lives <= 1))
+                            game_state <= ST_VICTORY;
+                    end else begin
+                        r_boss_phase <= r_boss_phase + 1'b1;
+                        r_boss_hp <= phase_hp(r_boss_phase + 1'b1);
+                        r_phase_seconds <= phase_time(r_boss_phase + 1'b1);
+                        r_phase_frame <= 0;
+                        p_bul_act <= 0;
+                    end
+                end else if (r_phase_frame == 59) begin
+                    r_phase_frame <= 0;
+                    r_phase_seconds <= r_phase_seconds - 1'b1;
+                end else begin
+                    r_phase_frame <= r_phase_frame + 1'b1;
                 end
             end
         end
@@ -409,38 +457,10 @@ module touhou_core(
     wire [9:0] bg_y_world = (bg_y_world_raw >= 11'd768) ? (bg_y_world_raw - 11'd768) : bg_y_world_raw[9:0];
     wire [7:0] bg_y = bg_y_world[7:0];
 
-    // 三层垂直行判定 (每层高度 256)
-    wire [1:0] block_row = (bg_y_world < 10'd256) ? 2'd0 : (bg_y_world < 10'd512) ? 2'd1 : 2'd2;
-
+    // Repeat the TH11 Extra texture across the playfield without black gaps.
     wire [9:0] x_rel = (w_cur_x >= 32) ? (w_cur_x - 32) : 10'd0;
-
-    reg [7:0] r_bg_x;
-    reg r_bg_black;
-
-    // 背景平铺与缝合选择，通过垂直块序号选择相应的水平寻址逻辑，并对边界进行溢出保护
-    always @(*) begin
-        r_bg_black = 0;
-        r_bg_x = 0;
-        if (block_row == 2'd0) begin
-            if (x_rel >= 128) begin
-                r_bg_x = x_rel[7:0] - 8'd128;
-            end else begin
-                r_bg_black = 1;
-            end
-        end else if (block_row == 2'd1) begin
-            if (x_rel < 256) begin
-                r_bg_x = 8'd255 - x_rel[7:0];
-            end else begin
-                r_bg_x = x_rel[7:0];
-            end
-        end else begin
-            if (x_rel < 192) begin
-                r_bg_x = x_rel[7:0] + 8'd64;
-            end else begin
-                r_bg_x = 8'd191 - x_rel[7:0];
-            end
-        end
-    end
+    wire [7:0] r_bg_x = x_rel[7:0];
+    wire r_bg_black = 1'b0;
 
     reg [15:0] r_bg_rom_addr;
     always @(posedge w_clk_25M) begin
@@ -454,6 +474,38 @@ module touhou_core(
         .douta(w_bg_pixel_index)
     );
 
+    // TH15 panel: 92x224 indexed image, sampled at 2x scale.
+    wire [9:0] ui_rel_x = (w_cur_x >= 436) ? w_cur_x - 436 : 0;
+    wire [9:0] ui_rel_y = (w_cur_y >= 16) ? w_cur_y - 16 : 0;
+    reg [14:0] r_ui_rom_addr;
+    always @(posedge w_clk_25M) r_ui_rom_addr <= {ui_rel_y[8:1], ui_rel_x[7:1]};
+    wire [3:0] w_ui_pixel_index;
+    ui_rom u_ui (.clka(w_clk_25M), .addra(r_ui_rom_addr), .douta(w_ui_pixel_index));
+    reg [3:0] r_ui_pixel_index_d1;
+    always @(posedge w_clk_25M) r_ui_pixel_index_d1 <= w_ui_pixel_index;
+    reg [11:0] w_ui_pixel_rgb;
+    always @(*) begin
+        case (r_ui_pixel_index_d1)
+            4'h0: w_ui_pixel_rgb = 12'hedb;
+            4'h1: w_ui_pixel_rgb = 12'heb7;
+            4'h2: w_ui_pixel_rgb = 12'heb5;
+            4'h3: w_ui_pixel_rgb = 12'hbab;
+            4'h4: w_ui_pixel_rgb = 12'hc9a;
+            4'h5: w_ui_pixel_rgb = 12'hd7b;
+            4'h6: w_ui_pixel_rgb = 12'h989;
+            4'h7: w_ui_pixel_rgb = 12'h978;
+            4'h8: w_ui_pixel_rgb = 12'hf6a;
+            4'h9: w_ui_pixel_rgb = 12'ha68;
+            4'ha: w_ui_pixel_rgb = 12'hb49;
+            4'hb: w_ui_pixel_rgb = 12'ha38;
+            4'hc: w_ui_pixel_rgb = 12'h757;
+            4'hd: w_ui_pixel_rgb = 12'h735;
+            4'he: w_ui_pixel_rgb = 12'h813;
+            4'hf: w_ui_pixel_rgb = 12'h613;
+            default: w_ui_pixel_rgb = 12'h000;
+        endcase
+    end
+
     // ==========================================
     // 6.2 16 色硬件调色板译码器
     // ==========================================
@@ -462,22 +514,22 @@ module touhou_core(
 
     always @(*) begin
         case (r_bg_pixel_index_d1)
-            4'h0: w_bg_pixel_rgb = 12'h121;
-            4'h1: w_bg_pixel_rgb = 12'h521;
-            4'h2: w_bg_pixel_rgb = 12'h910;
-            4'h3: w_bg_pixel_rgb = 12'ha52;
-            4'h4: w_bg_pixel_rgb = 12'h542;
-            4'h5: w_bg_pixel_rgb = 12'hb74;
-            4'h6: w_bg_pixel_rgb = 12'h554;
-            4'h7: w_bg_pixel_rgb = 12'hb84;
-            4'h8: w_bg_pixel_rgb = 12'h353;
-            4'h9: w_bg_pixel_rgb = 12'h000;
-            4'ha: w_bg_pixel_rgb = 12'h010;
-            4'hb: w_bg_pixel_rgb = 12'h200;
-            4'hc: w_bg_pixel_rgb = 12'h500;
-            4'hd: w_bg_pixel_rgb = 12'h600;
-            4'he: w_bg_pixel_rgb = 12'h800;
-            4'hf: w_bg_pixel_rgb = 12'h210;
+            4'h0: w_bg_pixel_rgb = 12'h777;
+            4'h1: w_bg_pixel_rgb = 12'h666;
+            4'h2: w_bg_pixel_rgb = 12'h555;
+            4'h3: w_bg_pixel_rgb = 12'h444;
+            4'h4: w_bg_pixel_rgb = 12'h444;
+            4'h5: w_bg_pixel_rgb = 12'h444;
+            4'h6: w_bg_pixel_rgb = 12'h333;
+            4'h7: w_bg_pixel_rgb = 12'h333;
+            4'h8: w_bg_pixel_rgb = 12'h333;
+            4'h9: w_bg_pixel_rgb = 12'h333;
+            4'ha: w_bg_pixel_rgb = 12'h222;
+            4'hb: w_bg_pixel_rgb = 12'h222;
+            4'hc: w_bg_pixel_rgb = 12'h222;
+            4'hd: w_bg_pixel_rgb = 12'h111;
+            4'he: w_bg_pixel_rgb = 12'h111;
+            4'hf: w_bg_pixel_rgb = 12'h000;
             default: w_bg_pixel_rgb = 12'h000;
         endcase
     end
@@ -511,10 +563,106 @@ module touhou_core(
 
     // 弹幕节奏已移入 gpu_bullet_manager：这里保持游戏中持续使能，
     // 模块内部按 60Hz pattern_timer 发射。
-    wire w_fire_en = (r_boss_hp > 0) && (game_state == ST_PLAY);
+    wire w_fire_en = (game_state == ST_PLAY) && (r_boss_hp != 0) && (r_boss_phase == 3'd3 || r_boss_phase == 3'd4 || r_boss_phase == 3'd5);
     wire w_ebul_draw, w_ebul_frozen, w_graze_pulse;
+    wire signed [16:0] w_card2_aim_x, w_card2_aim_y;
+    wire [5:0] w_card2_scatter_valid;
+    wire [119:0] w_card2_scatter_x, w_card2_scatter_y;
+    wire [11:0] w_card2_scatter_side;
+    wire w_card2_draw, w_card2_hit, w_card2_render_busy;
+    wire [11:0] w_card2_color;
+    boss_card2_engine u_card2 (
+        .clk(w_clk_25M), .reset_n(w_rst_n),
+        .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd4),
+        .frame_pulse(w_frame_pulse), .boss_x(w_boss_center_x), .boss_y(w_boss_center_y),
+        .player_x(r_player_x), .player_y(r_player_y), .scan_x(w_cur_x), .scan_y(w_cur_y),
+        .player_invincible(w_player_invincible), .aim_x(w_card2_aim_x), .aim_y(w_card2_aim_y),
+        .draw(w_card2_draw), .hit(w_card2_hit), .draw_color(w_card2_color), .scatter_valid(w_card2_scatter_valid),
+        .scatter_x(w_card2_scatter_x), .scatter_y(w_card2_scatter_y), .scatter_side(w_card2_scatter_side),
+        .render_busy(w_card2_render_busy)
+    );
 
-    gpu_bullet_manager #(.N_BULLETS(64)) u_gpu_ebul (
+    // The optional vertical laser grows, holds, then shrinks.
+    localparam [9:0] LASER_MAX_LENGTH = 10'd120;
+    localparam [9:0] LASER_LENGTH_STEP = 10'd4;
+    localparam [7:0] LASER_PERIOD = 8'd180;
+    localparam [5:0] LASER_HOLD_FRAMES = 6'd30;
+    localparam [1:0] LASER_IDLE = 0, LASER_GROW = 1, LASER_HOLD = 2, LASER_SHRINK = 3;
+    reg [1:0] r_laser_state;
+    reg [7:0] r_laser_cooldown;
+    reg [5:0] r_laser_hold;
+    reg [9:0] r_laser_x, r_laser_y, r_laser_length;
+    wire w_laser_enabled = LASER_PHASE != 0 && game_state == ST_PLAY &&
+                           r_boss_hp != 0 && r_boss_phase == LASER_PHASE;
+    always @(posedge w_clk_25M or negedge w_rst_n) begin
+        if (!w_rst_n) begin
+            r_laser_state <= LASER_IDLE;
+            r_laser_cooldown <= 8'd60;
+            r_laser_hold <= 0;
+            r_laser_x <= 0; r_laser_y <= 0; r_laser_length <= 0;
+        end else if (!w_laser_enabled) begin
+            r_laser_state <= LASER_IDLE;
+            r_laser_cooldown <= 8'd60;
+            r_laser_hold <= 0;
+            r_laser_length <= 0;
+        end else if (w_frame_pulse) begin
+            if (r_laser_cooldown != 0)
+                r_laser_cooldown <= r_laser_cooldown - 1'b1;
+            case (r_laser_state)
+                LASER_IDLE: if (r_laser_cooldown == 0) begin
+                    r_laser_x <= w_boss_center_x;
+                    r_laser_y <= w_boss_center_y;
+                    r_laser_length <= 0;
+                    r_laser_cooldown <= LASER_PERIOD - 1'b1;
+                    r_laser_state <= LASER_GROW;
+                end
+                LASER_GROW: begin
+                    if (r_laser_length + LASER_LENGTH_STEP >= LASER_MAX_LENGTH) begin
+                        r_laser_length <= LASER_MAX_LENGTH;
+                        r_laser_hold <= LASER_HOLD_FRAMES;
+                        r_laser_state <= LASER_HOLD;
+                    end else r_laser_length <= r_laser_length + LASER_LENGTH_STEP;
+                end
+                LASER_HOLD: begin
+                    if (r_laser_hold <= 1) begin
+                        r_laser_hold <= 0;
+                        r_laser_state <= LASER_SHRINK;
+                    end else r_laser_hold <= r_laser_hold - 1'b1;
+                end
+                LASER_SHRINK: begin
+                    if (r_laser_length <= LASER_LENGTH_STEP) begin
+                        r_laser_length <= 0;
+                        r_laser_state <= LASER_IDLE;
+                    end else r_laser_length <= r_laser_length - LASER_LENGTH_STEP;
+                end
+            endcase
+        end
+    end
+    wire w_laser_visible = w_laser_enabled && r_laser_state != LASER_IDLE && r_laser_length != 0;
+    wire signed [11:0] laser_pixel_dx = $signed({1'b0, w_cur_x}) - $signed({1'b0, r_laser_x});
+    wire [10:0] laser_end_y = {1'b0, r_laser_y} + {1'b0, r_laser_length};
+    wire w_laser_draw = w_laser_visible && w_in_play && laser_pixel_dx >= -4 && laser_pixel_dx < 4 &&
+                        w_cur_y >= r_laser_y && {1'b0, w_cur_y} < laser_end_y;
+    wire signed [11:0] laser_player_dx = $signed({1'b0, r_player_x}) + 12'sd14 - $signed({1'b0, r_laser_x});
+    wire [10:0] laser_player_y = {1'b0, r_player_y} + 11'd23;
+    wire w_laser_hit = w_frame_pulse && w_laser_visible && !w_player_invincible &&
+                       laser_player_dx >= -4 && laser_player_dx < 4 &&
+                       laser_player_y >= {1'b0, r_laser_y} && laser_player_y < laser_end_y;
+    wire w_card7_hit, w_card7_draw, w_card7_busy, w_card7_overflow, w_card7_missed;
+    wire [11:0] w_card7_color;
+    boss_card7_engine u_card7(.clk(w_clk_25M),.reset_n(w_rst_n),
+        .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd6),
+        .frame_pulse(w_frame_pulse),.boss_x(w_boss_center_x),.boss_y(w_boss_center_y),
+        .boss_hp(r_boss_hp),.player_x(r_player_x),.player_y(r_player_y),
+        .scan_x(w_cur_x),.scan_y(w_cur_y),.player_invincible(w_player_invincible),
+        .draw(w_card7_draw),.color(w_card7_color),.hit(w_card7_hit),
+        .busy(w_card7_busy),.overflow(w_card7_overflow),.missed_frame(w_card7_missed));
+    assign w_hit_pulse = w_bullet_hit_pulse | w_laser_hit | w_card2_hit | w_card7_hit;
+    // The bullet bitmap is synchronously read; match its one-cycle latency.
+    reg r_laser_draw_d0;
+    always @(posedge w_clk_25M) r_laser_draw_d0 <= w_laser_draw;
+
+    gpu_bullet_manager #(.N_BULLETS(512)) u_gpu_ebul (
         .i_clk_25M(w_clk_25M),
         .i_rst_n(w_rst_n),
         .i_clear(w_start_edge && game_state != ST_PLAY),
@@ -522,7 +670,10 @@ module touhou_core(
         .i_player_x(r_player_x), .i_player_y(r_player_y), .i_player_inv(w_player_invincible),
         .i_fire_en(w_fire_en), .i_pattern_phase(r_boss_phase), .i_boss_x(w_boss_center_x), .i_boss_y(w_boss_center_y),
         .i_vx_raw(w_cos), .i_vy_raw(w_sin),
-        .o_bullet_draw(w_ebul_draw), .o_bullet_frozen(w_ebul_frozen), .o_hit_event(w_hit_pulse), .o_graze_event(w_graze_pulse)
+        .i_card2_scatter_valid(w_card2_scatter_valid), .i_card2_scatter_x(w_card2_scatter_x),
+        .i_card2_scatter_y(w_card2_scatter_y), .i_card2_scatter_side(w_card2_scatter_side),
+        .o_aim_x(w_card2_aim_x), .o_aim_y(w_card2_aim_y),
+        .o_bullet_draw(w_ebul_draw), .o_bullet_frozen(w_ebul_frozen), .o_hit_event(w_bullet_hit_pulse), .o_graze_event(w_graze_pulse)
     );
 
     // ==========================================
@@ -588,26 +739,41 @@ module touhou_core(
     // ==========================================
     // 9. UI 文字与色块渲染 (物理字模区域)
     // ==========================================
-    reg [14:0] font_rom [0:31];
+    // 7x9 glyphs sampled from the TH11 ascii.anm texture.
+    reg [62:0] font_rom [0:31];
     initial begin
-        font_rom[0] = 15'b111_101_101_101_111; font_rom[1] = 15'b010_010_010_010_010;
-        font_rom[2] = 15'b111_001_111_100_111; font_rom[3] = 15'b111_001_111_001_111;
-        font_rom[4] = 15'b101_101_111_001_001; font_rom[5] = 15'b111_100_111_001_111;
-        font_rom[6] = 15'b111_100_111_101_111; font_rom[7] = 15'b111_001_010_010_010;
-        font_rom[8] = 15'b111_101_111_101_111; font_rom[9] = 15'b111_101_111_001_111;
-        font_rom[10]= 15'b111_101_111_101_101; font_rom[11]= 15'b111_100_111_100_111; // A, E
-        font_rom[12]= 15'b111_100_101_101_111; font_rom[13]= 15'b111_111_101_101_101; // G, M
-        font_rom[14]= 15'b111_101_101_101_111; font_rom[15]= 15'b111_101_110_101_101; // O, R
-        font_rom[16]= 15'b101_101_101_101_010; font_rom[17]= 15'b101_101_111_010_010; // V, Y
-        font_rom[18]= 15'b101_101_101_101_111; font_rom[19]= 15'b101_101_101_111_101; // U, W
-        font_rom[20]= 15'b111_010_010_010_111; font_rom[21]= 15'b101_111_111_101_101; // I, N
-        font_rom[22]= 15'b100_100_100_100_111; font_rom[23]= 15'b111_100_110_100_100; // L, F
-        font_rom[24]= 15'b000_000_000_000_000; font_rom[25]= 15'b000_010_000_010_000; // space, :
-        font_rom[26]= 15'b111_001_010_100_111; // Z (3x5 倾角对齐字模)
-        font_rom[27]= 15'b110_101_110_101_110; font_rom[28]= 15'b111_100_111_001_111; // B, S
-        font_rom[29]= 15'b111_101_111_100_100; // P
-        font_rom[30]= 15'b111_010_010_010_010; // T
-        font_rom[31]=0;
+        font_rom[0] = 63'h001071b143820000;
+        font_rom[1] = 63'h0010604081870000;
+        font_rom[2] = 63'h003070e1c3870000;
+        font_rom[3] = 63'h0018706163c30000;
+        font_rom[4] = 63'h001830e1c1830000;
+        font_rom[5] = 63'h003860e143820000;
+        font_rom[6] = 63'h001870e1c3820000;
+        font_rom[7] = 63'h0038706081020000;
+        font_rom[8] = 63'h001870e1e2c30000;
+        font_rom[9] = 63'h001878f1e3820000;
+        font_rom[10] = 63'h001870e1c6cf8000;
+        font_rom[11] = 63'h047c78e1c3cf0000;
+        font_rom[12] = 63'h003c49b363c30000;
+        font_rom[13] = 63'h006cf9f3e7cf8000;
+        font_rom[14] = 63'h0838d9b363c30000;
+        font_rom[15] = 63'h087858e146cd8000;
+        font_rom[16] = 63'h007c50e1c3020000;
+        font_rom[17] = 63'h107c706081830000;
+        font_rom[18] = 63'h007cd1a343860000;
+        font_rom[19] = 63'h00fcb9f3e7850000;
+        font_rom[20] = 63'h0838204083070000;
+        font_rom[21] = 63'h007c78f1c78d0000;
+        font_rom[22] = 63'h003060c1a3c78000;
+        font_rom[23] = 63'h043c78e1c3060000;
+        font_rom[24] = 63'h0000000000000000;
+        font_rom[25] = 63'h0000004001020000;
+        font_rom[26] = 63'h0078b04187c70000;
+        font_rom[27] = 63'h003c78e1e3c70000;
+        font_rom[28] = 63'h0838d0e0e6870000;
+        font_rom[29] = 63'h007c58e183060000;
+        font_rom[30] = 63'h007cb84081870000;
+        font_rom[31] = 63'h0000000000000000;
     end
 
     // BOSS 血量二进制(0~600) -> 十进制百/十/个位 (供 UI 显示, 综合器优化常数除法)
@@ -618,8 +784,8 @@ module touhou_core(
     // 1. 分数 UI 区块 (Y:56~75)
     wire w_in_score_area = (w_cur_x >= 464 && w_cur_x < 592 && w_cur_y >= 56 && w_cur_y < 76);
     wire [3:0] ui_digit_idx = (w_cur_x - 464) >> 4;
-    wire [3:0] ui_pixel_x   = ((w_cur_x - 464) & 15) >> 2;
-    wire [3:0] ui_pixel_y   = (w_cur_y - 56) >> 2;
+    wire [3:0] ui_pixel_x   = ((w_cur_x - 464) & 15) >> 1;
+    wire [3:0] ui_pixel_y   = (w_cur_y - 56) >> 1;
     reg [4:0] cur_ui_val;
     always @(*) begin
         case(ui_digit_idx)
@@ -634,8 +800,8 @@ module touhou_core(
     // 2. BOSS 血量 UI 区块 (Y:104~123)  "BOSS:XXX"
     wire w_in_boss_area = (w_cur_x >= 464 && w_cur_x < 592 && w_cur_y >= 104 && w_cur_y < 124);
     wire [3:0] boss_digit_idx = (w_cur_x - 464) >> 4;
-    wire [3:0] boss_pixel_x   = ((w_cur_x - 464) & 15) >> 2;
-    wire [3:0] boss_pixel_y   = (w_cur_y - 104) >> 2;
+    wire [3:0] boss_pixel_x   = ((w_cur_x - 464) & 15) >> 1;
+    wire [3:0] boss_pixel_y   = (w_cur_y - 104) >> 1;
     reg [4:0] cur_boss_val;
     always @(*) begin
         case(boss_digit_idx)
@@ -654,8 +820,8 @@ module touhou_core(
     // 3. 擦弹 UI 区块 (Y:152~171)
     wire w_in_graze_area = (w_cur_x >= 464 && w_cur_x < 608 && w_cur_y >= 152 && w_cur_y < 172);
     wire [3:0] graze_digit_idx = (w_cur_x - 464) >> 4;
-    wire [3:0] graze_pixel_x   = ((w_cur_x - 464) & 15) >> 2;
-    wire [3:0] graze_pixel_y   = (w_cur_y - 152) >> 2;
+    wire [3:0] graze_pixel_x   = ((w_cur_x - 464) & 15) >> 1;
+    wire [3:0] graze_pixel_y   = (w_cur_y - 152) >> 1;
     reg [4:0] cur_graze_val;
     always @(*) begin
         case(graze_digit_idx)
@@ -675,8 +841,8 @@ module touhou_core(
     // 4. 生命值 UI 区块 (Y:200~219)
     wire w_in_life_area = (w_cur_x >= 464 && w_cur_x < 576 && w_cur_y >= 200 && w_cur_y < 220);
     wire [3:0] life_digit_idx = (w_cur_x - 464) >> 4;
-    wire [3:0] life_pixel_x   = ((w_cur_x - 464) & 15) >> 2;
-    wire [3:0] life_pixel_y   = (w_cur_y - 200) >> 2;
+    wire [3:0] life_pixel_x   = ((w_cur_x - 464) & 15) >> 1;
+    wire [3:0] life_pixel_y   = (w_cur_y - 200) >> 1;
     reg [4:0] cur_life_val;
     always @(*) begin
         case(life_digit_idx)
@@ -694,8 +860,8 @@ module touhou_core(
     // 4. 屏幕中央消息提示
     wire w_in_msg_area = (w_cur_x >= 152 && w_cur_x < 296 && w_cur_y >= 220 && w_cur_y < 240);
     wire [3:0] msg_digit_idx = (w_cur_x - 152) >> 4;
-    wire [3:0] msg_pixel_x   = ((w_cur_x - 152) & 15) >> 2;
-    wire [3:0] msg_pixel_y   = (w_cur_y - 220) >> 2;
+    wire [3:0] msg_pixel_x   = ((w_cur_x - 152) & 15) >> 1;
+    wire [3:0] msg_pixel_y   = (w_cur_y - 220) >> 1;
     reg [4:0] cur_msg_val;
     always @(*) begin
         if (game_state == ST_GAME_OVER) begin
@@ -733,38 +899,52 @@ module touhou_core(
         end else cur_msg_val = 24;
     end
 
-    wire [14:0] fbits_ui = font_rom[cur_ui_val], fbits_life = font_rom[cur_life_val], fbits_msg = font_rom[cur_msg_val], fbits_graze = font_rom[cur_graze_val], fbits_boss = font_rom[cur_boss_val];
-    wire [1:0] safe_ui_px = (ui_pixel_x < 3) ? (2 - ui_pixel_x[1:0]) : 2'd0;
-    wire [1:0] safe_life_px = (life_pixel_x < 3) ? (2 - life_pixel_x[1:0]) : 2'd0;
-    wire [1:0] safe_msg_px = (msg_pixel_x < 3) ? (2 - msg_pixel_x[1:0]) : 2'd0;
-    wire [1:0] safe_graze_px = (graze_pixel_x < 3) ? (2 - graze_pixel_x[1:0]) : 2'd0;
-    wire [1:0] safe_boss_px = (boss_pixel_x < 3) ? (2 - boss_pixel_x[1:0]) : 2'd0;
+    wire [62:0] fbits_ui = font_rom[cur_ui_val], fbits_life = font_rom[cur_life_val], fbits_msg = font_rom[cur_msg_val], fbits_graze = font_rom[cur_graze_val], fbits_boss = font_rom[cur_boss_val];
 
-    wire w_ui_font_on = w_in_score_area && (ui_pixel_x < 3) && fbits_ui[(4 - ui_pixel_y)*3 + safe_ui_px];
-    wire w_life_font_on = w_in_life_area && (life_pixel_x < 3) && fbits_life[(4 - life_pixel_y)*3 + safe_life_px];
-    wire w_msg_font_on = w_in_msg_area && (game_state != ST_PLAY || r_pause) && (msg_pixel_x < 3) && fbits_msg[(4 - msg_pixel_y)*3 + safe_msg_px];
-    wire w_graze_font_on = w_in_graze_area && (graze_pixel_x < 3) && fbits_graze[(4 - graze_pixel_y)*3 + safe_graze_px];
-    wire w_boss_font_on = w_in_boss_area && (boss_pixel_x < 3) && fbits_boss[(4 - boss_pixel_y)*3 + safe_boss_px];
+    wire w_ui_font_on = w_in_score_area && (ui_pixel_x < 7) && (ui_pixel_y < 9) && fbits_ui[(8 - ui_pixel_y)*7 + (6 - ui_pixel_x)];
+    wire w_life_font_on = w_in_life_area && (life_pixel_x < 7) && (life_pixel_y < 9) && fbits_life[(8 - life_pixel_y)*7 + (6 - life_pixel_x)];
+    wire w_msg_font_on = w_in_msg_area && (game_state != ST_PLAY || r_pause) && (msg_pixel_x < 7) && (msg_pixel_y < 9) && fbits_msg[(8 - msg_pixel_y)*7 + (6 - msg_pixel_x)];
+    wire w_graze_font_on = w_in_graze_area && (graze_pixel_x < 7) && (graze_pixel_y < 9) && fbits_graze[(8 - graze_pixel_y)*7 + (6 - graze_pixel_x)];
+    wire w_boss_font_on = w_in_boss_area && (boss_pixel_x < 7) && (boss_pixel_y < 9) && fbits_boss[(8 - boss_pixel_y)*7 + (6 - boss_pixel_x)];
 
-    wire w_font_on = w_ui_font_on || w_life_font_on || w_msg_font_on || w_graze_font_on || w_boss_font_on;
+    // Two-digit countdown above the playfield.
+    wire [9:0] timer_x = w_cur_x - 10'd376;
+    wire [9:0] timer_y = w_cur_y - 10'd28;
+    wire [3:0] timer_digit = timer_x < 16 ? r_phase_seconds / 10 : r_phase_seconds % 10;
+    wire [62:0] timer_bits = font_rom[timer_digit];
+    wire w_timer_font_on = game_state == ST_PLAY && w_cur_x >= 376 && w_cur_x < 408 &&
+                           w_cur_y >= 28 && w_cur_y < 46 && timer_x[3:1] < 7 &&
+                           timer_bits[(8 - timer_y[4:1])*7 + (6 - timer_x[3:1])];
+
+    wire w_font_on = w_ui_font_on || w_life_font_on || w_msg_font_on || w_graze_font_on || w_boss_font_on || w_timer_font_on;
 
     wire [11:0] w_font_color = (w_msg_font_on && game_state == ST_GAME_OVER) ? 12'hF00 :
                                (w_msg_font_on && game_state == ST_VICTORY) ? 12'h0F0 :
                                (w_msg_font_on && r_pause) ? 12'h0FF :  // PAUSE 青色
-                               (w_boss_font_on) ? (r_boss_hp == 0 ? 12'hF00 : w_boss_hp_color) : // BOSS 血量随阶段变色; 归零时仍显示红色 BOSS:0
-                               12'hFF0;
+                               (w_boss_font_on) ? (r_boss_hp == 0 ? 12'hF00 : 12'hFFF) : // readable BOSS value
+                               12'hFFF;
 
     // ==========================================
     // 10. Boss 阶段血条与独立阶段色
     // ==========================================
-    assign w_boss_hp_color = (r_boss_hp > 500) ? 12'h0F0 :
-                                  (r_boss_hp > 400) ? 12'h4F8 :
-                                  (r_boss_hp > 300) ? 12'h0FF :
-                                  (r_boss_hp > 200) ? 12'hFF0 :
-                                  (r_boss_hp > 100) ? 12'hF80 :
-                                  (r_boss_hp > 0)   ? 12'hF00 : 12'h000;
-
-    wire w_is_boss_hp = (w_cur_y >= 16 && w_cur_y <= 20) && (w_cur_x >= (224 - (r_boss_hp>>2))) && (w_cur_x <= (224 + (r_boss_hp>>2)));
+    // Circle follows the boss. The remaining arc runs clockwise from the top.
+    // Interpolating within each quadrant avoids a per-pixel trigonometric lookup.
+    wire signed [11:0] ring_dx = $signed({1'b0, w_cur_x}) - $signed({1'b0, w_boss_center_x});
+    wire signed [11:0] ring_dy = $signed({1'b0, w_cur_y}) - $signed({1'b0, w_boss_center_y});
+    wire [11:0] ring_ax = ring_dx < 0 ? -ring_dx : ring_dx;
+    wire [11:0] ring_ay = ring_dy < 0 ? -ring_dy : ring_dy;
+    wire [23:0] ring_radius_sq = ring_ax * ring_ax + ring_ay * ring_ay;
+    wire [12:0] ring_sum = {1'b0, ring_ax} + {1'b0, ring_ay};
+    wire [1:0] ring_quadrant = ring_dy < 0 ? (ring_dx < 0 ? 2'd3 : 2'd0) :
+                                               (ring_dx < 0 ? 2'd2 : 2'd1);
+    wire [11:0] ring_fraction = (ring_quadrant == 0 || ring_quadrant == 2) ? ring_ax : ring_ay;
+    wire [14:0] ring_progress = ring_quadrant * ring_sum + ring_fraction;
+    wire [24:0] ring_position_scaled = ring_progress * phase_hp(r_boss_phase);
+    wire [24:0] ring_health_scaled = (r_boss_hp * ring_sum) << 2;
+    wire w_is_boss_hp = game_state == ST_PLAY && r_boss_hp != 0 && w_in_play &&
+                        ring_radius_sq >= 24'd1764 && ring_radius_sq <= 24'd2025 &&
+                        ring_position_scaled <= ring_health_scaled;
+    assign w_boss_hp_color = r_boss_phase[0] ? 12'hfff : 12'hf44;
     wire w_is_boss_bd = (w_cur_x >= r_boss_x && w_cur_x < r_boss_x + BOSS_W &&
                          w_cur_y >= r_boss_y && w_cur_y < r_boss_y + BOSS_H) && (r_boss_hp > 0);
     wire w_player_visible = (r_inv_cnt == 0) ? 1'b1 : r_inv_cnt[3];
@@ -783,6 +963,10 @@ module touhou_core(
     reg r_is_boss_bd_d1, r_is_boss_bd_d2, r_is_boss_bd_d3, r_is_boss_bd_d4;
     reg r_pbul_draw_d1, r_pbul_draw_d2, r_pbul_draw_d3, r_pbul_draw_d4;
     reg r_ebul_draw_d1, r_ebul_draw_d2, r_ebul_draw_d3;
+    reg r_card2_draw_d1, r_card2_draw_d2, r_card2_draw_d3;
+    reg r_card7_draw_d1, r_card7_draw_d2, r_card7_draw_d3;
+    reg [11:0] r_card7_color_d1, r_card7_color_d2, r_card7_color_d3;
+    reg [11:0] r_card2_color_d1, r_card2_color_d2, r_card2_color_d3;
     reg r_ebul_frozen_d1, r_ebul_frozen_d2, r_ebul_frozen_d3; // 冻结态标记, 与 ebul_draw 同步延迟
     reg r_player_visible_d1, r_player_visible_d2, r_player_visible_d3, r_player_visible_d4;
     reg [11:0] r_boss_hp_color_d1, r_boss_hp_color_d2, r_boss_hp_color_d3, r_boss_hp_color_d4;
@@ -804,7 +988,11 @@ module touhou_core(
         r_is_boss_hp_d1  <= w_is_boss_hp;
         r_is_boss_bd_d1  <= w_is_boss_bd;
         r_pbul_draw_d1   <= w_pbul_draw;
-        r_ebul_draw_d1   <= w_ebul_draw;
+        r_ebul_draw_d1   <= w_ebul_draw | r_laser_draw_d0;
+        r_card2_draw_d1 <= w_card2_draw;
+        r_card7_draw_d1 <= w_card7_draw;
+        r_card7_color_d1 <= w_card7_color;
+        r_card2_color_d1 <= w_card2_color;
         r_ebul_frozen_d1 <= w_ebul_frozen;
         r_player_visible_d1 <= w_player_visible;
         r_boss_hp_color_d1  <= w_boss_hp_color;
@@ -824,6 +1012,10 @@ module touhou_core(
         r_is_boss_hp_d2  <= r_is_boss_hp_d1;
         r_is_boss_bd_d2  <= r_is_boss_bd_d1;
         r_pbul_draw_d2   <= r_pbul_draw_d1;
+        r_card2_draw_d2 <= r_card2_draw_d1;
+        r_card7_draw_d2 <= r_card7_draw_d1;
+        r_card7_color_d2 <= r_card7_color_d1;
+        r_card2_color_d2 <= r_card2_color_d1;
         r_ebul_draw_d2   <= r_ebul_draw_d1; // 背景显存延迟对齐通路
         r_ebul_frozen_d2 <= r_ebul_frozen_d1;
         r_player_visible_d2 <= r_player_visible_d1;
@@ -842,6 +1034,10 @@ module touhou_core(
         r_is_boss_hp_d3  <= r_is_boss_hp_d2;
         r_is_boss_bd_d3  <= r_is_boss_bd_d2;
         r_pbul_draw_d3   <= r_pbul_draw_d2;
+        r_card2_draw_d3 <= r_card2_draw_d2;
+        r_card7_draw_d3 <= r_card7_draw_d2;
+        r_card7_color_d3 <= r_card7_color_d2;
+        r_card2_color_d3 <= r_card2_color_d2;
         r_ebul_draw_d3   <= r_ebul_draw_d2;
         r_ebul_frozen_d3 <= r_ebul_frozen_d2;
         r_player_visible_d3 <= r_player_visible_d2;
@@ -872,15 +1068,17 @@ module touhou_core(
     // 优先级混色输出
     assign vga_data_pin =
         (!r_v_en_d4) ? 12'h000 :
-        (r_border_d4 || r_ui_border_d4) ? 12'hFFF :
+        (r_border_d4) ? 12'hFFF :
         (r_font_on_d4) ? r_font_color_d4 :
-        (r_in_ui_d4) ? 12'h112 :
+        (r_in_ui_d4) ? w_ui_pixel_rgb :
         (!r_in_play_d4) ? 12'h000 :
         (r_is_boss_hp_d4) ? r_boss_hp_color_d4 : // 渲染管线末端混合，血条应用独立阶段色
         (r_p_area_d4 && w_player_pixel != 12'hf0f && r_player_visible_d4) ? w_player_pixel :
         (r_pbul_draw_d4) ? 12'h0FF :
         (r_is_boss_bd_d4 && w_boss_pixel != 12'hf0f) ? w_boss_pixel : // Boss 本体应用原始 ROM 纹理色
-        (r_ebul_draw_d3) ? (r_ebul_frozen_d3 ? 12'hFFF : 12'hFF0) : // 冻结态白色, 其余黄色
+        (r_card2_draw_d3) ? r_card2_color_d3 :
+        (r_card7_draw_d3) ? r_card7_color_d3 :
+        (r_ebul_draw_d3) ? (r_boss_phase == 3'd4 ? (r_ebul_frozen_d3 ? 12'hFFF : 12'hF22) : (r_ebul_frozen_d3 ? 12'hFFF : 12'hFF0)) : // 冻结态白色, 其余黄色
         w_bg_final_pixel;
 
     // ==========================================

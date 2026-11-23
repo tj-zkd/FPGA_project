@@ -5,8 +5,8 @@ Source reference remains in ../FPGA-Touhou-Project-main/FPGA-Touhou-Project-main
 
 ## Run
 Program touhou_ax7020.bit using Vivado Hardware Manager.
-HDMI output: 1920x1080p30. A 640x480 logical scene is doubled to 1280x960,
-centered at HDMI position (320,60), with black surrounding pixels.
+HDMI output: 1280x720p60. The 640x480 logical scene is scaled by 3/2 to
+960x720, centered at HDMI position (160,0), with black side bars.
 
 KEY1: up; KEY2: down; KEY3: left; KEY4: right. Buttons are active-low,
 synchronized and debounced for approximately 5 ms.
@@ -16,15 +16,13 @@ No external keyboard, ARM software, DDR, or SD card is needed.
 
 ## Port details
 The original six-stage boss, player/boss sprites, background palette,
-64-enemy-bullet BRAM engine, collision, graze, scoring, lives and UI are retained.
+512-slot enemy-bullet BRAM engine, collision, graze, scoring, lives and UI are retained.
 EGo1-specific audio, volume ADC and seven-segment hardware are not connected.
 The original CORDIC is replaced by a 1024-entry quantized angle ROM,
 Q3.13-radian input and Q2.14 sin/cos output. This slightly quantizes direction.
-Game logic runs at half pixel clock (~37.125 MHz), with eight-pixel HDMI control alignment.
-All three clocks are phase-related MMCM outputs and crossing paths are timed.
-Physics runs once per display frame (30 Hz rather than the original 60 Hz),
-so animation, movement, cooldowns and invulnerability have twice the original
-wall-clock duration. This build prioritizes the previously tested HDMI mode.
+Game logic runs at the pixel clock (~74.219 MHz), with four-pixel HDMI control
+alignment. The raster is approximately 59.975 Hz, and physics runs once per
+display frame. The 720p60 output has not yet been verified on hardware.
 
 ## Files
 FPGA_project.srcs/sources_1/new/design_file.v: HDMI, buttons, scaling, alignment.

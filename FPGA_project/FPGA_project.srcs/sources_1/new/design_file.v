@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-// AX7020 Touhou-style game: 1920x1080p30 HDMI; centered 2x game scene.
+// AX7020 Touhou-style game: 1280x720p60 HDMI; centered 1.5x game scene.
 module design_file(
  inout wire [53:0] FIXED_IO_mio,
  inout wire FIXED_IO_ps_clk,FIXED_IO_ps_porb,FIXED_IO_ps_srstb,
@@ -27,9 +27,10 @@ module design_file(
  .DDR_dm(DDR_dm),.DDR_dq(DDR_dq),.DDR_dqs_n(DDR_dqs_n),.DDR_dqs_p(DDR_dqs_p),
  .DDR_odt(DDR_odt),.DDR_ras_n(DDR_ras_n),.DDR_reset_n(DDR_reset_n),.DDR_we_n(DDR_we_n),
  .ps_keys(ps_word));
- wire pclk, sclk, game_clk, locked;
+ wire pclk, sclk, unused_game_clk, locked;
+ wire game_clk = pclk;
  video_clock clocks(.clk_in1(sys_clk), .reset(1'b0),
-   .clk_out1(pclk), .clk_out2(sclk), .clk_out3(game_clk), .locked(locked));
+   .clk_out1(pclk), .clk_out2(sclk), .clk_out3(unused_game_clk), .locked(locked));
  // Asynchronous assertion, synchronous reset release in the pixel domain.
  (* ASYNC_REG="TRUE" *) reg [2:0] ready = 0;
  always @(posedge pclk or negedge locked)
@@ -38,16 +39,16 @@ module design_file(
  reg [7:0] phase = 0;
  always @(posedge pclk) begin
    if (!ready[2]) begin x<=0; y<=0; phase<=0; end
-   else if (x==2199) begin
+   else if (x==1649) begin
      x<=0;
-     if (y==1124) begin y<=0; phase<=phase+1'b1; end
+     if (y==749) begin y<=0; phase<=phase+1'b1; end
      else y<=y+1'b1;
    end else x<=x+1'b1;
  end
  // Active video followed by front porch, positive sync, and back porch.
- wire de = ready[2] && x<1920 && y<1080;
- wire hs = x>=2008 && x<2052;
- wire vs = y>=1084 && y<1089;
+ wire de = ready[2] && x<1280 && y<720;
+ wire hs = x>=1390 && x<1430;
+ wire vs = y>=725 && y<730;
 
  // Synchronize active-low board buttons, then require 5 ms stable state.
  (* ASYNC_REG="TRUE" *) reg [3:0] key_meta=4'hf, key_sync=4'hf;
@@ -68,32 +69,35 @@ module design_file(
  wire board_start=keys[2] && keys[3];
  wire [4:0] uart_keys;
  wire start=board_start || uart_keys[4];
- // Center a 2x scaled 640x480 game in the 1920x1080 HDMI raster.
- wire inside=x>=320 && x<1600 && y>=60 && y<1020;
- wire [11:0] gx=(x-12'd320)>>1, gy=(y-12'd60)>>1;
+ // Scale the 640x480 logical scene by 3/2, centered at x=160.
+ // The game renderer runs at PixelClk so every output pixel has a valid sample.
+ wire in_view = x>=160 && x<1120 && y<720;
+ wire [12:0] view_x = {1'b0,x} - 13'd160;
+ wire [12:0] gx_scaled = (view_x << 1) / 13'd3;
+ wire [12:0] gy_scaled = ({1'b0,y} << 1) / 13'd3;
+ wire [9:0] gx = gx_scaled[9:0], gy = gy_scaled[9:0];
  wire [11:0] game_rgb;
  (* ASYNC_REG="TRUE" *) reg [2:0] game_ready=0;
  always @(posedge game_clk or negedge locked)
    if(!locked) game_ready<=0; else game_ready<={game_ready[1:0],1'b1};
- ps_keyboard keyboard(.clk(game_clk),.reset_n(game_ready[2]),
+ ps_keyboard #(.TIMEOUT_CYCLES(22265625)) keyboard(.clk(game_clk),.reset_n(game_ready[2]),
  .ps_word(ps_word[5:0]),.keys(uart_keys));
  touhou_core game(.pixel_clk(game_clk),.reset_n(game_ready[2]),
-   .scan_x(gx[9:0]),.scan_y(gy[9:0]),.scan_en(de && inside),.scan_vs(vs),
+   .scan_x(gx),.scan_y(gy),.scan_en(de && in_view),.scan_vs(vs),
    .i_btn_up(keys[0] || uart_keys[0]),.i_btn_down(keys[1] || uart_keys[1]),
    .i_btn_left((keys[2] && !board_start) || uart_keys[2]),.i_btn_right((keys[3] && !board_start) || uart_keys[3]),
    .i_btn_start(start),.vga_data_pin(game_rgb));
- // Core runs at half pixel clock: four core stages = eight HDMI pixels.
- // Clocks are phase-related MMCM outputs; STA checks both crossing directions.
- reg [7:0] hs_d=0,vs_d=0,de_d=0,inside_d=0;
+ // The game core and video pipeline share the pixel clock and four stages.
+ reg [3:0] hs_d=0,vs_d=0,de_d=0,view_d=0;
  always @(posedge pclk) begin
-   hs_d<={hs_d[6:0],hs}; vs_d<={vs_d[6:0],vs};
-   de_d<={de_d[6:0],de}; inside_d<={inside_d[6:0],inside};
+   hs_d<={hs_d[2:0],hs}; vs_d<={vs_d[2:0],vs};
+   de_d<={de_d[2:0],de}; view_d<={view_d[2:0],in_view};
  end
- wire [23:0] rgb=inside_d[7] ? {game_rgb[11:8],game_rgb[11:8],game_rgb[7:4],game_rgb[7:4],game_rgb[3:0],game_rgb[3:0]} : 24'b0;
+ wire [23:0] rgb=view_d[3] ? {game_rgb[11:8],game_rgb[11:8],game_rgb[7:4],game_rgb[7:4],game_rgb[3:0],game_rgb[3:0]} : 24'b0;
  rgb2dvi_0 encoder(
    .TMDS_Clk_p(TMDS_clk_p), .TMDS_Clk_n(TMDS_clk_n),
    .TMDS_Data_p(TMDS_data_p), .TMDS_Data_n(TMDS_data_n),
    .oen(hdmi_oen), .aRst_n(ready[2]),
-   .vid_pData(rgb), .vid_pVDE(de_d[7]),
-   .vid_pHSync(hs_d[7]), .vid_pVSync(vs_d[7]), .PixelClk(pclk), .SerialClk(sclk));
+   .vid_pData(rgb), .vid_pVDE(de_d[3]),
+   .vid_pHSync(hs_d[3]), .vid_pVSync(vs_d[3]), .PixelClk(pclk), .SerialClk(sclk));
 endmodule
