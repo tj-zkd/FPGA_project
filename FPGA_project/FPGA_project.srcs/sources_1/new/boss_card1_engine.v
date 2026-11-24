@@ -13,7 +13,7 @@ module boss_card1_engine #(parameter N=512)(
  output wire busy,output reg overflow,output reg missed_frame
 );
  localparam W=$clog2(N);
- localparam [3:0] IDLE=0,CLEAR=1,SPAWN=2,FETCH=3,TRACE=4,PREP=5,DRAW=6,SPAWN_PREP=7,SPAWN_WAIT=8,CULL_CHECK=9,CULL_APPLY=10,EXTERNAL_WAIT=11,EXTERNAL_DRAW=12;
+ localparam [3:0] IDLE=0,CLEAR=1,SPAWN=2,FETCH=3,TRACE=4,PREP=5,DRAW=6,SPAWN_PREP=7,SPAWN_WAIT=8,CULL_CHECK=9,CULL_APPLY=10,EXTERNAL_WAIT=11,EXTERNAL_DRAW=12,DRAW_DRAIN=13;
  reg previous_external_mode;
  wire layer_active=enable||external_mode;
  wire same_mode=external_mode==previous_external_mode;
@@ -29,11 +29,12 @@ module boss_card1_engine #(parameter N=512)(
  wire [15:0] scan_addr=sy[8:1]*9'd192+sx[8:1];
  wire [7:0] cell_data=bitmap_read_q[scan_bank_q];
  wire [1:0] full_pixel=cell_data[2*scan_lane_q +: 2];
- wire [4:0] pixel=!scan_ok?5'd0:
-                  external_mode?{full_pixel[1],1'b0,2'b11,full_pixel[0]}:cell_data[4:0];
- assign draw=layer_active&&same_mode&&valid&&pixel[4];
- assign opacity=pixel[2:1];
- assign color=pixel[3] ? (pixel[0] ? 12'hfcc : 12'hf33) : (pixel[0] ? 12'hbbf : 12'h33f);
+ // Zero is transparent. Other indices select an outline, fill, or highlight.
+ assign draw=layer_active&&same_mode&&valid&&scan_ok&&(full_pixel!=0);
+ assign opacity=2'd3;
+ assign color=external_mode ?
+   (full_pixel==3 ? 12'hcff : 12'h289) :
+   (full_pixel==3 ? 12'hffe : full_pixel==2 ? 12'hf85 : 12'hb49);
  assign busy=state!=IDLE;
  reg [N-1:0] active;
  // Q6 origin, Q14 unit vector, phase age and trace kind.
@@ -131,22 +132,21 @@ wire signed [25:0] ry_along=$signed(uy)*$signed(along);
 wire signed [21:0] ry_lateral=$signed(ux)*$signed(lateral);
 wire signed [25:0] rx=$signed(rx_along)+$signed(rx_lateral);
 wire signed [25:0] ry=$signed(ry_along)-$signed(ry_lateral);
- wire signed [15:0] dx=beam ? ($signed(rx)>>>14) : birth ? (($signed({1'b0,stamp[5:0]})-$signed({1'b0,birth_cells>>1}))*2) : (($signed({1'b0,stamp[3:0]})-8)*2+1);
- wire signed [15:0] dy=beam ? ($signed(ry)>>>14) : birth ? (($signed({1'b0,stamp[11:6]})-$signed({1'b0,birth_cells>>1}))*2) : (($signed({1'b0,stamp[7:4]})-8)*2+1);
+ wire signed [15:0] dx=beam ? ($signed(rx)>>>14) : birth ? (($signed({1'b0,stamp[5:0]})-$signed({1'b0,birth_cells>>1}))*2) : ($signed({1'b0,stamp[3:0]})-16'sd8);
+ wire signed [15:0] dy=beam ? ($signed(ry)>>>14) : birth ? (($signed({1'b0,stamp[11:6]})-$signed({1'b0,birth_cells>>1}))*2) : ($signed({1'b0,stamp[7:4]})-16'sd8);
  wire signed [15:0] px=($signed(xq)>>>6)-16'sd32+dx;
  wire signed [15:0] py=($signed(yq)>>>6)-16'sd16+dy;
  wire pixel_ok=px>=0&&px<384&&py>=0&&py<448;
 wire [15:0] py_half=py[15:1];
 wire [15:0] row_base=(py_half+(py_half<<1))<<6;
 wire [15:0] write_addr=row_base+(px>>>1);
- wire sprite_cell=stamp[3:0]>=4 && stamp[3:0]<12 && stamp[7:4]>=4 && stamp[7:4]<12;
- wire [5:0] sprite_index={(stamp[6:4]-3'd4),(stamp[2:0]-3'd4)};
- wire [63:0] sprite_mask=64'h3c7effffffff7e3c;
- wire [63:0] sprite_highlight=kind[1] ? 64'h00187c7e7e7c1800 : 64'h00187c7e7e7c3800;
- wire highlight=beam ? (cross_idx>=2 && cross_idx<=4) : sprite_highlight[sprite_index];
- wire [1:0] alpha=birth ? (age<6 ? 0 : age<10 ? 1 : age<14 ? 2 : 3) : 3;
+ // Original 16-by-16 procedural glyph with a small off-center highlight.
+ localparam [255:0] ORB_MASK=256'h03c00ff03ffc3ffc7ffe7ffeffffffffffffffff7ffe7ffe3ffc3ffc0ff003c0;
+ localparam [255:0] ORB_HIGHLIGHT=256'h0000000000000000000000000000000000f000f001f800f000f0000000000000;
+ wire highlight=beam ? (cross_idx>=2 && cross_idx<=4) :
+                       (birth ? age>=10 : ORB_HIGHLIGHT[stamp[7:0]]);
  wire visible=beam?(segment*2 < (lenq>>>6) && cross_idx<7):
-                (birth ? birth_visible : (sprite_cell && sprite_mask[sprite_index]));
+                (birth ? birth_visible : ORB_MASK[stamp[7:0]]);
  wire [11:0] end_stamp=beam ? 12'd511 : 12'd255;
  wire last_stamp=birth ? (stamp[5:0]==birth_cells-1 && stamp[11:6]==birth_cells-1) : stamp==end_stamp;
  wire [10:0] pcx={1'b0,player_x}+11'd14,pcy={1'b0,player_y}+11'd23;
@@ -193,12 +193,19 @@ wire [1:0] bitmap_scan_bank=bank ? (scan_second_half ? 2'd2 : 2'd1) :
  wire [16:0] bitmap_clear_address=bitmap_render_base+clear_addr;
  wire [15:0] external_row={8'd0,external_y[8:1]};
  wire [15:0] external_addr=((external_row+(external_row<<1))<<6)+{8'd0,external_x[8:1]};
- wire [16:0] bitmap_draw_address=bitmap_render_base+(external_mode?external_addr:write_addr);
+ reg [15:0] draw_offset_q;
+ reg [16:0] draw_base_q;
+ reg [7:0] draw_data_q;
+ reg [3:0] draw_lanes_q;
+ reg draw_valid_q;
+ wire [16:0] bitmap_draw_address=draw_base_q+draw_offset_q;
  // A full-resolution stamp writes just one of the four pixels in a cell.
- wire [7:0] bitmap_write_data=external_mode?{4{1'b1,external_highlight}}:
-                                            {3'b0,1'b1,kind[1],alpha,highlight};
+ wire [1:0] spell_palette_index=highlight ? 2'd3 : (kind[1] ? 2'd2 : 2'd1);
+ wire [1:0] palette_index=external_mode ? (external_highlight ? 2'd3 : 2'd1) : spell_palette_index;
+ wire [7:0] bitmap_write_data={4{palette_index}};
  wire [3:0] bitmap_write_lanes=external_mode ?
-     (4'b0001 << {external_y[0],external_x[0]}) : 4'b1111;
+     (4'b0001 << {external_y[0],external_x[0]}) :
+     ((birth||beam) ? 4'b1111 : (4'b0001 << {py[0],px[0]}));
  wire bitmap_draw_valid=layer_active&&same_mode&&
    (external_mode ? (state==EXTERNAL_DRAW&&external_pixel_valid) :
                     (state==DRAW&&active[ptr]&&visible&&pixel_ok));
@@ -208,11 +215,16 @@ reg [7:0] bitmap_write_data_q;
 reg [3:0] bitmap_write_lanes_q;
 reg [1:0] bitmap_draw_bank_q;
 always @(posedge clk)begin
- bitmap_draw_valid_q<=reset_n&&bitmap_draw_valid;
+ draw_offset_q<=external_mode?external_addr:write_addr;
+ draw_base_q<=bitmap_render_base;
+ draw_data_q<=bitmap_write_data;
+ draw_lanes_q<=bitmap_write_lanes;
+ draw_valid_q<=reset_n&&bitmap_draw_valid;
+ bitmap_draw_valid_q<=reset_n&&draw_valid_q;
  // The registered valid bit gates BRAM writes independently of the payload.
  bitmap_draw_address_q<=bitmap_draw_address;
- bitmap_write_data_q<=bitmap_write_data;
- bitmap_write_lanes_q<=bitmap_write_lanes;
+ bitmap_write_data_q<=draw_data_q;
+ bitmap_write_lanes_q<=draw_lanes_q;
  bitmap_draw_bank_q<=bitmap_draw_address[16:15];
 end
  genvar bitmap_bank,bitmap_lane;
@@ -318,10 +330,11 @@ end
     end
     DRAW:begin
      if(beam_contact)hit<=1;
-     if(last_stamp)begin stamp<=0;if(ptr==N-1)begin state<=IDLE;complete<=1;end else begin ptr<=ptr+1'b1;state<=FETCH;end end
+     if(last_stamp)begin stamp<=0;if(ptr==N-1)begin state<=DRAW_DRAIN;end else begin ptr<=ptr+1'b1;state<=FETCH;end end
      else if(birth && stamp[5:0]==birth_cells-1)stamp<={(stamp[11:6]+6'd1),6'd0};
      else stamp<=stamp+1'b1;
     end
+    DRAW_DRAIN:begin state<=IDLE;complete<=1;end
     default:state<=IDLE;
    endcase
   end
