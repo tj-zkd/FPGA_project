@@ -12,8 +12,12 @@ module boss1_motion(
  reg initialized,calc_wait;reg [7:0] elapsed;reg [6:0] remaining;
  reg signed [23:0] pos_x,pos_y;reg signed [17:0] unit_x,unit_y;
  reg [11:0] selected_angle;
+ reg signed [13:0] candidate;
+ // Capture the already selected direction ahead of the CORDIC launch edge.
+ reg [11:0] candidate_angle_q;
  reg [15:0] entropy;
  always @(posedge clk)begin
+  candidate_angle_q<=candidate[11:0];
   if(!reset_n)entropy<=16'h1;
   else entropy<={entropy[14:0],entropy[15]^entropy[13]^entropy[12]^entropy[10]};
  end
@@ -23,18 +27,29 @@ module boss1_motion(
  end endfunction
  wire [47:0] rnd=random32(rng_state);
  wire signed [12:0] signed_angle=$signed({(rnd[31]^1'b1),rnd[30:20]});
+ wire [12:0] signed_angle_mag=signed_angle[12] ? -signed_angle : signed_angle;
+ wire [27:0] signed_angle_div3_product=signed_angle_mag*15'd21846;
+ wire signed [13:0] signed_angle_div3=signed_angle[12] ?
+      -$signed({2'b0,signed_angle_div3_product[27:16]}) :
+       $signed({2'b0,signed_angle_div3_product[27:16]});
  wire [15:0] mixed=(rnd[47:32]^16'h9630)-16'h6553;
  wire [15:0] next16={mixed[13:0],mixed[15:14]};
+ reg signed [13:0] signed_angle_div3_q,signed_angle_div4_q;
+ reg [1:0] next16_mod3_q;
+ always @(posedge clk)begin
+  signed_angle_div3_q<=signed_angle_div3;
+  signed_angle_div4_q<=signed_angle/4;
+  next16_mod3_q<=next16%3;
+ end
  wire signed [15:0] center_x=($signed(pos_x)>>>13)+16'sd28;
  wire signed [15:0] center_y=($signed(pos_y)>>>13)+16'sd37;
- reg signed [13:0] candidate;
  reg [15:0] seed_after;
  always @* begin
-  if(center_x<154)begin candidate=signed_angle/3;seed_after=rnd[47:32];end
-  else if(center_x>294)begin candidate=signed_angle/3+2048;if(candidate>2047)candidate=candidate-4096;seed_after=rnd[47:32];end
+  if(center_x<154)begin candidate=signed_angle_div3_q;seed_after=rnd[47:32];end
+  else if(center_x>294)begin candidate=signed_angle_div3_q+2048;if(candidate>2047)candidate=candidate-4096;seed_after=rnd[47:32];end
   else begin
-   candidate=signed_angle/4;seed_after=next16;
-   if(player_x>center_x ? next16%3==0 : next16%3!=0)candidate=candidate+2048;
+   candidate=signed_angle_div4_q;seed_after=next16;
+   if(player_x>center_x ? next16_mod3_q==0 : next16_mod3_q!=0)candidate=candidate+2048;
   end
   if(center_y<142 && candidate<0)candidate=-candidate;
   else if(center_y>146 && candidate>0)candidate=-candidate;
@@ -43,10 +58,81 @@ module boss1_motion(
  end
  wire cordic_done;wire signed [17:0] cos_v,sin_v;
  card7_spawn_cordic u_trig(.clk(clk),.start(enable && frame_pulse && initialized && elapsed==179),
-  .angle(candidate[11:0]),.done(cordic_done),.cos_out(cos_v),.sin_out(sin_v));
- wire [23:0] speed_q13=((remaining-1'b1)*24'd15565)/60;
- wire signed [41:0] mx=$signed(unit_x)*$signed({1'b0,speed_q13});
- wire signed [41:0] my=$signed(unit_y)*$signed({1'b0,speed_q13});
+  .angle(candidate_angle_q),.done(cordic_done),.cos_out(cos_v),.sin_out(sin_v));
+ function [23:0] speed_for_remaining;input [6:0] rem;begin
+  case(rem)
+   0: speed_for_remaining=24'd0;
+   1: speed_for_remaining=24'd0;
+   2: speed_for_remaining=24'd259;
+   3: speed_for_remaining=24'd518;
+   4: speed_for_remaining=24'd778;
+   5: speed_for_remaining=24'd1037;
+   6: speed_for_remaining=24'd1297;
+   7: speed_for_remaining=24'd1556;
+   8: speed_for_remaining=24'd1815;
+   9: speed_for_remaining=24'd2075;
+   10: speed_for_remaining=24'd2334;
+   11: speed_for_remaining=24'd2594;
+   12: speed_for_remaining=24'd2853;
+   13: speed_for_remaining=24'd3113;
+   14: speed_for_remaining=24'd3372;
+   15: speed_for_remaining=24'd3631;
+   16: speed_for_remaining=24'd3891;
+   17: speed_for_remaining=24'd4150;
+   18: speed_for_remaining=24'd4410;
+   19: speed_for_remaining=24'd4669;
+   20: speed_for_remaining=24'd4928;
+   21: speed_for_remaining=24'd5188;
+   22: speed_for_remaining=24'd5447;
+   23: speed_for_remaining=24'd5707;
+   24: speed_for_remaining=24'd5966;
+   25: speed_for_remaining=24'd6226;
+   26: speed_for_remaining=24'd6485;
+   27: speed_for_remaining=24'd6744;
+   28: speed_for_remaining=24'd7004;
+   29: speed_for_remaining=24'd7263;
+   30: speed_for_remaining=24'd7523;
+   31: speed_for_remaining=24'd7782;
+   32: speed_for_remaining=24'd8041;
+   33: speed_for_remaining=24'd8301;
+   34: speed_for_remaining=24'd8560;
+   35: speed_for_remaining=24'd8820;
+   36: speed_for_remaining=24'd9079;
+   37: speed_for_remaining=24'd9339;
+   38: speed_for_remaining=24'd9598;
+   39: speed_for_remaining=24'd9857;
+   40: speed_for_remaining=24'd10117;
+   41: speed_for_remaining=24'd10376;
+   42: speed_for_remaining=24'd10636;
+   43: speed_for_remaining=24'd10895;
+   44: speed_for_remaining=24'd11154;
+   45: speed_for_remaining=24'd11414;
+   46: speed_for_remaining=24'd11673;
+   47: speed_for_remaining=24'd11933;
+   48: speed_for_remaining=24'd12192;
+   49: speed_for_remaining=24'd12452;
+   50: speed_for_remaining=24'd12711;
+   51: speed_for_remaining=24'd12970;
+   52: speed_for_remaining=24'd13230;
+   53: speed_for_remaining=24'd13489;
+   54: speed_for_remaining=24'd13749;
+   55: speed_for_remaining=24'd14008;
+   56: speed_for_remaining=24'd14267;
+   57: speed_for_remaining=24'd14527;
+   58: speed_for_remaining=24'd14786;
+   59: speed_for_remaining=24'd15046;
+   60: speed_for_remaining=24'd15305;
+   default: speed_for_remaining=0;
+  endcase
+ end endfunction
+ wire [23:0] speed_q13=speed_for_remaining(remaining);
+ reg [23:0] speed_q13_q;
+ always @(posedge clk) begin
+  if(!reset_n || !enable) speed_q13_q<=0;
+  else speed_q13_q<=speed_q13;
+ end
+ wire signed [41:0] mx=$signed(unit_x)*$signed({1'b0,speed_q13_q});
+ wire signed [41:0] my=$signed(unit_y)*$signed({1'b0,speed_q13_q});
  wire signed [24:0] next_x=$signed(pos_x)+(mx>>>14);
  wire signed [24:0] next_y=$signed(pos_y)+(my>>>14);
  assign x=initialized ? pos_x[22:13] : initial_x;assign y=initialized ? pos_y[22:13] : 10'd107;

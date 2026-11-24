@@ -33,6 +33,10 @@ module gpu_bullet_manager #(
     output           o_bullet_draw,
     output           o_bullet_frozen, // 当前像素属于冻结态子弹 (阶段3), 顶层据此上白色
     output reg       o_hit_event,
+    output           o_render_idle,
+    output           o_stamp_valid,
+    output     [8:0] o_stamp_x, o_stamp_y,
+    output           o_stamp_highlight,
     output reg       o_graze_event
 );
 
@@ -44,8 +48,8 @@ module gpu_bullet_manager #(
     // 每帧依次生成子弹、擦除旧像素、更新位置和碰撞、绘制新像素。
     // 复位或阶段切换时先逐地址清空显存，再等待下一帧。
     localparam S_IDLE=0, S_SPAWN=1, S_ERASE=2, S_UPDATE=3, S_DRAW=4, S_CLEAR=5,
-               S_FETCH=6, S_READ=7;
-    reg [2:0] state;
+               S_FETCH=6, S_READ=7, S_CHECK=8, S_MOVE_POS=9, S_MOVE_DIR=10, S_CARD2_PREP=11;
+    reg [3:0] state;
     localparam VRAM_W = 384;
     localparam VRAM_H = 448;
     localparam VRAM_DEPTH = VRAM_W * VRAM_H; // 172032
@@ -103,6 +107,9 @@ module gpu_bullet_manager #(
     reg [119:0] card2_x, card2_y;
     reg [11:0] card2_side;
     reg [15:0] card2_rng;
+    reg signed [19:0] card2_spawn_x_q,card2_spawn_y_q;
+    reg signed [17:0] card2_spawn_vx_q,card2_spawn_vy_q;
+    reg signed [16:0] card2_spawn_dir_x_q,card2_spawn_dir_y_q;
     reg [15:0] card2_seed_clock;
     always @(posedge i_clk_25M) begin
         if (!i_rst_n) card2_seed_clock <= 16'h1;
@@ -168,6 +175,13 @@ module gpu_bullet_manager #(
     wire signed [15:0] px_y = rel_y + $signed({12'b0,stamp_dy}) - stamp_origin;
     wire stamp_visible = i_pattern_phase == 3'd1 ? BOSS1_SPRITE_MASK[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_MASK[px_cnt] : 1'b1;
     wire px_valid = (px_x >= 0 && px_x < 384 && px_y >= 0 && px_y < 448);
+    // Phase 1 sends its existing stamp pixels to the shared renderer.
+    assign o_render_idle = state == S_IDLE && i_pattern_phase == r_phase && !i_clear;
+    assign o_stamp_valid = state == S_DRAW && i_pattern_phase == 3'd1 &&
+                           b_act[ptr] && px_valid && stamp_visible;
+    assign o_stamp_x = px_x[8:0];
+    assign o_stamp_y = px_y[8:0];
+    assign o_stamp_highlight = BOSS1_SPRITE_HIGHLIGHT[px_cnt];
     wire [17:0] px_addr = px_y[8:0] * 10'd384 + px_x[8:0];
 
     wire signed [15:0] px = {6'b0, i_player_x};
@@ -1230,10 +1244,14 @@ module gpu_bullet_manager #(
         b_speed + ((b_age % 15)<8 ? 17'd137 : 17'd136) : b_speed;
     wire [17:0] boss1_step_speed=b_age<15 ? (b_speed>>1) :
         b_age==15 ? b_speed+(b_speed>>1) : boss1_speed_next;
-    wire signed [35:0] boss1_step_x_product=$signed(b_dir_x)*$signed({1'b0,boss1_step_speed});
-    wire signed [35:0] boss1_step_y_product=$signed(b_dir_y)*$signed({1'b0,boss1_step_speed});
-    wire signed [21:0] boss1_step_x=(boss1_step_x_product>>>14)+$signed({1'b0,b_vx[6:0]});
-    wire signed [21:0] boss1_step_y=(boss1_step_y_product>>>14)+$signed({1'b0,b_vy[6:0]});
+    reg [17:0] boss1_step_speed_q;
+    wire signed [35:0] boss1_step_x_product_q=$signed(b_dir_x)*$signed({1'b0,boss1_step_speed_q});
+    wire signed [35:0] boss1_step_y_product_q=$signed(b_dir_y)*$signed({1'b0,boss1_step_speed_q});
+    wire signed [21:0] boss1_step_x_next=(boss1_step_x_product_q>>>14)+$signed({1'b0,b_vx[6:0]});
+    wire signed [21:0] boss1_step_y_next=(boss1_step_y_product_q>>>14)+$signed({1'b0,b_vy[6:0]});
+    reg signed [21:0] boss1_step_x_q,boss1_step_y_q;
+    wire signed [19:0] boss1_move_next_x=b_x+(boss1_step_x_q>>>7);
+    wire signed [19:0] boss1_move_next_y=b_y+(boss1_step_y_q>>>7);
     reg signed [19:0] next_x, next_y;
     reg signed [17:0] next_vx, next_vy;
     reg [1:0] next_mode;
@@ -1248,6 +1266,13 @@ module gpu_bullet_manager #(
     wire boss1_hit_near=boss1_hit_dx>=-5 && boss1_hit_dx<=5 && boss1_hit_dy>=-5 && boss1_hit_dy<=5;
     wire signed [4:0] boss1_hit_x=boss1_hit_dx[4:0],boss1_hit_y=boss1_hit_dy[4:0];
     wire [10:0] boss1_dist2=boss1_hit_x*boss1_hit_x+boss1_hit_y*boss1_hit_y;
+    reg signed [16:0] boss1_next_px_q,boss1_next_py_q;
+    wire signed [17:0] boss1_hit_dx_q=boss1_next_px_q-($signed({1'b0,i_player_x})+14);
+    wire signed [17:0] boss1_hit_dy_q=boss1_next_py_q-($signed({1'b0,i_player_y})+23);
+    wire signed [4:0] boss1_hit_x_q=boss1_hit_dx_q[4:0],boss1_hit_y_q=boss1_hit_dy_q[4:0];
+    wire [10:0] boss1_dist2_q=boss1_hit_x_q*boss1_hit_x_q+boss1_hit_y_q*boss1_hit_y_q;
+    wire boss1_hit_near_q=boss1_hit_dx_q>=-5 && boss1_hit_dx_q<=5 &&
+                           boss1_hit_dy_q>=-5 && boss1_hit_dy_q<=5;
     wire bounce_x = (int_x <= 32 && b_vx < 0) || (int_x >= 412 && b_vx > 0);
     wire bounce_y = int_y <= 16 && b_vy < 0;
     always @* begin
@@ -1257,8 +1282,8 @@ module gpu_bullet_manager #(
             next_x = b_x + (boss2_velocity_x >>> 21);
             next_y = b_y + (boss2_velocity_y >>> 21);
             if (i_pattern_phase == 3'd1) begin
-                next_x=b_x+(boss1_step_x>>>7);next_y=b_y+(boss1_step_y>>>7);
-                next_vx={11'd0,boss1_step_x[6:0]};next_vy={11'd0,boss1_step_y[6:0]};
+                // Phase 1 position and velocity are written by the pipelined
+                // S_MOVE_DIR/S_MOVE_POS path below.
                 next_speed=boss1_speed_next;
             end else if (i_pattern_phase == 3'd4) begin
                 if (b_age < 30) next_speed = b_speed - 17'd273;
@@ -1289,13 +1314,22 @@ module gpu_bullet_manager #(
         end
     end
     wire store_spawn = state == S_SPAWN && spawn_cnt != 0 && !b_act[spawn_ptr];
-    wire store_update = state == S_UPDATE && b_act[ptr];
+    wire store_update = (state == S_UPDATE && b_act[ptr] && i_pattern_phase != 3'd1) ||
+                        (state == S_MOVE_POS && b_act[ptr]);
     wire [PTR_WIDTH-1:0] store_addr = store_spawn ? spawn_ptr : ptr;
     wire [16:0] store_dir_x = i_pattern_phase == 3'd1 ? boss1_ux : i_pattern_phase == 3'd4 ? card2_ux : boss2_x;
     wire [16:0] store_dir_y = i_pattern_phase == 3'd1 ? boss1_uy : i_pattern_phase == 3'd4 ? card2_uy : boss2_y;
+    wire signed [19:0] spawn_x_data=(i_pattern_phase==3'd4)?card2_spawn_x_q:w_spawn_x;
+    wire signed [19:0] spawn_y_data=(i_pattern_phase==3'd4)?card2_spawn_y_q:w_spawn_y;
+    wire signed [17:0] spawn_vx_data=(i_pattern_phase==3'd4)?card2_spawn_vx_q:w_spawn_vx;
+    wire signed [17:0] spawn_vy_data=(i_pattern_phase==3'd4)?card2_spawn_vy_q:w_spawn_vy;
+    wire signed [16:0] spawn_dir_x_data=(i_pattern_phase==3'd4)?card2_spawn_dir_x_q:store_dir_x;
+    wire signed [16:0] spawn_dir_y_data=(i_pattern_phase==3'd4)?card2_spawn_dir_y_q:store_dir_y;
     wire [146:0] store_data = store_spawn ?
-        {w_spawn_x,w_spawn_y,w_spawn_vx,w_spawn_vy,w_spawn_mode,ACCEL_FRAMES,store_dir_x,store_dir_y,17'd16384,10'd0} :
-        {next_x,next_y,next_vx,next_vy,next_mode,next_accel,next_dir_x,next_dir_y,next_speed,next_age};
+        {spawn_x_data,spawn_y_data,spawn_vx_data,spawn_vy_data,w_spawn_mode,ACCEL_FRAMES,spawn_dir_x_data,spawn_dir_y_data,17'd16384,10'd0} :
+        (state == S_MOVE_POS ?
+         {boss1_move_next_x,boss1_move_next_y,{11'd0,boss1_step_x_q[6:0]},{11'd0,boss1_step_y_q[6:0]},b_mode,b_accel_left,b_dir_x,b_dir_y,next_speed,next_age} :
+         {next_x,next_y,next_vx,next_vy,next_mode,next_accel,next_dir_x,next_dir_y,next_speed,next_age});
     reg store_pending;
     reg [PTR_WIDTH-1:0] store_addr_q;
     reg [146:0] store_data_q;
@@ -1363,7 +1397,7 @@ module gpu_bullet_manager #(
 
                 S_IDLE: begin
                     if (i_frame_pulse) begin
-                        state <= S_SPAWN; ptr <= 0;
+                        state <= (i_pattern_phase==3'd4)?S_CARD2_PREP:S_SPAWN; ptr <= 0;
                         spawn_scan_cnt <= 0;
                         spawn_cnt <= w_spawn_count;
                         spawn_total <= w_spawn_count;
@@ -1413,6 +1447,14 @@ module gpu_bullet_manager #(
                     end
                 end
 
+                S_CARD2_PREP: begin
+                    card2_spawn_x_q <= w_spawn_x; card2_spawn_y_q <= w_spawn_y;
+                    card2_spawn_vx_q <= w_spawn_vx; card2_spawn_vy_q <= w_spawn_vy;
+                    card2_spawn_dir_x_q <= card2_ux[16:0];
+                    card2_spawn_dir_y_q <= card2_uy[16:0];
+                    state <= S_SPAWN;
+                end
+
                 S_SPAWN: begin
                     if (spawn_cnt > 0) begin
                         if (!b_act[spawn_ptr]) begin
@@ -1426,6 +1468,7 @@ module gpu_bullet_manager #(
                             spawn_ptr <= spawn_ptr + 1'b1;
                             spawn_cnt <= spawn_cnt - 1'b1;
                             spawn_scan_cnt <= 0;
+                            if (i_pattern_phase==3'd4 && spawn_cnt>1) state <= S_CARD2_PREP;
                         end else if (spawn_scan_cnt == N_BULLETS-1) begin
                             spawn_cnt <= 0;
                             spawn_scan_cnt <= 0;
@@ -1434,7 +1477,7 @@ module gpu_bullet_manager #(
                             spawn_scan_cnt <= spawn_scan_cnt + 1'b1;
                         end
                     end else begin
-                        state <= S_FETCH; fetch_pass <= S_ERASE; ptr <= 0; px_cnt <= 0; spawn_scan_cnt <= 0;
+                        state <= S_FETCH; fetch_pass <= i_pattern_phase == 3'd1 ? S_UPDATE : S_ERASE; ptr <= 0; px_cnt <= 0; spawn_scan_cnt <= 0;
                     end
                 end
 
@@ -1455,16 +1498,13 @@ module gpu_bullet_manager #(
                 end
 
                 S_UPDATE: begin
+                    // Separate the vector/velocity multiply from coordinate addition.
+                    if (b_act[ptr] && i_pattern_phase == 3'd1) begin
+                        boss1_step_speed_q <= boss1_step_speed;
+                        state <= S_MOVE_DIR;
+                    end else begin
                     if (b_act[ptr]) begin
-                        if (i_pattern_phase == 3'd1) begin
-                            // The spawn animation begins collision checks at frame 8.
-                            if (b_age >= 8 && !i_player_inv && boss1_hit_near && boss1_dist2 < 20) begin
-                                o_hit_event <= 1'b1; b_act[ptr] <= 1'b0;
-                            end
-                            if (b_age >= 5 && (boss1_next_px <= 24 || boss1_next_px >= 424 ||
-                                               boss1_next_py <= -56 || boss1_next_py >= 472))
-                                b_act[ptr] <= 1'b0;
-                        end else if (i_pattern_phase == 3'd4) begin
+                        if (i_pattern_phase == 3'd4) begin
                             if (int_x > px+10 && int_x < px+22 && int_y > py+18 && int_y < py+30) begin
                                 if (!i_player_inv) o_hit_event <= 1'b1;
                                 b_act[ptr] <= 1'b0;
@@ -1509,12 +1549,38 @@ module gpu_bullet_manager #(
                     end
                     if (ptr == N_BULLETS-1) begin state <= S_FETCH; fetch_pass <= S_DRAW; ptr <= 0; px_cnt <= 0; end
                     else begin ptr <= ptr + 1'b1; fetch_pass <= state; state <= S_FETCH; end
+                    end
+                end
+
+                S_MOVE_DIR: begin
+                    boss1_step_x_q <= boss1_step_x_next;
+                    boss1_step_y_q <= boss1_step_y_next;
+                    state <= S_MOVE_POS;
+                end
+
+                S_MOVE_POS: begin
+                    boss1_next_px_q <= boss1_move_next_x >>> 6;
+                    boss1_next_py_q <= boss1_move_next_y >>> 6;
+                    state <= S_CHECK;
+                end
+
+                S_CHECK: begin
+                    // b_age and ptr still refer to the bullet captured in S_UPDATE.
+                    if (b_age >= 8 && !i_player_inv && boss1_hit_near_q && boss1_dist2_q < 20) begin
+                        o_hit_event <= 1'b1;
+                        b_act[ptr] <= 1'b0;
+                    end
+                    if (b_age >= 5 && (boss1_next_px_q <= 24 || boss1_next_px_q >= 424 ||
+                                       boss1_next_py_q <= -56 || boss1_next_py_q >= 472))
+                        b_act[ptr] <= 1'b0;
+                    if (ptr == N_BULLETS-1) begin state <= S_FETCH; fetch_pass <= S_DRAW; ptr <= 0; px_cnt <= 0; end
+                    else begin ptr <= ptr + 1'b1; fetch_pass <= S_UPDATE; state <= S_FETCH; end
                 end
 
                 S_DRAW: begin
                     if (b_act[ptr]) begin
                         // bit0=有子弹; bit1=冻结态(MODE_FREEZE), 顶层据此上白色
-                        if (px_valid && stamp_visible) begin
+                        if (i_pattern_phase != 3'd1 && px_valid && stamp_visible) begin
                             vram_we <= 1; vram_waddr <= px_addr;
                             vram_wdata <= {i_pattern_phase == 3'd1 ? BOSS1_SPRITE_HIGHLIGHT[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_HIGHLIGHT[px_cnt] : (b_mode == MODE_FREEZE), 1'b1};
                         end

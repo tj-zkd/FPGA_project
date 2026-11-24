@@ -158,10 +158,39 @@ module touhou_core #(
     wire [13:0] card1_remain_sq=card1_remain*card1_remain;
     wire signed [11:0] card1_delta_x=$signed({1'b0,r_card1_start_x})-12'sd196;
     wire signed [11:0] card1_delta_y=$signed({1'b0,r_card1_start_y})-12'sd107;
-    wire signed [27:0] card1_weighted_x=$signed(card1_delta_x)*$signed({1'b0,card1_remain_sq});
-    wire signed [27:0] card1_weighted_y=$signed(card1_delta_y)*$signed({1'b0,card1_remain_sq});
-    wire signed [27:0] card1_position_x=28'sd196+card1_weighted_x/28'sd3600;
-    wire signed [27:0] card1_position_y=28'sd107+card1_weighted_y/28'sd3600;
+    reg signed [27:0] card1_weighted_x_q,card1_weighted_y_q;
+    reg signed [27:0] card1_quotient_x_q,card1_quotient_y_q;
+    reg signed [27:0] card1_position_x_q,card1_position_y_q;
+    wire signed [11:0] card1_entry_delta_x=$signed({1'b0,r_boss_x})-12'sd196;
+    wire signed [11:0] card1_entry_delta_y=$signed({1'b0,r_boss_y})-12'sd107;
+    reg signed [27:0] card1_entry_weighted_x_q,card1_entry_weighted_y_q;
+    reg signed [27:0] card1_entry_quotient_x_q,card1_entry_quotient_y_q;
+    reg signed [27:0] card1_entry_position_x_q,card1_entry_position_y_q;
+    function signed [27:0] card1_div3600; input signed [27:0] value;
+        reg [27:0] magnitude;
+        reg [50:0] reciprocal_product;
+        reg [16:0] quotient;
+        begin
+            magnitude=value[27] ? -value : value;
+            reciprocal_product={23'd0,magnitude}*51'd4772186;
+            quotient=reciprocal_product[50:34];
+            card1_div3600=value[27] ? -$signed({11'd0,quotient}) : $signed({11'd0,quotient});
+        end
+    endfunction
+    always @(posedge w_clk_25M) begin
+        card1_weighted_x_q <= $signed(card1_delta_x)*$signed({1'b0,card1_remain_sq});
+        card1_weighted_y_q <= $signed(card1_delta_y)*$signed({1'b0,card1_remain_sq});
+        card1_quotient_x_q <= card1_div3600(card1_weighted_x_q);
+        card1_quotient_y_q <= card1_div3600(card1_weighted_y_q);
+        card1_position_x_q <= 28'sd196 + card1_quotient_x_q;
+        card1_position_y_q <= 28'sd107 + card1_quotient_y_q;
+        card1_entry_weighted_x_q <= card1_entry_delta_x*28'sd3481;
+        card1_entry_weighted_y_q <= card1_entry_delta_y*28'sd3481;
+        card1_entry_quotient_x_q <= card1_div3600(card1_entry_weighted_x_q);
+        card1_entry_quotient_y_q <= card1_div3600(card1_entry_weighted_y_q);
+        card1_entry_position_x_q <= 28'sd196 + card1_entry_quotient_x_q;
+        card1_entry_position_y_q <= 28'sd107 + card1_entry_quotient_y_q;
+    end
     wire w_boss_move_left  = (game_state == ST_PLAY) && r_boss_move_active && !r_boss_dir_right;
     wire w_boss_move_right = (game_state == ST_PLAY) && r_boss_move_active && r_boss_dir_right;
     wire [9:0] w_boss1_x,w_boss1_y;
@@ -271,12 +300,12 @@ module touhou_core #(
                             r_card1_entry_age <= 1;
                             r_boss_move_active <= (r_boss_x != 196 || r_boss_y != 107);
                             r_boss_dir_right <= r_boss_x < 196;
-                            r_boss_x <= 196 + (($signed({1'b0,r_boss_x})-12'sd196)*28'sd3481)/28'sd3600;
-                            r_boss_y <= 107 + (($signed({1'b0,r_boss_y})-12'sd107)*28'sd3481)/28'sd3600;
+                            r_boss_x <= card1_entry_position_x_q[9:0];
+                            r_boss_y <= card1_entry_position_y_q[9:0];
                         end else if (r_card1_entry_age < 60) begin
                             r_card1_entry_age <= r_card1_entry_age + 1'b1;
-                            r_boss_x <= card1_position_x[9:0];
-                            r_boss_y <= card1_position_y[9:0];
+                            r_boss_x <= card1_position_x_q[9:0];
+                            r_boss_y <= card1_position_y_q[9:0];
                         end else begin r_boss_x <= 10'd196; r_boss_y <= 10'd107; r_boss_move_active<=0; end
                     end else if (r_boss_phase == 3'd4 || r_boss_phase == 3'd6) begin
                         r_boss_x <= BOSS_X_INIT;
@@ -635,11 +664,17 @@ module touhou_core #(
     );
 
     // First spell uses its own paired bullet and moving-laser engine.
+    wire w_shared_nonspell = w_fire_en && r_boss_phase == 3'd1;
+    wire w_gpu_render_idle, w_shared_start, w_gpu_stamp_valid, w_gpu_stamp_highlight;
+    wire [8:0] w_gpu_stamp_x, w_gpu_stamp_y;
     wire w_card1_draw,w_card1_hit,w_card1_busy,w_card1_overflow,w_card1_missed;
     wire [11:0] w_card1_color;
     wire [1:0] w_card1_opacity;
     boss_card1_engine u_card1(.clk(w_clk_25M),.reset_n(w_rst_n),
         .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd2),
+        .external_mode(w_shared_nonspell), .external_idle(w_gpu_render_idle),
+        .external_pixel_valid(w_gpu_stamp_valid), .external_highlight(w_gpu_stamp_highlight),
+        .external_x(w_gpu_stamp_x), .external_y(w_gpu_stamp_y), .external_start(w_shared_start),
         .frame_pulse(w_frame_pulse),.boss_x(w_boss_center_x),.boss_y(w_boss_center_y),
         .player_x(r_player_x),.player_y(r_player_y),.scan_x(w_cur_x),.scan_y(w_cur_y),
         .player_invincible(w_player_invincible),.rng_seed(r_phase1_rng),.draw(w_card1_draw),.color(w_card1_color),.opacity(w_card1_opacity),
@@ -729,13 +764,15 @@ module touhou_core #(
         .i_clk_25M(w_clk_25M),
         .i_rst_n(w_rst_n),
         .i_clear(w_start_edge && game_state != ST_PLAY),
-        .i_frame_pulse(w_frame_pulse), .i_cur_x(w_cur_x), .i_cur_y(w_cur_y),
+        .i_frame_pulse(w_shared_nonspell ? w_shared_start : w_frame_pulse), .i_cur_x(w_cur_x), .i_cur_y(w_cur_y),
         .i_player_x(r_player_x), .i_player_y(r_player_y), .i_player_inv(w_player_invincible),
         .i_fire_en(w_fire_en), .i_pattern_phase(r_boss_phase), .i_boss_x(w_boss_center_x), .i_boss_y(w_boss_center_y),
         .i_vx_raw(w_cos), .i_vy_raw(w_sin),
         .i_card2_scatter_valid(w_card2_scatter_valid), .i_card2_scatter_x(w_card2_scatter_x),
         .i_card2_scatter_y(w_card2_scatter_y), .i_card2_scatter_side(w_card2_scatter_side),
         .o_aim_x(w_card2_aim_x), .o_aim_y(w_card2_aim_y),
+        .o_render_idle(w_gpu_render_idle), .o_stamp_valid(w_gpu_stamp_valid),
+        .o_stamp_x(w_gpu_stamp_x), .o_stamp_y(w_gpu_stamp_y), .o_stamp_highlight(w_gpu_stamp_highlight),
         .o_bullet_draw(w_ebul_draw), .o_bullet_frozen(w_ebul_frozen), .o_hit_event(w_bullet_hit_pulse), .o_graze_event(w_graze_pulse)
     );
 
@@ -1110,7 +1147,7 @@ module touhou_core #(
         r_ui_border_d1   <= w_ui_border;
         r_is_boss_bd_d1  <= w_is_boss_bd;
         r_pbul_draw_d1   <= w_pbul_draw;
-        r_ebul_draw_d1   <= w_ebul_draw | r_laser_draw_d0;
+        r_ebul_draw_d1   <= (w_ebul_draw && r_boss_phase != 3'd1) | r_laser_draw_d0;
         r_card7_draw_d1 <= w_card7_draw;
         r_card1_draw_d1 <= w_card1_draw;
         r_card1_color_d1 <= w_card1_color;

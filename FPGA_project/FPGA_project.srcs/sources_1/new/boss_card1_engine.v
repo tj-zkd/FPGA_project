@@ -3,6 +3,9 @@
 // convert to a 14-pixel-wide, up-to-128-pixel-long beam.
 module boss_card1_engine #(parameter N=512)(
  input wire clk,reset_n,enable,frame_pulse,
+ input wire external_mode,external_idle,external_pixel_valid,external_highlight,
+ input wire [8:0] external_x,external_y,
+ output wire external_start,
  input wire [9:0] boss_x,boss_y,player_x,player_y,scan_x,scan_y,
  input wire player_invincible,
  input wire [15:0] rng_seed,
@@ -10,23 +13,34 @@ module boss_card1_engine #(parameter N=512)(
  output wire busy,output reg overflow,output reg missed_frame
 );
  localparam W=$clog2(N);
- localparam [3:0] IDLE=0,CLEAR=1,SPAWN=2,FETCH=3,TRACE=4,PREP=5,DRAW=6,SPAWN_PREP=7,SPAWN_WAIT=8;
+ localparam [3:0] IDLE=0,CLEAR=1,SPAWN=2,FETCH=3,TRACE=4,PREP=5,DRAW=6,SPAWN_PREP=7,SPAWN_WAIT=8,CULL_CHECK=9,CULL_APPLY=10,EXTERNAL_WAIT=11,EXTERNAL_DRAW=12;
+ reg previous_external_mode;
+ wire layer_active=enable||external_mode;
+ wire same_mode=external_mode==previous_external_mode;
  reg [3:0] state;reg [15:0] clear_addr;reg bank,valid,complete;
- (* ram_style="block" *) reg [4:0] bmp0[0:43007],bmp1[0:43007];
- reg [4:0] pixel0,pixel1;reg scan_bank,scan_ok;
+ assign external_start=state==EXTERNAL_WAIT&&external_mode&&external_idle;
+ // Three depth-limited banks hold the two display buffers. Keeping each RAM
+ // at 32K words lets Vivado map it to BRAM instead of overflowing LUTRAM.
+ wire [4:0] bitmap_read_q[0:2];
+ reg [1:0] scan_bank_q;reg scan_ok;
  wire signed [15:0] sx=$signed({1'b0,scan_x})-16'sd32,sy=$signed({1'b0,scan_y})-16'sd16;
  wire scan_in_bounds=sx>=0&&sx<384&&sy>=0&&sy<448;
  wire [15:0] scan_addr=sy[8:1]*9'd192+sx[8:1];
- wire [4:0] pixel=scan_ok?(scan_bank?pixel1:pixel0):0;
- assign draw=enable&&valid&&pixel[4];
+ wire [4:0] pixel=scan_ok?bitmap_read_q[scan_bank_q]:0;
+ assign draw=layer_active&&same_mode&&valid&&pixel[4];
  assign opacity=pixel[2:1];
  assign color=pixel[3] ? (pixel[0] ? 12'hfcc : 12'hf33) : (pixel[0] ? 12'hbbf : 12'h33f);
  assign busy=state!=IDLE;
  reg [N-1:0] active;
  // Q6 origin, Q14 unit vector, phase age and trace kind.
- (* ram_style="block" *) reg [84:0] objects[0:N-1];reg [84:0] obj;
+ // Split object fields across BRAM-sized words; a single 85-bit word is wider
+ // than one RAMB36 port and Vivado otherwise expands it into LUTRAM.
+ (* ram_style="block" *) reg [39:0] objects_xy[0:N-1];
+ (* ram_style="block" *) reg [33:0] objects_dir[0:N-1];
+ (* ram_style="block" *) reg [10:0] objects_meta[0:N-1];
+ reg [39:0] obj_xy;reg [33:0] obj_dir;reg [10:0] obj_meta;
  wire signed [19:0] ox,oy;wire signed [16:0] ux,uy;wire [8:0] age;wire [1:0] kind;
- assign {ox,oy,ux,uy,age,kind}=obj;
+ assign {ox,oy}=obj_xy;assign {ux,uy}=obj_dir;assign {age,kind}=obj_meta;
  (* rom_style="block" *) reg [31:0] trajectory[0:2047];
  initial $readmemh("game_assets/card1_trace.mem",trajectory);
  reg [31:0] trace_q;
@@ -50,6 +64,8 @@ module boss_card1_engine #(parameter N=512)(
  reg signed [19:0] xq,yq;reg [13:0] lenq;
  reg [W-1:0] ptr,alloc;reg [W:0] scanned;
  reg [11:0] stamp;reg [8:0] wait_frames;reg [2:0] scheduler;reg [2:0] small_index;reg second_cycle;
+ reg cull_q,hit_q,hit_enable_q;
+ reg signed [19:0] hit_center_x_q,hit_center_y_q;
  reg [7:0] pending_count,spawn_total,spawn_index;reg [11:0] base_angle,small_base;reg [31:0] rng_upper_draws;
  reg [15:0] random_seed;
  function [47:0] random32;input [15:0] seed;reg [15:0] hi,mid,lo,next_seed;begin
@@ -70,6 +86,15 @@ module boss_card1_engine #(parameter N=512)(
       .done(cordic_done),.cos_out(cordic_cos),.sin_out(cordic_sin));
  wire signed [19:0] spawn_ox=$signed({1'b0,boss_x,6'b0}),spawn_oy=$signed({1'b0,boss_y,6'b0});
  wire [1:0] spawn_kind={spawn_small,spawn_index[0]};
+ // One synchronous read and one mutually exclusive write port let Vivado map
+ // the per-object state into BRAM instead of a 512-way register mux network.
+ wire object_spawn_write=(state==SPAWN)&&!active[alloc];
+ wire object_update_write=(state==PREP)&&active[ptr];
+ wire object_write=object_spawn_write||object_update_write;
+ wire [W-1:0] object_write_address=object_spawn_write?alloc:ptr;
+ wire [39:0] object_write_xy=object_spawn_write?{spawn_ox,spawn_oy}:{ox,oy};
+ wire [33:0] object_write_dir=object_spawn_write?{spawn_ux,spawn_uy}:{ux,uy};
+ wire [10:0] object_write_meta=object_spawn_write?{9'd0,spawn_kind}:{age+9'd1,kind};
  wire beam=kind[0] && lenq!=0;
  wire birth=!beam && age<15;
  // ANM script40 scales its 30px birth sprite from 3.0 to 0.5
@@ -94,16 +119,22 @@ module boss_card1_engine #(parameter N=512)(
  wire [255:0] birth_mask=256'h0000000007c00fe03ff83ff83ff87ffc7ffc3ff83ff83ff81ff007c000000000;
  wire birth_visible=age>=2 && birth_mask[{birth_v,birth_u}];
  wire [6:0] segment=stamp[9:3];wire [2:0] cross_idx=stamp[2:0];
- wire signed [16:0] along=beam?$signed({1'b0,segment,1'b0}):0;
- wire signed [16:0] lateral=beam?($signed({1'b0,cross_idx})-3)*2:0;
- wire signed [35:0] rx=$signed(ux)*$signed(along)+$signed(uy)*$signed(lateral);
- wire signed [35:0] ry=$signed(uy)*$signed(along)-$signed(ux)*$signed(lateral);
+wire signed [8:0] along=beam?$signed({1'b0,segment,1'b0}):0;
+wire signed [4:0] lateral=beam?($signed({1'b0,cross_idx})-5'sd3)<<<1:0;
+wire signed [25:0] rx_along=$signed(ux)*$signed(along);
+wire signed [21:0] rx_lateral=$signed(uy)*$signed(lateral);
+wire signed [25:0] ry_along=$signed(uy)*$signed(along);
+wire signed [21:0] ry_lateral=$signed(ux)*$signed(lateral);
+wire signed [25:0] rx=$signed(rx_along)+$signed(rx_lateral);
+wire signed [25:0] ry=$signed(ry_along)-$signed(ry_lateral);
  wire signed [15:0] dx=beam ? ($signed(rx)>>>14) : birth ? (($signed({1'b0,stamp[5:0]})-$signed({1'b0,birth_cells>>1}))*2) : (($signed({1'b0,stamp[3:0]})-8)*2+1);
  wire signed [15:0] dy=beam ? ($signed(ry)>>>14) : birth ? (($signed({1'b0,stamp[11:6]})-$signed({1'b0,birth_cells>>1}))*2) : (($signed({1'b0,stamp[7:4]})-8)*2+1);
  wire signed [15:0] px=($signed(xq)>>>6)-16'sd32+dx;
  wire signed [15:0] py=($signed(yq)>>>6)-16'sd16+dy;
  wire pixel_ok=px>=0&&px<384&&py>=0&&py<448;
- wire [15:0] write_addr=(py>>>1)*192+(px>>>1);
+wire [15:0] py_half=py[15:1];
+wire [15:0] row_base=(py_half+(py_half<<1))<<6;
+wire [15:0] write_addr=row_base+(px>>>1);
  wire sprite_cell=stamp[3:0]>=4 && stamp[3:0]<12 && stamp[7:4]>=4 && stamp[7:4]<12;
  wire [5:0] sprite_index={(stamp[6:4]-3'd4),(stamp[2:0]-3'd4)};
  wire [63:0] sprite_mask=64'h3c7effffffff7e3c;
@@ -121,6 +152,12 @@ module boss_card1_engine #(parameter N=512)(
  wire signed [9:0] bullet_dx_small=bullet_dx[9:0],bullet_dy_small=bullet_dy[9:0];
  wire [20:0] bullet_dist2=bullet_dx_small*bullet_dx_small+bullet_dy_small*bullet_dy_small;
  wire bullet_hit=bullet_near && bullet_dist2<21'd5120;
+ wire signed [21:0] bullet_dx_q=($signed(hit_center_x_q)>>>2)-($signed({1'b0,pcx})<<<4);
+ wire signed [21:0] bullet_dy_q=($signed(hit_center_y_q)>>>2)-($signed({1'b0,pcy})<<<4);
+ wire bullet_near_q=bullet_dx_q>=-128&&bullet_dx_q<=128&&bullet_dy_q>=-128&&bullet_dy_q<=128;
+ wire signed [9:0] bullet_dx_small_q=bullet_dx_q[9:0],bullet_dy_small_q=bullet_dy_q[9:0];
+ wire [20:0] bullet_dist2_q=bullet_dx_small_q*bullet_dx_small_q+bullet_dy_small_q*bullet_dy_small_q;
+ wire bullet_hit_q=bullet_near_q&&bullet_dist2_q<21'd5120;
 
  // ins_610 sets width 14 and a moving-laser collision flag of 1.
  // The reference trims 10% from each end and uses a 7px hit width.
@@ -138,23 +175,89 @@ module boss_card1_engine #(parameter N=512)(
    beam_along>=beam_trim-64 && beam_along<=($signed({1'b0,lenq})-beam_trim+64) &&
    beam_side>=-288 && beam_side<=288;
 
+// The scan buffer is either address 0 or 43008 in a virtual 17-bit space.
+// Split that mapping explicitly: a variable 17-bit base addition on the pixel
+// path was expensive, and the 43,008-word buffer crosses the 32K BRAM boundary.
+wire scan_second_half=scan_addr>=16'd22528;
+wire [14:0] bitmap_second_offset_lo=scan_addr[14:0]+15'd10240;
+wire [14:0] bitmap_second_offset_hi=scan_addr[14:0]-15'd22528;
+wire [14:0] bitmap_scan_read_address=bank ?
+    (scan_second_half ? bitmap_second_offset_hi : bitmap_second_offset_lo) : scan_addr[14:0];
+wire [1:0] bitmap_scan_bank=bank ? (scan_second_half ? 2'd2 : 2'd1) :
+                                      (scan_addr[15] ? 2'd1 : 2'd0);
+ wire [16:0] bitmap_render_base=bank?17'd0:17'd43008;
+ wire [16:0] bitmap_clear_address=bitmap_render_base+clear_addr;
+ wire [15:0] external_row={8'd0,external_y[8:1]};
+ wire [15:0] external_addr=((external_row+(external_row<<1))<<6)+{8'd0,external_x[8:1]};
+ wire [16:0] bitmap_draw_address=bitmap_render_base+(external_mode?external_addr:write_addr);
+ wire [4:0] bitmap_write_data=external_mode?{4'b1011,external_highlight}:{1'b1,kind[1],alpha,highlight};
+ wire bitmap_draw_valid=layer_active&&same_mode&&
+   (external_mode ? (state==EXTERNAL_DRAW&&external_pixel_valid) :
+                    (state==DRAW&&active[ptr]&&visible&&pixel_ok));
+reg bitmap_draw_valid_q;
+reg [16:0] bitmap_draw_address_q;
+reg [4:0] bitmap_write_data_q;
+reg [1:0] bitmap_draw_bank_q;
+always @(posedge clk)begin
+ bitmap_draw_valid_q<=reset_n&&bitmap_draw_valid;
+ // The registered valid bit gates BRAM writes independently of the payload.
+ bitmap_draw_address_q<=bitmap_draw_address;
+ bitmap_write_data_q<=bitmap_write_data;
+ bitmap_draw_bank_q<=bitmap_draw_address[16:15];
+end
+ genvar bitmap_bank;
+ generate for(bitmap_bank=0;bitmap_bank<3;bitmap_bank=bitmap_bank+1)begin: g_card1_bitmap_bank
+  localparam [1:0] BANK_ID=bitmap_bank;
+  wire clear_bank=(state==CLEAR)&&(bitmap_clear_address[16:15]==BANK_ID);
+  wire draw_bank=bitmap_draw_valid_q&&(state!=CLEAR)&&
+                 (bitmap_draw_bank_q==BANK_ID);
+  wire bank_write=clear_bank||draw_bank;
+  wire [4:0] bank_write_data=clear_bank?5'b0:bitmap_write_data_q;
+  wire [16:0] bank_write_address=clear_bank?bitmap_clear_address:bitmap_draw_address_q;
+  xpm_memory_sdpram #(
+   .ADDR_WIDTH_A(15),.ADDR_WIDTH_B(15),.AUTO_SLEEP_TIME(0),
+   .BYTE_WRITE_WIDTH_A(5),.CASCADE_HEIGHT(0),.CLOCKING_MODE("common_clock"),
+   .ECC_MODE("no_ecc"),.MEMORY_INIT_FILE("none"),.MEMORY_INIT_PARAM("0"),
+   .MEMORY_OPTIMIZATION("true"),.MEMORY_PRIMITIVE("block"),.MEMORY_SIZE(163840),
+   .MESSAGE_CONTROL(0),.READ_DATA_WIDTH_B(5),.READ_LATENCY_B(1),
+   .READ_RESET_VALUE_B("0"),.RST_MODE_A("SYNC"),.RST_MODE_B("SYNC"),
+   .SIM_ASSERT_CHK(0),.USE_EMBEDDED_CONSTRAINT(0),.USE_MEM_INIT(0),
+   .WAKEUP_TIME("disable_sleep"),.WRITE_DATA_WIDTH_A(5),.WRITE_MODE_B("read_first")
+  ) bitmap_ram(
+   .dbiterrb(),.doutb(bitmap_read_q[bitmap_bank]),.sbiterrb(),
+   .addra(bank_write_address[14:0]),
+   // Use the low address bits of the selected frame buffer, including its
+   // base offset. Feeding scan_addr alone reads the wrong half-buffer after
+   // the first bank swap (the 43,008-word buffer crosses a 32K BRAM bank).
+   .addrb(bitmap_scan_read_address),.clka(clk),.clkb(clk),.dina(bank_write_data),
+   .ena(bank_write),.enb(1'b1),.injectdbiterra(1'b0),.injectsbiterra(1'b0),
+   .regceb(1'b1),.rstb(1'b0),.sleep(1'b0),.wea(1'b1)
+  );
+ end endgenerate
  always @(posedge clk)begin
-  scan_bank<=bank;scan_ok<=scan_in_bounds;if(scan_in_bounds&&!bank)pixel0<=bmp0[scan_addr];if(scan_in_bounds&&bank)pixel1<=bmp1[scan_addr];
-  if(state==CLEAR)begin if(bank)bmp0[clear_addr]<=0;else bmp1[clear_addr]<=0;end
-  else if(state==DRAW&&active[ptr]&&visible&&pixel_ok)begin if(bank)bmp0[write_addr]<={1'b1,kind[1],alpha,highlight};else bmp1[write_addr]<={1'b1,kind[1],alpha,highlight};end
-  if(state==FETCH)obj<=objects[ptr];
+  scan_bank_q<=bitmap_scan_bank;
+  scan_ok<=scan_in_bounds;
+  if(state==FETCH)begin
+   obj_xy<=objects_xy[ptr];obj_dir<=objects_dir[ptr];obj_meta<=objects_meta[ptr];
+  end
+  if(object_write)begin
+   objects_xy[object_write_address]<=object_write_xy;
+   objects_dir[object_write_address]<=object_write_dir;
+   objects_meta[object_write_address]<=object_write_meta;
+  end
   if(state==TRACE)trace_q<=trajectory[{kind,age}];
-  if(state==SPAWN && !active[alloc])objects[alloc]<={spawn_ox,spawn_oy,spawn_ux,spawn_uy,9'd0,spawn_kind};
-  if(state==PREP && active[ptr])objects[ptr]<={ox,oy,ux,uy,age+9'd1,kind};
  end
  always @(posedge clk)begin
-  if(!reset_n || !enable)begin state<=IDLE;bank<=0;valid<=0;complete<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;wait_frames<=154;scheduler<=0;small_index<=0;second_cycle<=0;pending_count<=0;spawn_total<=0;spawn_index<=0;base_angle<=0;small_base<=0;rng_upper_draws<=0;random_seed<=reset_n ? rng_seed : 16'h1;spawn_small<=0;hit<=0;overflow<=0;missed_frame<=0;end
+  previous_external_mode<=reset_n&&external_mode;
+  if(!reset_n || !layer_active || !same_mode)begin state<=IDLE;bank<=0;valid<=0;complete<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;wait_frames<=154;scheduler<=0;small_index<=0;second_cycle<=0;pending_count<=0;spawn_total<=0;spawn_index<=0;base_angle<=0;small_base<=0;rng_upper_draws<=0;random_seed<=reset_n ? rng_seed : 16'h1;spawn_small<=0;hit<=0;overflow<=0;missed_frame<=0;end
   else begin
    if(frame_pulse&&state!=IDLE)missed_frame<=1;
    case(state)
     IDLE:if(frame_pulse)begin
      if(complete)begin bank<=~bank;valid<=1;complete<=0;end
-     if(wait_frames!=0)wait_frames<=wait_frames-1'b1;
+     if(external_mode) begin
+      pending_count<=0;
+     end else if(wait_frames!=0)wait_frames<=wait_frames-1'b1;
      else begin
       spawn_small<=scheduler==3;pending_count<=scheduler==3?30:96;spawn_total<=scheduler==3?30:96;spawn_index<=0;
       if(scheduler!=3 || small_index==0)begin
@@ -176,7 +279,9 @@ module boss_card1_engine #(parameter N=512)(
      end
      clear_addr<=0;ptr<=0;hit<=0;state<=CLEAR;
     end
-    CLEAR:if(clear_addr==43007)begin clear_addr<=0;state<=pending_count!=0?SPAWN_PREP:FETCH;end else clear_addr<=clear_addr+1'b1;
+    CLEAR:if(clear_addr==43007)begin clear_addr<=0;state<=external_mode?EXTERNAL_WAIT:(pending_count!=0?SPAWN_PREP:FETCH);end else clear_addr<=clear_addr+1'b1;
+    EXTERNAL_WAIT:if(external_start)state<=EXTERNAL_DRAW;
+    EXTERNAL_DRAW:if(external_idle)begin state<=IDLE;complete<=1;end
     SPAWN_PREP:state<=SPAWN_WAIT;
     SPAWN_WAIT:if(cordic_done)begin spawn_ux<=cordic_cos;spawn_uy<=cordic_sin;state<=SPAWN;end
     SPAWN:if(!active[alloc])begin active[alloc]<=1;alloc<=alloc+1'b1;scanned<=0;spawn_index<=spawn_index+1'b1;pending_count<=pending_count-1'b1;if(pending_count==1)state<=FETCH;else state<=SPAWN_PREP;end
@@ -185,8 +290,18 @@ module boss_card1_engine #(parameter N=512)(
     TRACE:state<=PREP;
     PREP:begin
       xq<=center_x;yq<=center_y;lenq<=length_q;stamp<=0;
-      if(age==511 || should_cull)active[ptr]<=0;
-      else if(length_q==0 && age>=8 && !player_invincible && bullet_hit)begin hit<=1;active[ptr]<=0;end
+      cull_q<=age==511 || should_cull;
+      hit_enable_q<=length_q==0 && age>=8 && !player_invincible;
+      hit_center_x_q<=center_x;hit_center_y_q<=center_y;
+      state<=CULL_CHECK;
+    end
+    CULL_CHECK:begin
+      hit_q<=hit_enable_q&&bullet_hit_q;
+      state<=CULL_APPLY;
+    end
+    CULL_APPLY:begin
+      if(cull_q||hit_q)active[ptr]<=0;
+      if(hit_q)hit<=1;
       state<=DRAW;
     end
     DRAW:begin

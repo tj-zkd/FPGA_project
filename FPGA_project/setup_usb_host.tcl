@@ -46,6 +46,10 @@ set_property GENERATE_SYNTH_CHECKPOINT false $bd
 set_property top design_file [get_filesets sources_1]
 add_files -norecurse [glob $base/FPGA_project.srcs/sources_1/new/*.v]
 update_compile_order -fileset sources_1
+# Load the Vivado 2019.1 XPM memory primitives used by the card-1 BRAM banks.
+set xpm_memory_source [file join $::env(XILINX_VIVADO) data ip xpm xpm_memory hdl xpm_memory.sv]
+if {![file exists $xpm_memory_source]} {error "XPM memory source not found: $xpm_memory_source"}
+read_verilog -sv -library xpm $xpm_memory_source
 # Direct build avoids Windows Script Host dependencies in launch_runs.
 set_property generate_synth_checkpoint false [get_files {*/rgb2dvi_0/rgb2dvi_0.xci */video_clock/video_clock.xci}]
 # MMCM already derives both clocks from the 50 MHz reference.
