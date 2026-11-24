@@ -151,8 +151,33 @@ module touhou_core #(
     reg       r_boss_dir_down;
     reg       r_boss_move_active;
     reg [7:0] r_boss_move_timer;
+    reg [2:0] r_motion_phase;
+    reg [6:0] r_card1_entry_age;
+    reg [9:0] r_card1_start_x, r_card1_start_y;
+    wire [6:0] card1_remain=60-r_card1_entry_age;
+    wire [13:0] card1_remain_sq=card1_remain*card1_remain;
+    wire signed [11:0] card1_delta_x=$signed({1'b0,r_card1_start_x})-12'sd196;
+    wire signed [11:0] card1_delta_y=$signed({1'b0,r_card1_start_y})-12'sd107;
+    wire signed [27:0] card1_weighted_x=$signed(card1_delta_x)*$signed({1'b0,card1_remain_sq});
+    wire signed [27:0] card1_weighted_y=$signed(card1_delta_y)*$signed({1'b0,card1_remain_sq});
+    wire signed [27:0] card1_position_x=28'sd196+card1_weighted_x/28'sd3600;
+    wire signed [27:0] card1_position_y=28'sd107+card1_weighted_y/28'sd3600;
     wire w_boss_move_left  = (game_state == ST_PLAY) && r_boss_move_active && !r_boss_dir_right;
     wire w_boss_move_right = (game_state == ST_PLAY) && r_boss_move_active && r_boss_dir_right;
+    wire [9:0] w_boss1_x,w_boss1_y;
+    wire w_boss1_moving,w_boss1_right;
+    wire [15:0] w_boss1_rng;
+    reg [15:0] r_phase1_rng;
+    always @(posedge w_clk_25M) begin
+        if (!w_rst_n) r_phase1_rng <= 16'h1;
+        else if (game_state == ST_PLAY && r_boss_phase == 3'd1)
+            r_phase1_rng <= w_boss1_rng;
+    end
+    boss1_motion u_boss1_motion(.clk(w_clk_25M),.reset_n(w_rst_n),
+        .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd1),
+        .frame_pulse(w_frame_pulse),.initial_x(BOSS_X_INIT),.initial_y(BOSS_Y_INIT),
+        .player_x(r_player_x+10'd14),.x(w_boss1_x),.y(w_boss1_y),
+        .moving(w_boss1_moving),.direction_right(w_boss1_right),.rng_state(w_boss1_rng));
     wire [9:0] w_boss_center_x = r_boss_x + 10'd28;
     wire [9:0] w_boss_center_y = r_boss_y + 10'd37;
 
@@ -198,6 +223,7 @@ module touhou_core #(
             r_boss_dir_right <= 1'b1; r_boss_dir_down <= 1'b1;
             r_boss_move_active <= 1'b0; r_boss_move_timer <= BOSS_WAIT_FRAMES;
             r_boss_phase <= 3'd1; r_angle_step <= 16'sd1500;
+            r_motion_phase <= 0; r_card1_entry_age <= 0; r_card1_start_x <= BOSS_X_INIT; r_card1_start_y <= BOSS_Y_INIT;
             game_state <= ST_START; r_lives <= 3;
         end else if (w_start_edge && game_state != ST_PLAY) begin
             r_player_x <= 208; r_player_y <= 400; r_inv_cnt <= 0;
@@ -206,9 +232,11 @@ module touhou_core #(
             r_boss_dir_right <= 1'b1; r_boss_dir_down <= 1'b1;
             r_boss_move_active <= 1'b0; r_boss_move_timer <= BOSS_WAIT_FRAMES;
             r_boss_phase <= 3'd1; r_angle_step <= 16'sd1500;
+            r_motion_phase <= 0; r_card1_entry_age <= 0; r_card1_start_x <= BOSS_X_INIT; r_card1_start_y <= BOSS_Y_INIT;
             game_state <= ST_PLAY; r_lives <= 3;
         end else if (w_frame_pulse) begin
             if (game_state == ST_PLAY) begin
+                r_motion_phase <= r_boss_phase;
                 if (r_hit_flag && !w_player_invincible) begin
                     if (r_lives > 1) begin
                         r_lives <= r_lives - 1;
@@ -227,9 +255,30 @@ module touhou_core #(
 
                 end
 
-                // Boss 二维巡航移动: 第 1、4、6 阶段固定，其余阶段继续巡航。
+                // Phase 1 follows Boss1 steering; phases 4 and 6 retain their fixed positions.
                 if (r_boss_hp > 0) begin
-                    if (r_boss_phase == 3'd1 || r_boss_phase == 3'd4 || r_boss_phase == 3'd6) begin
+                    if (r_boss_phase == 3'd1) begin
+                        r_boss_x <= w_boss1_x;
+                        r_boss_y <= w_boss1_y;
+                        r_boss_move_active <= w_boss1_moving;
+                        r_boss_dir_right <= w_boss1_right;
+                        r_boss_move_timer <= BOSS_WAIT_FRAMES;
+                    end else if (r_boss_phase == 3'd2) begin
+                        // BossCard1 ins_401(60,4,0,128): ease to field centre.
+                        r_boss_move_timer <= BOSS_WAIT_FRAMES;
+                        if (r_motion_phase != 3'd2) begin
+                            r_card1_start_x <= r_boss_x; r_card1_start_y <= r_boss_y;
+                            r_card1_entry_age <= 1;
+                            r_boss_move_active <= (r_boss_x != 196 || r_boss_y != 107);
+                            r_boss_dir_right <= r_boss_x < 196;
+                            r_boss_x <= 196 + (($signed({1'b0,r_boss_x})-12'sd196)*28'sd3481)/28'sd3600;
+                            r_boss_y <= 107 + (($signed({1'b0,r_boss_y})-12'sd107)*28'sd3481)/28'sd3600;
+                        end else if (r_card1_entry_age < 60) begin
+                            r_card1_entry_age <= r_card1_entry_age + 1'b1;
+                            r_boss_x <= card1_position_x[9:0];
+                            r_boss_y <= card1_position_y[9:0];
+                        end else begin r_boss_x <= 10'd196; r_boss_y <= 10'd107; r_boss_move_active<=0; end
+                    end else if (r_boss_phase == 3'd4 || r_boss_phase == 3'd6) begin
                         r_boss_x <= BOSS_X_INIT;
                         r_boss_y <= BOSS_Y_INIT;
                         r_boss_move_active <= 1'b0;
@@ -566,7 +615,7 @@ module touhou_core #(
     // Every implemented boss phase has its own GPU pattern.  Restricting this
     // to phases 3..5 silently disabled the existing phase-1 and phase-2 cases.
     wire w_fire_en = (game_state == ST_PLAY) && (r_boss_hp != 0) &&
-                     (r_boss_phase >= 3'd1) && (r_boss_phase <= 3'd6);
+                     (r_boss_phase >= 3'd1) && (r_boss_phase <= 3'd6) && (r_boss_phase != 3'd2);
     wire w_ebul_draw, w_ebul_frozen, w_graze_pulse;
     wire signed [16:0] w_card2_aim_x, w_card2_aim_y;
     wire [5:0] w_card2_scatter_valid;
@@ -584,6 +633,17 @@ module touhou_core #(
         .scatter_x(w_card2_scatter_x), .scatter_y(w_card2_scatter_y), .scatter_side(w_card2_scatter_side),
         .render_busy(w_card2_render_busy)
     );
+
+    // First spell uses its own paired bullet and moving-laser engine.
+    wire w_card1_draw,w_card1_hit,w_card1_busy,w_card1_overflow,w_card1_missed;
+    wire [11:0] w_card1_color;
+    wire [1:0] w_card1_opacity;
+    boss_card1_engine u_card1(.clk(w_clk_25M),.reset_n(w_rst_n),
+        .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd2),
+        .frame_pulse(w_frame_pulse),.boss_x(w_boss_center_x),.boss_y(w_boss_center_y),
+        .player_x(r_player_x),.player_y(r_player_y),.scan_x(w_cur_x),.scan_y(w_cur_y),
+        .player_invincible(w_player_invincible),.rng_seed(r_phase1_rng),.draw(w_card1_draw),.color(w_card1_color),.opacity(w_card1_opacity),
+        .hit(w_card1_hit),.busy(w_card1_busy),.overflow(w_card1_overflow),.missed_frame(w_card1_missed));
 
     // The optional vertical laser grows, holds, then shrinks.
     localparam [9:0] LASER_MAX_LENGTH = 10'd120;
@@ -660,7 +720,7 @@ module touhou_core #(
         .scan_x(w_cur_x),.scan_y(w_cur_y),.player_invincible(w_player_invincible),
         .draw(w_card7_draw),.color(w_card7_color),.hit(w_card7_hit),
         .busy(w_card7_busy),.overflow(w_card7_overflow),.missed_frame(w_card7_missed));
-    assign w_hit_pulse = w_bullet_hit_pulse | w_laser_hit | w_card2_hit | w_card7_hit;
+    assign w_hit_pulse = w_bullet_hit_pulse | w_laser_hit | w_card1_hit | w_card2_hit | w_card7_hit;
     // The bullet bitmap is synchronously read; match its one-cycle latency.
     reg r_laser_draw_d0;
     always @(posedge w_clk_25M) r_laser_draw_d0 <= w_laser_draw;
@@ -1026,6 +1086,9 @@ module touhou_core #(
     reg r_ebul_draw_d1, r_ebul_draw_d2, r_ebul_draw_d3;
     reg r_card2_draw_d2, r_card2_draw_d3;
     reg r_card7_draw_d1, r_card7_draw_d2, r_card7_draw_d3;
+    reg r_card1_draw_d1, r_card1_draw_d2, r_card1_draw_d3;
+    reg [11:0] r_card1_color_d1, r_card1_color_d2, r_card1_color_d3;
+    reg [1:0] r_card1_opacity_d1,r_card1_opacity_d2,r_card1_opacity_d3;
     reg [11:0] r_card7_color_d1, r_card7_color_d2, r_card7_color_d3;
     reg [11:0] r_card2_color_d2, r_card2_color_d3;
     reg r_ebul_frozen_d1, r_ebul_frozen_d2, r_ebul_frozen_d3; // 冻结态标记, 与 ebul_draw 同步延迟
@@ -1049,6 +1112,9 @@ module touhou_core #(
         r_pbul_draw_d1   <= w_pbul_draw;
         r_ebul_draw_d1   <= w_ebul_draw | r_laser_draw_d0;
         r_card7_draw_d1 <= w_card7_draw;
+        r_card1_draw_d1 <= w_card1_draw;
+        r_card1_color_d1 <= w_card1_color;
+        r_card1_opacity_d1 <= w_card1_opacity;
         r_card7_color_d1 <= w_card7_color;
         r_ebul_frozen_d1 <= w_ebul_frozen;
         r_player_visible_d1 <= w_player_visible;
@@ -1068,6 +1134,9 @@ module touhou_core #(
         r_pbul_draw_d2   <= r_pbul_draw_d1;
         r_card2_draw_d2 <= w_card2_draw;
         r_card7_draw_d2 <= r_card7_draw_d1;
+        r_card1_draw_d2 <= r_card1_draw_d1;
+        r_card1_color_d2 <= r_card1_color_d1;
+        r_card1_opacity_d2 <= r_card1_opacity_d1;
         r_card7_color_d2 <= r_card7_color_d1;
         r_card2_color_d2 <= w_card2_color;
         r_ebul_draw_d2   <= r_ebul_draw_d1; // 背景显存延迟对齐通路
@@ -1088,6 +1157,9 @@ module touhou_core #(
         r_pbul_draw_d3   <= r_pbul_draw_d2;
         r_card2_draw_d3 <= r_card2_draw_d2;
         r_card7_draw_d3 <= r_card7_draw_d2;
+        r_card1_draw_d3 <= r_card1_draw_d2;
+        r_card1_color_d3 <= r_card1_color_d2;
+        r_card1_opacity_d3 <= r_card1_opacity_d2;
         r_card7_color_d3 <= r_card7_color_d2;
         r_card2_color_d3 <= r_card2_color_d2;
         r_ebul_draw_d3   <= r_ebul_draw_d2;
@@ -1119,6 +1191,26 @@ module touhou_core #(
     // 结合裁剪使能信号进行多路混合，未裁剪区域输出调色板译码后的 12 位 RGB 真彩色
     wire [11:0] w_bg_final_pixel = (r_bg_black_d4) ? 12'h000 : w_bg_pixel_rgb;
 
+    // Four-step alpha approximates the birth animation over the background.
+    function [3:0] card1_blend_channel;
+        input [3:0] foreground,background;
+        input [1:0] opacity;
+        reg [6:0] mixed;
+        begin
+            case (opacity)
+                0: mixed = background*3 + foreground;
+                1: mixed = background*2 + foreground*2;
+                2: mixed = background + foreground*3;
+                default: mixed = foreground*4;
+            endcase
+            card1_blend_channel=mixed>>2;
+        end
+    endfunction
+    wire [11:0] w_card1_blended={
+        card1_blend_channel(r_card1_color_d3[11:8],w_bg_final_pixel[11:8],r_card1_opacity_d3),
+        card1_blend_channel(r_card1_color_d3[7:4],w_bg_final_pixel[7:4],r_card1_opacity_d3),
+        card1_blend_channel(r_card1_color_d3[3:0],w_bg_final_pixel[3:0],r_card1_opacity_d3)};
+
     // 优先级混色输出
     assign vga_data_pin =
         (!r_v_en_d4) ? 12'h000 :
@@ -1130,9 +1222,10 @@ module touhou_core #(
         (r_p_area_d4 && w_player_pixel != 12'hf0f && r_player_visible_d4) ? w_player_pixel :
         (r_pbul_draw_d4) ? 12'h0FF :
         (r_is_boss_bd_d4 && w_boss_pixel != 12'hf0f) ? w_boss_pixel : // Boss 本体应用原始 ROM 纹理色
+        (r_card1_draw_d3) ? w_card1_blended :
         (r_card2_draw_d3) ? r_card2_color_d3 :
         (r_card7_draw_d3) ? r_card7_color_d3 :
-        (r_ebul_draw_d3) ? (r_boss_phase == 3'd4 ? (r_ebul_frozen_d3 ? 12'hFFF : 12'hF22) : (r_ebul_frozen_d3 ? 12'hFFF : 12'hFF0)) : // 冻结态白色, 其余黄色
+        (r_ebul_draw_d3) ? (r_boss_phase == 3'd1 ? (r_ebul_frozen_d3 ? 12'hbbf : 12'h33f) : r_boss_phase == 3'd4 ? (r_ebul_frozen_d3 ? 12'hFFF : 12'hF22) : (r_ebul_frozen_d3 ? 12'hFFF : 12'hFF0)) : // 冻结态白色, 其余黄色
         w_bg_final_pixel;
 
     // ==========================================
