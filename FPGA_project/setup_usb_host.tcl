@@ -54,11 +54,12 @@ set_property generate_synth_checkpoint false [get_files {*/rgb2dvi_0/rgb2dvi_0.x
 set_property USED_IN_SYNTHESIS false [get_files *rgb2dvi_clocks.xdc]
 set_property USED_IN_IMPLEMENTATION false [get_files *rgb2dvi_clocks.xdc]
 synth_design -top design_file -part xc7z020clg400-2
-opt_design
+opt_design -retarget -propconst -sweep
 place_design
 phys_opt_design
 route_design
-report_timing_summary -file $base/usb_timing_summary.txt
+report_timing_summary -max_paths 12 -file $base/usb_timing_summary.txt
+report_timing -delay_type max -slack_lesser_than 0.0 -max_paths 100 -nworst 1 -file $base/usb_setup_violations.txt
 report_drc -file $base/usb_drc.txt
 report_utilization -file $base/usb_utilization.txt
 if {[get_property SLACK [get_timing_paths -delay_type max -max_paths 1]] < 0} {error "Setup timing not met; bitstream not released"}

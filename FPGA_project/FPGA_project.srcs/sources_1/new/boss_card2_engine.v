@@ -82,7 +82,7 @@ module boss_card2_engine (
             wire motion_busy;
             angle_lut u_lookup(.aclk(clk),.s_axis_phase_tvalid(enable && emitter_active[e]),.s_axis_phase_tdata(lookup_angle),
                 .m_axis_dout_tdata({lookup_sin,lookup_cos}));
-            curve_laser_motion u_curve(.clk(clk),.reset_n(reset_n),.clear(!enable || !emitter_active[e]),
+            curve_laser_motion #(.SYNC_HISTORY(1)) u_curve(.clk(clk),.reset_n(reset_n),.clear(!enable || !emitter_active[e]),
                 .start(start_curve),.frame_pulse(frame_pulse),.start_x(emitter_x[e]),.start_y(emitter_y[e]),
                 .start_angle(wrapped_angle[15:0]),.start_speed(18'sd98304),
                 .start_0(16'd0),.duration_0(16'd30),.start_1(16'd30),.duration_1(16'd30),
@@ -112,37 +112,124 @@ module boss_card2_engine (
     // Draw seeds and cardinal fixed beams combinationally, then match the
     // synchronous bitmap's one-clock read latency.
     integer i;
-    reg direct_draw, direct_hit, seed_cover;
+    // Width is a function of frame age. Precompute the integer division.
+    function [4:0] beam_width;
+        input [7:0] age;
+        begin
+            case (age)
+                8'd20, 8'd21, 8'd139: beam_width = 5'd0;
+                8'd22, 8'd138: beam_width = 5'd1;
+                8'd23, 8'd137: beam_width = 5'd2;
+                8'd24, 8'd136: beam_width = 5'd3;
+                8'd25, 8'd26, 8'd134, 8'd135: beam_width = 5'd4;
+                8'd27, 8'd133: beam_width = 5'd5;
+                8'd28, 8'd132: beam_width = 5'd6;
+                8'd29, 8'd131: beam_width = 5'd7;
+                8'd30, 8'd31, 8'd129, 8'd130: beam_width = 5'd8;
+                8'd32, 8'd128: beam_width = 5'd9;
+                8'd33, 8'd127: beam_width = 5'd10;
+                8'd34, 8'd126: beam_width = 5'd11;
+                8'd35, 8'd36, 8'd124, 8'd125: beam_width = 5'd12;
+                8'd37, 8'd123: beam_width = 5'd13;
+                8'd38, 8'd122: beam_width = 5'd14;
+                8'd39, 8'd121: beam_width = 5'd15;
+                8'd40, 8'd41, 8'd119, 8'd120: beam_width = 5'd16;
+                8'd42, 8'd118: beam_width = 5'd17;
+                8'd43, 8'd117: beam_width = 5'd18;
+                8'd44, 8'd116: beam_width = 5'd19;
+                8'd45, 8'd46, 8'd114, 8'd115: beam_width = 5'd20;
+                8'd47, 8'd113: beam_width = 5'd21;
+                8'd48, 8'd112: beam_width = 5'd22;
+                8'd49, 8'd111: beam_width = 5'd23;
+                8'd50, 8'd51, 8'd52, 8'd53, 8'd54, 8'd55, 8'd56, 8'd57: beam_width = 5'd24;
+                8'd58, 8'd59, 8'd60, 8'd61, 8'd62, 8'd63, 8'd64, 8'd65: beam_width = 5'd24;
+                8'd66, 8'd67, 8'd68, 8'd69, 8'd70, 8'd71, 8'd72, 8'd73: beam_width = 5'd24;
+                8'd74, 8'd75, 8'd76, 8'd77, 8'd78, 8'd79, 8'd80, 8'd81: beam_width = 5'd24;
+                8'd82, 8'd83, 8'd84, 8'd85, 8'd86, 8'd87, 8'd88, 8'd89: beam_width = 5'd24;
+                8'd90, 8'd91, 8'd92, 8'd93, 8'd94, 8'd95, 8'd96, 8'd97: beam_width = 5'd24;
+                8'd98, 8'd99, 8'd100, 8'd101, 8'd102, 8'd103, 8'd104, 8'd105: beam_width = 5'd24;
+                8'd106, 8'd107, 8'd108, 8'd109, 8'd110: beam_width = 5'd24;
+                default: beam_width = 0;
+            endcase
+        end
+    endfunction
+
+    // Capture the per-pixel beam geometry first.  The old six-emitter loop
+    // repeatedly multiplexed deltas, ages and widths before its draw register,
+    // placing a long serial comparator chain on the video-coordinate path.
+    reg signed [15:0] beam_dx_q [0:5], beam_dy_q [0:5];
+    reg [3:0] beam_side_q [0:5];
+    reg beam_active_q [0:5];
+    reg [4:0] beam_half_q [0:5], beam_draw_half_q [0:5];
+    reg [9:0] beam_length_q [0:5];
+    integer beam_cap;
+    always @(posedge clk) begin
+        for (beam_cap=0; beam_cap<6; beam_cap=beam_cap+1) begin
+            beam_dx_q[beam_cap] <= $signed({1'b0,scan_x}) - ($signed(emitter_x[beam_cap]) >>> 6);
+            beam_dy_q[beam_cap] <= $signed({1'b0,scan_y}) - ($signed(emitter_y[beam_cap]) >>> 6);
+            beam_side_q[beam_cap] <= emitter_side[beam_cap];
+            beam_active_q[beam_cap] <= emitter_active[beam_cap] && emitter_age[beam_cap]>=20 && emitter_age[beam_cap]<140;
+            beam_half_q[beam_cap] <= beam_width(emitter_age[beam_cap]);
+            beam_draw_half_q[beam_cap] <= (beam_width(emitter_age[beam_cap])*7+23)/24;
+            beam_length_q[beam_cap] <= emitter_age[beam_cap]<32 ? emitter_age[beam_cap]*16 : 10'd512;
+        end
+    end
+    wire [5:0] beam_draw_hit;
+    genvar beam_g;
+    generate for (beam_g=0; beam_g<6; beam_g=beam_g+1) begin : beam_pixel_test
+        wire horizontal = (beam_side_q[beam_g]==0 && beam_dx_q[beam_g]>=0 && beam_dx_q[beam_g]<beam_length_q[beam_g]) ||
+                          (beam_side_q[beam_g]==1 && beam_dx_q[beam_g]<=0 && beam_dx_q[beam_g]>-$signed({6'd0,beam_length_q[beam_g]}));
+        wire vertical = (beam_side_q[beam_g]==2 && beam_dy_q[beam_g]>=0 && beam_dy_q[beam_g]<beam_length_q[beam_g]) ||
+                        (beam_side_q[beam_g]==3 && beam_dy_q[beam_g]<=0 && beam_dy_q[beam_g]>-$signed({6'd0,beam_length_q[beam_g]}));
+        wire horizontal_cross = beam_side_q[beam_g]<2 && beam_dy_q[beam_g]>=-$signed({11'd0,beam_draw_half_q[beam_g]}) &&
+                                beam_dy_q[beam_g]<$signed({11'd0,beam_draw_half_q[beam_g]});
+        wire vertical_cross = beam_side_q[beam_g]>=2 && beam_dx_q[beam_g]>=-$signed({11'd0,beam_draw_half_q[beam_g]}) &&
+                              beam_dx_q[beam_g]<$signed({11'd0,beam_draw_half_q[beam_g]});
+        assign beam_draw_hit[beam_g] = beam_active_q[beam_g] && beam_half_q[beam_g]!=0 &&
+                                         ((horizontal && horizontal_cross) || (vertical && vertical_cross));
+    end endgenerate
+    wire direct_draw = |beam_draw_hit;
+    reg direct_hit, seed_cover;
     reg [11:0] seed_address;
-    reg signed [15:0] seed_u, seed_v;
+    reg signed [15:0] seed_dx_q [0:5], seed_dy_q [0:5];
+    reg [5:0] seed_active_q;
+    integer seed_index, seed_select;
+    always @(posedge clk) begin
+        seed_active_q <= seed_active;
+        for (seed_index=0; seed_index<6; seed_index=seed_index+1) begin
+            seed_dx_q[seed_index] <= $signed({1'b0,scan_x})-($signed(seed_x[seed_index])>>>6);
+            seed_dy_q[seed_index] <= $signed({1'b0,scan_y})-($signed(seed_y[seed_index])>>>6);
+        end
+    end
+    always @* begin
+        seed_cover=0;
+        seed_address=0;
+        for (seed_select=0; seed_select<6; seed_select=seed_select+1) begin
+            if (seed_active_q[seed_select] && seed_dx_q[seed_select]>=-32 && seed_dx_q[seed_select]<32 &&
+                seed_dy_q[seed_select]>=-32 && seed_dy_q[seed_select]<32) begin
+                seed_cover=1;
+                seed_address={seed_dy_q[seed_select][5:0]^6'd32,seed_dx_q[seed_select][5:0]^6'd32};
+            end
+        end
+    end
     reg seed_cover_d0;
     wire [11:0] seed_pixel;
     card2_seed_rom u_seed_rom(.clka(clk), .addra(seed_address), .douta(seed_pixel));
-    reg signed [15:0] dx,dy,pdx,pdy;
+    reg signed [15:0] pdx,pdy;
     reg [9:0] beam_half, beam_draw_half, beam_length;
     reg visible_beam;
     always @(*) begin
-        direct_draw=0; direct_hit=0; seed_cover=0; seed_address=0; seed_u=0; seed_v=0; dx=0;dy=0;pdx=0;pdy=0;beam_half=0;beam_draw_half=0;beam_length=0;visible_beam=0;
+        direct_hit=0; pdx=0;pdy=0;beam_half=0;beam_draw_half=0;beam_length=0;visible_beam=0;
         for(i=0;i<6;i=i+1) begin
-            dx=$signed({1'b0,scan_x})-($signed(seed_x[i])>>>6);
-            dy=$signed({1'b0,scan_y})-($signed(seed_y[i])>>>6);
             pdx=$signed({1'b0,player_x})+16'sd14-($signed(seed_x[i])>>>6);
             pdy=$signed({1'b0,player_y})+16'sd23-($signed(seed_y[i])>>>6);
             if(seed_active[i]) begin
-                if(dx>=-32 && dx<32 && dy>=-32 && dy<32) begin
-                    seed_u=dx+32; seed_v=dy+32;
-                    seed_address={seed_v[5:0],seed_u[5:0]}; seed_cover=1;
-                end
                 if(pdx>=-12 && pdx<=12 && pdy>=-12 && pdy<=12) direct_hit=1;
             end
-            dx=$signed({1'b0,scan_x})-($signed(emitter_x[i])>>>6);
-            dy=$signed({1'b0,scan_y})-($signed(emitter_y[i])>>>6);
             pdx=$signed({1'b0,player_x})+16'sd14-($signed(emitter_x[i])>>>6);
             pdy=$signed({1'b0,player_y})+16'sd23-($signed(emitter_y[i])>>>6);
             visible_beam=emitter_active[i] && emitter_age[i]>=20 && emitter_age[i]<140;
-            if(emitter_age[i]<50) beam_half=((emitter_age[i]-20)*24)/30;
-            else if(emitter_age[i]<110) beam_half=24;
-            else beam_half=((140-emitter_age[i])*24)/30;
+            beam_half=beam_width(emitter_age[i]);
             // Approximate the bright centre of the textured beam separately from its hit area.
             beam_draw_half=(beam_half*7+23)/24;
             // The stationary beam grows throughout its delay and warmup.
@@ -150,25 +237,22 @@ module boss_card2_engine (
             else beam_length=512;
             if(visible_beam && beam_half!=0) begin
                 case(emitter_side[i])
-                0: begin if(dx>=0 && dx<beam_length && dy>=-$signed({1'b0,beam_draw_half}) && dy<$signed({1'b0,beam_draw_half})) direct_draw=1;
-                         if(pdx>=0 && pdx<beam_length && pdy>=-$signed({1'b0,beam_half}) && pdy<$signed({1'b0,beam_half})) direct_hit=1; end
-                1: begin if(dx<=0 && -dx<beam_length && dy>=-$signed({1'b0,beam_draw_half}) && dy<$signed({1'b0,beam_draw_half})) direct_draw=1;
-                         if(pdx<=0 && -pdx<beam_length && pdy>=-$signed({1'b0,beam_half}) && pdy<$signed({1'b0,beam_half})) direct_hit=1; end
-                2: begin if(dy>=0 && dy<beam_length && dx>=-$signed({1'b0,beam_draw_half}) && dx<$signed({1'b0,beam_draw_half})) direct_draw=1;
-                         if(pdy>=0 && pdy<beam_length && pdx>=-$signed({1'b0,beam_half}) && pdx<$signed({1'b0,beam_half})) direct_hit=1; end
-                3: begin if(dy<=0 && -dy<beam_length && dx>=-$signed({1'b0,beam_draw_half}) && dx<$signed({1'b0,beam_draw_half})) direct_draw=1;
-                         if(pdy<=0 && -pdy<beam_length && pdx>=-$signed({1'b0,beam_half}) && pdx<$signed({1'b0,beam_half})) direct_hit=1; end
+                0: if(pdx>=0 && pdx<beam_length && pdy>=-$signed({1'b0,beam_half}) && pdy<$signed({1'b0,beam_half})) direct_hit=1;
+                1: if(pdx<=0 && -pdx<beam_length && pdy>=-$signed({1'b0,beam_half}) && pdy<$signed({1'b0,beam_half})) direct_hit=1;
+                2: if(pdy>=0 && pdy<beam_length && pdx>=-$signed({1'b0,beam_half}) && pdx<$signed({1'b0,beam_half})) direct_hit=1;
+                3: if(pdy<=0 && -pdy<beam_length && pdx>=-$signed({1'b0,beam_half}) && pdx<$signed({1'b0,beam_half})) direct_hit=1;
                 endcase
             end
         end
     end
-    reg direct_draw_d0;
+    reg direct_draw_d1, curve_draw_d1;
     always @(posedge clk) begin
-        direct_draw_d0 <= enable && direct_draw;
+        direct_draw_d1 <= enable && direct_draw;
+        curve_draw_d1 <= curve_draw;
         seed_cover_d0 <= enable && seed_cover;
     end
     wire seed_visible = seed_cover_d0 && seed_pixel != 12'hf0f;
-    assign draw = enable && (curve_draw || direct_draw_d0 || seed_visible);
+    assign draw = enable && (curve_draw_d1 || direct_draw_d1 || seed_visible);
     assign draw_color = seed_visible ? seed_pixel : 12'hd9f;
     assign hit = enable && (curve_hit || (frame_pulse && direct_hit && !player_invincible));
 endmodule

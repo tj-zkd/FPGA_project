@@ -43,7 +43,8 @@ module gpu_bullet_manager #(
     // ==========================================
     // 每帧依次生成子弹、擦除旧像素、更新位置和碰撞、绘制新像素。
     // 复位或阶段切换时先逐地址清空显存，再等待下一帧。
-    localparam S_IDLE=0, S_SPAWN=1, S_ERASE=2, S_UPDATE=3, S_DRAW=4, S_CLEAR=5;
+    localparam S_IDLE=0, S_SPAWN=1, S_ERASE=2, S_UPDATE=3, S_DRAW=4, S_CLEAR=5,
+               S_FETCH=6, S_READ=7;
     reg [2:0] state;
     localparam VRAM_W = 384;
     localparam VRAM_H = 448;
@@ -77,16 +78,16 @@ module gpu_bullet_manager #(
     // ==========================================
     // 2. 物理引擎与数据结构
     // ==========================================
-    reg signed [19:0] b_x [0:N_BULLETS-1];
-    reg signed [19:0] b_y [0:N_BULLETS-1];
-    // 速度位宽由 16 扩到 18: 阶段3 自机流弹 4.5px/帧 = 36864, 超过 signed[15:0] 正范围
-    reg signed [17:0] b_vx [0:N_BULLETS-1];
-    reg signed [17:0] b_vy [0:N_BULLETS-1];
-    reg [1:0] b_mode [0:N_BULLETS-1];
-    reg [7:0] b_accel_left [0:N_BULLETS-1];
-    reg signed [16:0] b_dir_x [0:N_BULLETS-1], b_dir_y [0:N_BULLETS-1];
-    reg [16:0] b_speed [0:N_BULLETS-1];
-    reg [9:0] b_age [0:N_BULLETS-1];
+    wire [146:0] bullet_q;
+    reg [2:0] fetch_pass;
+    wire signed [19:0] b_x, b_y;
+    wire signed [17:0] b_vx, b_vy;
+    wire [1:0] b_mode;
+    wire [7:0] b_accel_left;
+    wire signed [16:0] b_dir_x, b_dir_y;
+    wire [16:0] b_speed;
+    wire [9:0] b_age;
+    assign {b_x,b_y,b_vx,b_vy,b_mode,b_accel_left,b_dir_x,b_dir_y,b_speed,b_age}=bullet_q;
     reg [N_BULLETS-1:0] b_turn_reverse;
     reg [N_BULLETS-1:0] b_act;
     reg [N_BULLETS-1:0] b_grazed;
@@ -103,7 +104,7 @@ module gpu_bullet_manager #(
     reg [11:0] card2_side;
     reg [15:0] card2_rng;
     reg [15:0] card2_seed_clock;
-    always @(posedge i_clk_25M or negedge i_rst_n) begin
+    always @(posedge i_clk_25M) begin
         if (!i_rst_n) card2_seed_clock <= 16'h1;
         else card2_seed_clock <= {card2_seed_clock[14:0],card2_seed_clock[15]^card2_seed_clock[13]^card2_seed_clock[12]^card2_seed_clock[10]};
     end
@@ -148,8 +149,8 @@ module gpu_bullet_manager #(
 
 
     // 坐标映射与边界计算
-    wire signed [15:0] int_x = b_x[ptr][19:6];
-    wire signed [15:0] int_y = b_y[ptr][19:6];
+    wire signed [15:0] int_x = b_x[19:6];
+    wire signed [15:0] int_y = b_y[19:6];
     wire signed [15:0] rel_x = int_x - 32;
     wire signed [15:0] rel_y = int_y - 16;
 
@@ -195,7 +196,7 @@ module gpu_bullet_manager #(
     reg [16:0] dv_quo;
     reg [4:0]  dv_cnt;
 
-    always @(posedge i_clk_25M or negedge i_rst_n) begin
+    always @(posedge i_clk_25M) begin
         if (!i_rst_n) begin
             norm_state <= NS_IDLE;
             r_aim_ux <= 17'sd16384; r_aim_uy <= 17'sd0;
@@ -909,12 +910,12 @@ module gpu_bullet_manager #(
     endfunction
     wire signed [16:0] boss2_x = boss2_dir_x(spawn_idx);
     wire signed [16:0] boss2_y = boss2_dir_y(spawn_idx);
-    wire signed [35:0] turn_x_product = $signed(b_dir_x[ptr]) * 36'sd16382 +
-        (b_turn_reverse[ptr] ? 1 : -1) * $signed(b_dir_y[ptr]) * 36'sd286;
-    wire signed [35:0] turn_y_product = $signed(b_dir_y[ptr]) * 36'sd16382 +
-        (b_turn_reverse[ptr] ? -1 : 1) * $signed(b_dir_x[ptr]) * 36'sd286;
-    wire signed [33:0] boss2_velocity_x = $signed(b_dir_x[ptr]) * $signed({1'b0, b_speed[ptr]});
-    wire signed [33:0] boss2_velocity_y = $signed(b_dir_y[ptr]) * $signed({1'b0, b_speed[ptr]});
+    wire signed [35:0] turn_x_product = $signed(b_dir_x) * 36'sd16382 +
+        (b_turn_reverse[ptr] ? 1 : -1) * $signed(b_dir_y) * 36'sd286;
+    wire signed [35:0] turn_y_product = $signed(b_dir_y) * 36'sd16382 +
+        (b_turn_reverse[ptr] ? -1 : 1) * $signed(b_dir_x) * 36'sd286;
+    wire signed [33:0] boss2_velocity_x = $signed(b_dir_x) * $signed({1'b0, b_speed});
+    wire signed [33:0] boss2_velocity_y = $signed(b_dir_y) * $signed({1'b0, b_speed});
     // 100 angles represent half of the spacing of a 50-bullet ring.
     function signed [17:0] boss3_cos;
         input [6:0] angle;
@@ -1131,7 +1132,85 @@ module gpu_bullet_manager #(
     // ==========================================
     // 3. GPU 管线状态机控制
     // ==========================================
-    always @(posedge i_clk_25M or negedge i_rst_n) begin
+    reg signed [19:0] next_x, next_y;
+    reg signed [17:0] next_vx, next_vy;
+    reg [1:0] next_mode;
+    reg [7:0] next_accel;
+    reg signed [16:0] next_dir_x, next_dir_y;
+    reg [16:0] next_speed;
+    reg [9:0] next_age;
+    wire bounce_x = (int_x <= 32 && b_vx < 0) || (int_x >= 412 && b_vx > 0);
+    wire bounce_y = int_y <= 16 && b_vy < 0;
+    always @* begin
+        {next_x,next_y,next_vx,next_vy,next_mode,next_accel,next_dir_x,next_dir_y,next_speed,next_age}=bullet_q;
+        if (i_pattern_phase == 3'd4 || i_pattern_phase == 3'd3) begin
+            if (b_age != 1023) next_age = b_age + 1'b1;
+            next_x = b_x + (boss2_velocity_x >>> 21);
+            next_y = b_y + (boss2_velocity_y >>> 21);
+            if (i_pattern_phase == 3'd4) begin
+                if (b_age < 30) next_speed = b_speed - 17'd273;
+                else if (b_age < 120) next_speed = b_speed + 17'd246;
+            end else if (b_age >= 30 && b_age < 220) begin
+                next_dir_x = turn_x_product >>> 14;
+                next_dir_y = turn_y_product >>> 14;
+                next_speed = b_speed + 17'd410;
+            end
+        end else if (b_mode != MODE_FREEZE) begin
+            next_x = b_x + (b_vx >>> 7);
+            next_y = b_y + (b_vy >>> 7);
+            if (b_mode == MODE_ACCEL) begin
+                next_vx = b_vx + (circle16_vx(ptr[3:0]) >>> 6);
+                next_vy = b_vy + (circle16_vy(ptr[3:0]) >>> 6);
+            end else if (b_accel_left != 0) begin
+                next_vx = b_vx + ACCEL_X;
+                next_vy = b_vy + ACCEL_Y;
+                next_accel = b_accel_left - 1'b1;
+            end
+            if (b_mode == MODE_BOUNCE && (bounce_x || bounce_y)) begin
+                if (b_bounced[ptr]) next_mode = MODE_NORMAL;
+                else begin
+                    if (bounce_x) next_vx = -b_vx;
+                    if (bounce_y) next_vy = -b_vy;
+                end
+            end
+        end
+    end
+    wire store_spawn = state == S_SPAWN && spawn_cnt != 0 && !b_act[spawn_ptr];
+    wire store_update = state == S_UPDATE && b_act[ptr];
+    wire [PTR_WIDTH-1:0] store_addr = store_spawn ? spawn_ptr : ptr;
+    wire [16:0] store_dir_x = i_pattern_phase == 3'd4 ? card2_ux : boss2_x;
+    wire [16:0] store_dir_y = i_pattern_phase == 3'd4 ? card2_uy : boss2_y;
+    wire [146:0] store_data = store_spawn ?
+        {w_spawn_x,w_spawn_y,w_spawn_vx,w_spawn_vy,w_spawn_mode,ACCEL_FRAMES,store_dir_x,store_dir_y,17'd16384,10'd0} :
+        {next_x,next_y,next_vx,next_vy,next_mode,next_accel,next_dir_x,next_dir_y,next_speed,next_age};
+    reg store_pending;
+    reg [PTR_WIDTH-1:0] store_addr_q;
+    reg [146:0] store_data_q;
+    wire accept_store = i_rst_n && !i_clear && i_pattern_phase == r_phase;
+    always @(posedge i_clk_25M) begin
+        store_pending <= accept_store && (store_spawn || store_update);
+        if (store_spawn || store_update) begin
+            store_addr_q <= store_addr;
+            store_data_q <= store_data;
+        end
+    end
+
+    // Separate the synchronous RAM ports from the spawn and update arithmetic.
+    // S_FETCH drains a pending write before S_READ can fetch that same slot.
+    genvar store_lane;
+    generate for (store_lane=0; store_lane<5; store_lane=store_lane+1) begin : bullet_ram_lane
+        localparam BASE = 32*store_lane;
+        localparam WIDTH = store_lane==4 ? 19 : 32;
+        (* ram_style = "block" *) reg [WIDTH-1:0] memory [0:N_BULLETS-1];
+        reg [WIDTH-1:0] read_data;
+        always @(posedge i_clk_25M) begin
+            if (store_pending && accept_store)
+                memory[store_addr_q] <= store_data_q[BASE +: WIDTH];
+            if (state==S_READ) read_data <= memory[ptr];
+        end
+        assign bullet_q[BASE +: WIDTH] = read_data;
+    end endgenerate
+    always @(posedge i_clk_25M) begin
         if (!i_rst_n) begin
             state <= S_CLEAR; clr_addr <= 0;
             ptr <= 0; spawn_ptr <= 0; spawn_scan_cnt <= 0;
@@ -1228,17 +1307,7 @@ module gpu_bullet_manager #(
                             b_grazed[spawn_ptr] <= 1'b0;
                             b_freezable[spawn_ptr] <= w_spawn_freezable;
                             b_bounced[spawn_ptr] <= 1'b0;
-                            b_x[spawn_ptr] <= w_spawn_x;
-                            b_y[spawn_ptr] <= w_spawn_y;
-                            b_vx[spawn_ptr] <= w_spawn_vx;
-                            b_vy[spawn_ptr] <= w_spawn_vy;
-                            b_mode[spawn_ptr] <= w_spawn_mode;
-                            b_accel_left[spawn_ptr] <= ACCEL_FRAMES;
-                            b_age[spawn_ptr] <= 0;
-                            b_dir_x[spawn_ptr] <= i_pattern_phase == 3'd4 ? card2_ux : boss2_x;
-                            b_dir_y[spawn_ptr] <= i_pattern_phase == 3'd4 ? card2_uy : boss2_y;
                             if(i_pattern_phase == 3'd4) card2_rng <= card2_next_rng;
-                            b_speed[spawn_ptr] <= 17'd16384;
                             b_turn_reverse[spawn_ptr] <= spawn_wave[0];
 
                             spawn_ptr <= spawn_ptr + 1'b1;
@@ -1252,32 +1321,29 @@ module gpu_bullet_manager #(
                             spawn_scan_cnt <= spawn_scan_cnt + 1'b1;
                         end
                     end else begin
-                        state <= S_ERASE; ptr <= 0; px_cnt <= 0; spawn_scan_cnt <= 0;
+                        state <= S_FETCH; fetch_pass <= S_ERASE; ptr <= 0; px_cnt <= 0; spawn_scan_cnt <= 0;
                     end
                 end
 
+                S_FETCH: state <= S_READ;
+                S_READ: state <= fetch_pass;
                 S_ERASE: begin
                     if (b_act[ptr]) begin
                         if (px_valid && stamp_visible) begin vram_we <= 1; vram_waddr <= px_addr; vram_wdata <= 0; end
                         if (px_cnt == (i_pattern_phase == 3'd4 ? 8'd255 : 8'd15)) begin
                             px_cnt <= 0;
-                            if (ptr == N_BULLETS-1) begin state <= S_UPDATE; ptr <= 0; end
-                            else ptr <= ptr + 1'b1;
+                            if (ptr == N_BULLETS-1) begin state <= S_FETCH; fetch_pass <= S_UPDATE; ptr <= 0; end
+                            else begin ptr <= ptr + 1'b1; fetch_pass <= state; state <= S_FETCH; end
                         end else px_cnt <= px_cnt + 1'b1;
                     end else begin
-                        if (ptr == N_BULLETS-1) begin state <= S_UPDATE; ptr <= 0; end
-                        else ptr <= ptr + 1'b1;
+                        if (ptr == N_BULLETS-1) begin state <= S_FETCH; fetch_pass <= S_UPDATE; ptr <= 0; end
+                        else begin ptr <= ptr + 1'b1; fetch_pass <= state; state <= S_FETCH; end
                     end
                 end
 
                 S_UPDATE: begin
                     if (b_act[ptr]) begin
                         if (i_pattern_phase == 3'd4) begin
-                            if (b_age[ptr] < 10'd1023) b_age[ptr] <= b_age[ptr] + 1'b1;
-                            if (b_age[ptr] < 30) b_speed[ptr] <= b_speed[ptr] - 17'd273;
-                            else if (b_age[ptr] < 120) b_speed[ptr] <= b_speed[ptr] + 17'd246;
-                            b_x[ptr] <= b_x[ptr] + (boss2_velocity_x >>> 21);
-                            b_y[ptr] <= b_y[ptr] + (boss2_velocity_y >>> 21);
                             if (int_x > px+10 && int_x < px+22 && int_y > py+18 && int_y < py+30) begin
                                 if (!i_player_inv) o_hit_event <= 1'b1;
                                 b_act[ptr] <= 1'b0;
@@ -1286,14 +1352,6 @@ module gpu_bullet_manager #(
                             end
                             if (int_x < 24 || int_x > 424 || int_y < 8 || int_y > 470) b_act[ptr] <= 1'b0;
                         end else if (i_pattern_phase == 3'd3) begin
-                            if (b_age[ptr] < 10'd1023) b_age[ptr] <= b_age[ptr] + 1'b1;
-                            if (b_age[ptr] >= 10'd30 && b_age[ptr] < 10'd220) begin
-                                b_dir_x[ptr] <= turn_x_product >>> 14;
-                                b_dir_y[ptr] <= turn_y_product >>> 14;
-                                b_speed[ptr] <= b_speed[ptr] + 17'd410;
-                            end
-                            b_x[ptr] <= b_x[ptr] + (boss2_velocity_x >>> 21);
-                            b_y[ptr] <= b_y[ptr] + (boss2_velocity_y >>> 21);
                             if (int_x > px+10 && int_x < px+22 && int_y > py+18 && int_y < py+30) begin
                                 if (!i_player_inv) o_hit_event <= 1'b1;
                                 b_act[ptr] <= 1'b0;
@@ -1302,21 +1360,9 @@ module gpu_bullet_manager #(
                                 b_grazed[ptr] <= 1'b1;
                             end
                             // Retain bullets during the initial delay, then reclaim off-screen slots.
-                            if (b_age[ptr] >= 10'd30 && (int_x < 24 || int_x > 424 || int_y < -56 || int_y > 470))
+                            if (b_age >= 10'd30 && (int_x < 24 || int_x > 424 || int_y < -56 || int_y > 470))
                                 b_act[ptr] <= 1'b0;
-                        end else if (b_mode[ptr] != MODE_FREEZE) begin
-                            if (b_mode[ptr] == MODE_ACCEL) begin
-                                b_vx[ptr] <= b_vx[ptr] + (circle16_vx(ptr[3:0]) >>> 6);
-                                b_vy[ptr] <= b_vy[ptr] + (circle16_vy(ptr[3:0]) >>> 6);
-                            end else if (b_accel_left[ptr] != 0) begin
-                                b_vx[ptr] <= b_vx[ptr] + ACCEL_X;
-                                b_vy[ptr] <= b_vy[ptr] + ACCEL_Y;
-                                b_accel_left[ptr] <= b_accel_left[ptr] - 1'b1;
-                            end
-
-                            b_x[ptr] <= b_x[ptr] + ($signed(b_vx[ptr]) >>> 7);
-                            b_y[ptr] <= b_y[ptr] + ($signed(b_vy[ptr]) >>> 7);
-
+                        end else if (b_mode != MODE_FREEZE) begin
                             if (int_x > px+10 && int_x < px+22 && int_y > py+18 && int_y < py+30) begin
                                 if (!i_player_inv) o_hit_event <= 1'b1;
                                 b_act[ptr] <= 1'b0;
@@ -1327,17 +1373,9 @@ module gpu_bullet_manager #(
                                 end
                             end
 
-                            if (b_mode[ptr] == MODE_BOUNCE) begin
-                                if (((int_x <= 32 && b_vx[ptr] < 0) || (int_x >= 412 && b_vx[ptr] > 0) ||
-                                     (int_y <= 16 && b_vy[ptr] < 0)) && !b_bounced[ptr]) begin
-                                    if ((int_x <= 32 && b_vx[ptr] < 0) || (int_x >= 412 && b_vx[ptr] > 0))
-                                        b_vx[ptr] <= -b_vx[ptr];
-                                    if (int_y <= 16 && b_vy[ptr] < 0)
-                                        b_vy[ptr] <= -b_vy[ptr];
+                            if (b_mode == MODE_BOUNCE) begin
+                                if ((bounce_x || bounce_y) && !b_bounced[ptr]) begin
                                     b_bounced[ptr] <= 1'b1;
-                                end else if (((int_x <= 32 && b_vx[ptr] < 0) || (int_x >= 412 && b_vx[ptr] > 0) ||
-                                             (int_y <= 16 && b_vy[ptr] < 0)) && b_bounced[ptr]) begin
-                                    b_mode[ptr] <= MODE_NORMAL;
                                 end
 
                                 if (int_y > 470 || int_x < 8 || int_x > 440)
@@ -1348,8 +1386,8 @@ module gpu_bullet_manager #(
                             end
                         end
                     end
-                    if (ptr == N_BULLETS-1) begin state <= S_DRAW; ptr <= 0; px_cnt <= 0; end
-                    else ptr <= ptr + 1'b1;
+                    if (ptr == N_BULLETS-1) begin state <= S_FETCH; fetch_pass <= S_DRAW; ptr <= 0; px_cnt <= 0; end
+                    else begin ptr <= ptr + 1'b1; fetch_pass <= state; state <= S_FETCH; end
                 end
 
                 S_DRAW: begin
@@ -1357,16 +1395,16 @@ module gpu_bullet_manager #(
                         // bit0=有子弹; bit1=冻结态(MODE_FREEZE), 顶层据此上白色
                         if (px_valid && stamp_visible) begin
                             vram_we <= 1; vram_waddr <= px_addr;
-                            vram_wdata <= {i_pattern_phase == 3'd4 ? CARD2_SPRITE_HIGHLIGHT[px_cnt] : (b_mode[ptr] == MODE_FREEZE), 1'b1};
+                            vram_wdata <= {i_pattern_phase == 3'd4 ? CARD2_SPRITE_HIGHLIGHT[px_cnt] : (b_mode == MODE_FREEZE), 1'b1};
                         end
                         if (px_cnt == (i_pattern_phase == 3'd4 ? 8'd255 : 8'd15)) begin
                             px_cnt <= 0;
                             if (ptr == N_BULLETS-1) begin state <= S_IDLE; ptr <= 0; end
-                            else ptr <= ptr + 1'b1;
+                            else begin ptr <= ptr + 1'b1; fetch_pass <= state; state <= S_FETCH; end
                         end else px_cnt <= px_cnt + 1'b1;
                     end else begin
                         if (ptr == N_BULLETS-1) begin state <= S_IDLE; ptr <= 0; end
-                        else ptr <= ptr + 1'b1;
+                        else begin ptr <= ptr + 1'b1; fetch_pass <= state; state <= S_FETCH; end
                     end
                 end
                 endcase

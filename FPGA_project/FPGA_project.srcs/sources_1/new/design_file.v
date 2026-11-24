@@ -36,14 +36,37 @@ module design_file(
  always @(posedge pclk or negedge locked)
    if (!locked) ready <= 0; else ready <= {ready[1:0],1'b1};
  reg [11:0] x = 0, y = 0;
- reg [7:0] phase = 0;
+ // Incremental exact 2/3 scaling.  The previous constant dividers sat in
+ // front of every game pixel path; a modulo-three phase plus an accumulator
+ // produces the identical floor(2*coordinate/3) sequence with no divider.
+ reg [9:0] gx_acc = 0, gy_acc = 0;
+ reg [1:0] x_scale_phase = 0, y_scale_phase = 0;
  always @(posedge pclk) begin
-   if (!ready[2]) begin x<=0; y<=0; phase<=0; end
-   else if (x==1649) begin
-     x<=0;
-     if (y==749) begin y<=0; phase<=phase+1'b1; end
-     else y<=y+1'b1;
-   end else x<=x+1'b1;
+   if (!ready[2]) begin
+     x<=0; y<=0; gx_acc<=0; gy_acc<=0;
+     x_scale_phase<=0; y_scale_phase<=0;
+   end else begin
+     if (x==1649) begin
+       x<=0;
+       gx_acc<=0; x_scale_phase<=0;
+       if (y==749) begin
+         y<=0; gy_acc<=0; y_scale_phase<=0;
+       end else begin
+         y<=y+1'b1;
+         if (y_scale_phase==0) y_scale_phase<=1;
+         else if (y_scale_phase==1) begin y_scale_phase<=2; gy_acc<=gy_acc+1'b1; end
+         else begin y_scale_phase<=0; gy_acc<=gy_acc+1'b1; end
+       end
+     end else begin
+       x<=x+1'b1;
+       if (x==159) begin gx_acc<=0; x_scale_phase<=0; end
+       else if (x>=160 && x<1120) begin
+         if (x_scale_phase==0) x_scale_phase<=1;
+         else if (x_scale_phase==1) begin x_scale_phase<=2; gx_acc<=gx_acc+1'b1; end
+         else begin x_scale_phase<=0; gx_acc<=gx_acc+1'b1; end
+       end
+     end
+   end
  end
  // Active video followed by front porch, positive sync, and back porch.
  wire de = ready[2] && x<1280 && y<720;
@@ -72,10 +95,7 @@ module design_file(
  // Scale the 640x480 logical scene by 3/2, centered at x=160.
  // The game renderer runs at PixelClk so every output pixel has a valid sample.
  wire in_view = x>=160 && x<1120 && y<720;
- wire [12:0] view_x = {1'b0,x} - 13'd160;
- wire [12:0] gx_scaled = (view_x << 1) / 13'd3;
- wire [12:0] gy_scaled = ({1'b0,y} << 1) / 13'd3;
- wire [9:0] gx = gx_scaled[9:0], gy = gy_scaled[9:0];
+ wire [9:0] gx = gx_acc, gy = gy_acc;
  wire [11:0] game_rgb;
  (* ASYNC_REG="TRUE" *) reg [2:0] game_ready=0;
  always @(posedge game_clk or negedge locked)
