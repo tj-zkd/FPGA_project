@@ -14,7 +14,7 @@
 #include "keyboard_map.h"
 _Static_assert(GK_W==KEY_W && GK_S==KEY_S && GK_A==KEY_A && GK_D==KEY_D &&
  GK_UP==KEY_UP && GK_DOWN==KEY_DOWN && GK_LEFT==KEY_LEFT && GK_RIGHT==KEY_RIGHT &&
- GK_ENTER==KEY_ENTER && GK_KPENTER==KEY_KPENTER && GK_P==KEY_P,"evdev key mapping");
+ GK_ENTER==KEY_ENTER && GK_KPENTER==KEY_KPENTER && GK_P==KEY_P && GK_LSHIFT==KEY_LEFTSHIFT && GK_RSHIFT==KEY_RIGHTSHIFT,"evdev key mapping");
 static volatile sig_atomic_t running=1;
 static void stop(int sig){(void)sig;running=0;}
 static int open_gpio(void){
@@ -24,14 +24,14 @@ static int open_gpio(void){
   int fd=open(path,O_RDONLY|O_CLOEXEC);if(fd<0)continue;
   struct gpiochip_info info;
   if(ioctl(fd,GPIO_GET_CHIPINFO_IOCTL,&info)<0){close(fd);continue;}
-  if(info.lines<60 || (!strstr(info.label,"zynq")&&!strstr(info.label,"e000a000"))){close(fd);continue;}
+  if(info.lines<61 || (!strstr(info.label,"zynq")&&!strstr(info.label,"e000a000"))){close(fd);continue;}
   struct gpiohandle_request req={0};
-  req.flags=GPIOHANDLE_REQUEST_OUTPUT;req.lines=6;
+  req.flags=GPIOHANDLE_REQUEST_OUTPUT;req.lines=7;
   strcpy(req.consumer_label,"touhou-usb-keyboard");
-  for(unsigned i=0;i<6;i++)req.lineoffsets[i]=54+i;
+  for(unsigned i=0;i<7;i++)req.lineoffsets[i]=54+i;
   int ok=ioctl(fd,GPIO_GET_LINEHANDLE_IOCTL,&req);close(fd);
   if(ok<0){perror("request PS EMIO GPIO lines");return -1;}
-  printf("Using %s (%s), EMIO0..5\n",path,info.label);return req.fd;
+  printf("Using %s (%s), EMIO0..6\n",path,info.label);return req.fd;
  }
  fprintf(stderr,"Zynq GPIO character device not found.\n");return -1;
 }
@@ -55,6 +55,7 @@ static int publish(int fd,unsigned mask,unsigned *heartbeat){
  struct gpiohandle_data d={0};*heartbeat^=1;
  for(unsigned i=0;i<5;i++)d.values[i]=(mask>>i)&1;
  d.values[5]=*heartbeat;
+ d.values[6]=(mask>>5)&1;
  return ioctl(fd,GPIOHANDLE_SET_LINE_VALUES_IOCTL,&d);
 }
 int main(void){
@@ -63,7 +64,7 @@ int main(void){
  int gpio=open_gpio();if(gpio<0)return 1;
  int keyboard=-1;unsigned heartbeat=0,tick=0,previous=~0u;
  struct timespec deadline;clock_gettime(CLOCK_MONOTONIC,&deadline);
- puts("Touhou USB keyboard: WASD/arrows move; Enter/P starts, pauses or restarts.");
+ puts("Touhou USB keyboard: WASD/arrows move; Shift focuses; Enter/P starts, pauses or restarts.");
  puts("Waiting for a USB keyboard on J3 HOST (J5/J6 fitted)...");
  while(running){
   if(keyboard<0 && tick%25==0)keyboard=open_keyboard();

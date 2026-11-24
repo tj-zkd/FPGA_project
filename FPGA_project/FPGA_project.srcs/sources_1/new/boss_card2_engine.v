@@ -12,9 +12,12 @@ module boss_card2_engine (
     output wire [5:0] scatter_valid,
     output wire [119:0] scatter_x, scatter_y,
     output wire [11:0] scatter_side,
-    output wire render_busy
+    output wire render_busy,
+    output wire move_start_aimed, move_start_cross
 );
     wire emit_aimed, emit_cross;
+    assign move_start_aimed = emit_aimed;
+    assign move_start_cross = emit_cross;
     boss_card2_scheduler u_schedule(.clk(clk),.reset_n(reset_n),.enable(enable),
         .frame_pulse(frame_pulse),.emit_aimed(emit_aimed),.emit_cross(emit_cross));
     wire [5:0] seed_active, seed_trigger;
@@ -98,7 +101,7 @@ module boss_card2_engine (
         else if(!enable) frame_delay <= 0;
         else frame_delay <= {frame_delay[1:0],frame_pulse};
     end
-    wire curve_draw, curve_hit;
+    wire curve_draw, curve_core, curve_hit;
     curve_laser_shared_render u_render(.clk(clk),.reset_n(reset_n),.clear(!enable),
         .frame_pulse(frame_delay[2]),.laser_index(laser_index),.read_offset(read_offset),
         .selected_active(laser_index < 24 ? curve_active[laser_index] : 1'b0),
@@ -107,7 +110,7 @@ module boss_card2_engine (
         .read_x(laser_index < 24 ? curve_x[laser_index] : 20'sd0),
         .read_y(laser_index < 24 ? curve_y[laser_index] : 20'sd0),
         .scan_x(scan_x),.scan_y(scan_y),.player_x(player_x),.player_y(player_y),
-        .player_invincible(player_invincible),.draw(curve_draw),.hit(curve_hit),.busy(render_busy));
+        .player_invincible(player_invincible),.draw(curve_draw),.core(curve_core),.hit(curve_hit),.busy(render_busy));
 
     // Draw seeds and cardinal fixed beams combinationally, then match the
     // synchronous bitmap's one-clock read latency.
@@ -174,7 +177,7 @@ module boss_card2_engine (
             beam_length_q[beam_cap] <= emitter_age[beam_cap]<32 ? emitter_age[beam_cap]*16 : 10'd512;
         end
     end
-    wire [5:0] beam_draw_hit;
+    wire [5:0] beam_draw_hit, beam_core_hit;
     genvar beam_g;
     generate for (beam_g=0; beam_g<6; beam_g=beam_g+1) begin : beam_pixel_test
         wire horizontal = (beam_side_q[beam_g]==0 && beam_dx_q[beam_g]>=0 && beam_dx_q[beam_g]<beam_length_q[beam_g]) ||
@@ -185,6 +188,12 @@ module boss_card2_engine (
                                 beam_dy_q[beam_g]<$signed({11'd0,beam_draw_half_q[beam_g]});
         wire vertical_cross = beam_side_q[beam_g]>=2 && beam_dx_q[beam_g]>=-$signed({11'd0,beam_draw_half_q[beam_g]}) &&
                               beam_dx_q[beam_g]<$signed({11'd0,beam_draw_half_q[beam_g]});
+        wire horizontal_core = beam_dy_q[beam_g] >= -$signed({12'd0,beam_draw_half_q[beam_g][4:1]}) &&
+                               beam_dy_q[beam_g] < $signed({12'd0,beam_draw_half_q[beam_g][4:1]});
+        wire vertical_core = beam_dx_q[beam_g] >= -$signed({12'd0,beam_draw_half_q[beam_g][4:1]}) &&
+                             beam_dx_q[beam_g] < $signed({12'd0,beam_draw_half_q[beam_g][4:1]});
+        assign beam_core_hit[beam_g] = beam_active_q[beam_g] && beam_half_q[beam_g]!=0 &&
+                                       ((horizontal && horizontal_core) || (vertical && vertical_core));
         assign beam_draw_hit[beam_g] = beam_active_q[beam_g] && beam_half_q[beam_g]!=0 &&
                                          ((horizontal && horizontal_cross) || (vertical && vertical_cross));
     end endgenerate
@@ -217,9 +226,10 @@ module boss_card2_engine (
     card2_seed_rom u_seed_rom(.clka(clk), .addra(seed_address), .douta(seed_pixel));
     reg signed [15:0] pdx,pdy;
     reg [9:0] beam_half, beam_draw_half, beam_length;
+    reg [9:0] collision_half_sixths;
     reg visible_beam;
     always @(*) begin
-        direct_hit=0; pdx=0;pdy=0;beam_half=0;beam_draw_half=0;beam_length=0;visible_beam=0;
+        direct_hit=0; pdx=0;pdy=0;beam_half=0;beam_draw_half=0;beam_length=0;collision_half_sixths=0;visible_beam=0;
         for(i=0;i<6;i=i+1) begin
             pdx=$signed({1'b0,player_x})+16'sd14-($signed(seed_x[i])>>>6);
             pdy=$signed({1'b0,player_y})+16'sd23-($signed(seed_y[i])>>>6);
@@ -228,31 +238,38 @@ module boss_card2_engine (
             end
             pdx=$signed({1'b0,player_x})+16'sd14-($signed(emitter_x[i])>>>6);
             pdy=$signed({1'b0,player_y})+16'sd23-($signed(emitter_y[i])>>>6);
-            visible_beam=emitter_active[i] && emitter_age[i]>=20 && emitter_age[i]<140;
+            visible_beam=emitter_active[i] && emitter_age[i]>=20 && emitter_age[i]<110;
             beam_half=beam_width(emitter_age[i]);
-            // Approximate the bright centre of the textured beam separately from its hit area.
+            // Draw the fixed laser at the same visible width as the curves.
+            // Keep its collision body narrower and include the player's
+            // one-unit half-size in the center-distance test.
             beam_draw_half=(beam_half*7+23)/24;
+            collision_half_sixths = 3*beam_draw_half+6;
             // The stationary beam grows throughout its delay and warmup.
             if(emitter_age[i]<32) beam_length=emitter_age[i]*16;
             else beam_length=512;
             if(visible_beam && beam_half!=0) begin
                 case(emitter_side[i])
-                0: if(pdx>=0 && pdx<beam_length && pdy>=-$signed({1'b0,beam_half}) && pdy<$signed({1'b0,beam_half})) direct_hit=1;
-                1: if(pdx<=0 && -pdx<beam_length && pdy>=-$signed({1'b0,beam_half}) && pdy<$signed({1'b0,beam_half})) direct_hit=1;
-                2: if(pdy>=0 && pdy<beam_length && pdx>=-$signed({1'b0,beam_half}) && pdx<$signed({1'b0,beam_half})) direct_hit=1;
-                3: if(pdy<=0 && -pdy<beam_length && pdx>=-$signed({1'b0,beam_half}) && pdx<$signed({1'b0,beam_half})) direct_hit=1;
+                0: if(pdx>=0 && pdx<beam_length && (pdy*6)>=-$signed({1'b0,collision_half_sixths}) && (pdy*6)<=$signed({1'b0,collision_half_sixths})) direct_hit=1;
+                1: if(pdx<=0 && -pdx<beam_length && (pdy*6)>=-$signed({1'b0,collision_half_sixths}) && (pdy*6)<=$signed({1'b0,collision_half_sixths})) direct_hit=1;
+                2: if(pdy>=0 && pdy<beam_length && (pdx*6)>=-$signed({1'b0,collision_half_sixths}) && (pdx*6)<=$signed({1'b0,collision_half_sixths})) direct_hit=1;
+                3: if(pdy<=0 && -pdy<beam_length && (pdx*6)>=-$signed({1'b0,collision_half_sixths}) && (pdx*6)<=$signed({1'b0,collision_half_sixths})) direct_hit=1;
                 endcase
             end
         end
     end
-    reg direct_draw_d1, curve_draw_d1;
+    reg direct_draw_d1, curve_draw_d1, direct_core_d1, curve_core_d1;
     always @(posedge clk) begin
         direct_draw_d1 <= enable && direct_draw;
         curve_draw_d1 <= curve_draw;
+        direct_core_d1 <= enable && (|beam_core_hit);
+        curve_core_d1 <= curve_core;
         seed_cover_d0 <= enable && seed_cover;
     end
     wire seed_visible = seed_cover_d0 && seed_pixel != 12'hf0f;
     assign draw = enable && (curve_draw_d1 || direct_draw_d1 || seed_visible);
-    assign draw_color = seed_visible ? seed_pixel : 12'hd9f;
+    // Color 2 is a red texture with a pale center (laser1.png).
+    assign draw_color = seed_visible ? seed_pixel :
+                        (curve_core_d1 || direct_core_d1) ? 12'hfbb : 12'hf33;
     assign hit = enable && (curve_hit || (frame_pulse && direct_hit && !player_invincible));
 endmodule

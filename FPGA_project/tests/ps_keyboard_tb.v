@@ -1,10 +1,10 @@
 `timescale 1ns/1ps
 module ps_keyboard_tb;
  reg clk=0;always #5 clk=~clk;
- reg rst=0;reg [5:0] word=0;wire [4:0] keys;
+ reg rst=0;reg [6:0] word=0;wire [5:0] keys;
  ps_keyboard #(.TIMEOUT_CYCLES(40)) dut(.clk(clk),.reset_n(rst),.ps_word(word),.keys(keys));
- task publish(input [4:0] mask);
- begin @(negedge clk);word={~word[5],mask};repeat(7) @(negedge clk);end
+ task publish(input [5:0] mask);
+ begin @(negedge clk);word={mask[5],~word[5],mask[4:0]};repeat(7) @(negedge clk);end
  endtask
  initial begin
  repeat(5) @(negedge clk);rst=1;
@@ -12,6 +12,7 @@ module ps_keyboard_tb;
  repeat(20) @(negedge clk);publish(9);
  repeat(25) @(negedge clk);if(keys!=9)$fatal(1,"heartbeat refresh");
  repeat(25) @(negedge clk);if(keys!=0)$fatal(1,"timeout release");
+ publish(32);if(keys!=32)$fatal(1,"slow");
  publish(16);if(keys!=16)$fatal(1,"start");
  publish(0);if(keys!=0)$fatal(1,"explicit release");
  publish(1);rst=0;repeat(4) @(negedge clk);if(keys!=0)$fatal(1,"reset");

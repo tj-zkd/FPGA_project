@@ -8,10 +8,10 @@ import serial
 from serial.tools import list_ports
 
 BITS = {'w': 0, 'up': 0, 's': 1, 'down': 1, 'a': 2, 'left': 2,
-        'd': 3, 'right': 3, 'return': 4, 'p': 4}
+        'd': 3, 'right': 3, 'return': 4, 'p': 4, 'shift_l': 5, 'shift_r': 5}
 
 def packet(mask):
-    return bytes((0xA5, mask & 31, (mask & 31) ^ 0xFF))
+    return bytes((0xA5, mask & 63, (mask & 63) ^ 0xFF))
 
 class Controller:
     def __init__(self, root):
@@ -24,7 +24,7 @@ class Controller:
         self.ports.pack(pady=12)
         ttk.Button(root, text='刷新串口', command=self.refresh).pack()
         ttk.Button(root, text='连接 / 断开', command=self.connect).pack(pady=8)
-        ttk.Label(root, text='WASD / Arrows: move\nEnter / P: start, pause, resume, restart\nKeep this window focused. Shooting is automatic.', justify='center').pack(pady=10)
+        ttk.Label(root, text='WASD / Arrows: move; Shift: slow\nEnter / P: start, pause, resume, restart\nKeep this window focused. Shooting is automatic.', justify='center').pack(pady=10)
         ttk.Label(root, textvariable=self.status).pack()
         root.bind('<KeyPress>', self.press)
         root.bind('<KeyRelease>', self.release)

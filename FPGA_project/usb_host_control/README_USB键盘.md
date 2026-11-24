@@ -5,7 +5,7 @@
 1. 断电后，在 J5、J6 两处都安装跳线帽，选择 HOST 模式。键盘插在 J3 的 USB HOST（普通 USB-A）接口。J4 USB SLAVE 和 UART 接口不用于插键盘。接口和跳线定义来自 AX7020 用户手册第6.4节。
 2. 接好开发板电源、HDMI 和 JTAG 下载线，使用 JTAG 调试启动模式。USB-UART 线仅用于查看启动日志，可不接；不需要电脑键盘控制窗口。
 3. 双击本目录 start_usb_keyboard.cmd，等待脚本加载游戏和 Linux，随后再等待 USB 键盘枚举。启动时可能需要数十秒，实际取决于 JTAG 速度。
-4. 在直接连接开发板的键盘上按 Enter 开始；WASD 或方向键移动，Enter/P 暂停、继续、胜负后重开。射击自动进行，支持斜向移动；相反方向同时按下时抵消。普通有线 USB 键盘作为首选验证设备。
+4. 在直接连接开发板的键盘上按 Enter 开始；WASD 或方向键移动，按住左或右 Shift 低速移动并显示判定点，Enter/P 暂停、继续、胜负后重开。射击自动进行，支持斜向移动；相反方向同时按下时抵消。普通有线 USB 键盘作为首选验证设备。
 
 电脑仅负责这次 JTAG 加载。加载完成后，不运行 PC 控制程序，游戏按键来自板子的 USB HOST。
 当前包不写 Flash、不生成 SD 卡自启动镜像；断电后仍需要电脑重新运行加载脚本。
@@ -19,13 +19,13 @@
 - zImage：从用户已有的 ALINX PetaLinux 2023.1 资料包提取的 Linux 6.1.5 内核，含原内置 rootfs。
 - system.dtb：基于配套设备树修改；USB0强制HOST，禁用本游戏不存在的旧PL AXI外设。
 - keyboard_initramfs.cpio.gz：启动覆盖层，自动运行本项目的USB键盘服务。
-- touhou-usb-keyboard：ARM Linux静态链接程序，通过USB evdev读取按键，通过GPIO字符设备请求EMIO0..5。
+- touhou-usb-keyboard：ARM Linux静态链接程序，通过USB evdev读取按键，通过GPIO字符设备请求EMIO0..6。
 - boot_linux.elf：设置ARM Linux入口状态并跳转至zImage。
 - boot_manifest.json：启动文件的大小、地址及SHA256记录。
 - ../setup_usb_host.tcl：当前版本Vivado构建脚本。旧setup_uart.tcl/setup_game.tcl不能直接重建当前带DDR的顶层。
 
 启动占用低512MiB DDR范围，未将板卡全部DDR都交给Linux。游戏图像仍由PL的BRAM渲染，输出保持1080P30。
-软件根据GPIO芯片名称识别Zynq GPIO，申请偏移54..59，也就是EMIO0..5；低5位是游戏按键，第5位是心跳翻转标记。板载按键仍能备用。
+软件根据GPIO芯片名称识别Zynq GPIO，申请偏移54..60，也就是EMIO0..6；低5位是游戏按键，第5位是心跳翻转标记，第6位是低速键。板载按键仍能备用。
 20ms发送一次完整按住状态。拔掉键盘会释放所有按键并等待重新接入；若Linux服务或整个ARM停止发送，原PL的约300ms超时保护会清零按键。
 
 ## 可选调试

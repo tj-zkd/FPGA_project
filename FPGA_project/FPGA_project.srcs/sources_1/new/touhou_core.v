@@ -7,7 +7,7 @@ module touhou_core #(
  input wire pixel_clk, reset_n,
  input wire [9:0] scan_x, scan_y,
  input wire scan_en, scan_vs,
- input wire i_btn_up,i_btn_down,i_btn_left,i_btn_right,i_btn_start,
+ input wire i_btn_up,i_btn_down,i_btn_left,i_btn_right,i_btn_start,i_btn_slow,
  output wire [11:0] vga_data_pin
 );
  wire w_clk_25M=pixel_clk;
@@ -15,7 +15,7 @@ module touhou_core #(
  wire [9:0] w_cur_x=scan_x, w_cur_y=scan_y;
  wire w_video_en=scan_en;
  wire vga_vs_pin=scan_vs;
- wire i_sw_shoot=1'b1, i_sw_slow=1'b0, i_sw_invincible=1'b0;
+ wire i_sw_shoot=1'b1, i_sw_slow=i_btn_slow, i_sw_invincible=1'b0;
     reg r_vs_d0, r_vs_d1;
     always @(posedge w_clk_25M)
       if (!w_rst_n) {r_vs_d1,r_vs_d0} <= 0;
@@ -86,7 +86,16 @@ module touhou_core #(
     // ==========================================
     reg [9:0] r_player_x, r_player_y;
     reg [6:0] r_inv_cnt;
-    wire [3:0] w_speed = i_sw_slow ? 4'd1 : 4'd4;
+    // pl00.sht: focus 2.0 px/frame, diagonal 1.4142; truncate to Q7.
+    reg [6:0] r_player_fx, r_player_fy;
+    wire w_move_x = i_btn_left ^ i_btn_right;
+    wire w_move_y = i_btn_up ^ i_btn_down;
+    wire [9:0] w_move_q7 = i_sw_slow ? ((w_move_x && w_move_y) ? 10'd181 : 10'd256) : 10'd512;
+    wire signed [18:0] w_x_q7 = $signed({2'b00, r_player_x, r_player_fx});
+    wire signed [18:0] w_y_q7 = $signed({2'b00, r_player_y, r_player_fy});
+    wire signed [18:0] w_move_signed = $signed({9'b0, w_move_q7});
+    wire signed [18:0] w_next_x = w_x_q7 + (w_move_x ? (i_btn_right ? w_move_signed : -w_move_signed) : 19'sd0);
+    wire signed [18:0] w_next_y = w_y_q7 + (w_move_y ? (i_btn_down ? w_move_signed : -w_move_signed) : 19'sd0);
     wire w_player_invincible = (r_inv_cnt > 0) || i_sw_invincible;
     wire w_hit_pulse;
     wire w_bullet_hit_pulse;
@@ -151,8 +160,25 @@ module touhou_core #(
     reg       r_boss_dir_down;
     reg       r_boss_move_active;
     reg [7:0] r_boss_move_timer;
+    wire w_card2_emit_aimed, w_card2_emit_cross;
     reg [2:0] r_motion_phase;
     reg [6:0] r_card1_entry_age;
+    reg [7:0] r_card2_move_wait;
+    reg r_card2_move_pending;
+    wire [9:0] w_card2_boss_x, w_card2_boss_y;
+    wire w_card2_boss_moving, w_card2_boss_right;
+    wire w_card2_steer_start = w_frame_pulse && r_card2_move_pending && r_card2_move_wait == 1;
+    reg r_card2_aim_event, r_card2_cross_event;
+    always @(posedge w_clk_25M) begin
+        if (!w_rst_n || r_boss_phase != 3'd4) begin
+            r_card2_aim_event <= 0; r_card2_cross_event <= 0;
+        end else begin
+            if (w_card2_emit_aimed) r_card2_aim_event <= 1;
+            else if (w_frame_pulse) r_card2_aim_event <= 0;
+            if (w_card2_emit_cross) r_card2_cross_event <= 1;
+            else if (w_frame_pulse) r_card2_cross_event <= 0;
+        end
+    end
     reg [9:0] r_card1_start_x, r_card1_start_y;
     wire [6:0] card1_remain=60-r_card1_entry_age;
     wire [13:0] card1_remain_sq=card1_remain*card1_remain;
@@ -191,12 +217,19 @@ module touhou_core #(
         card1_entry_position_x_q <= 28'sd196 + card1_entry_quotient_x_q;
         card1_entry_position_y_q <= 28'sd107 + card1_entry_quotient_y_q;
     end
+    reg [15:0] r_phase1_rng;
+    boss2_spell_motion u_card2_boss_motion(
+        .clk(w_clk_25M), .reset_n(w_rst_n),
+        .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd4 && r_card1_entry_age >= 60),
+        .frame_pulse(w_frame_pulse), .start_move(w_card2_steer_start), .seed(r_phase1_rng),
+        .initial_x(r_boss_x), .initial_y(r_boss_y), .player_x(r_player_x+10'd14),
+        .x(w_card2_boss_x), .y(w_card2_boss_y), .moving(w_card2_boss_moving),
+        .direction_right(w_card2_boss_right), .rng_state());
     wire w_boss_move_left  = (game_state == ST_PLAY) && r_boss_move_active && !r_boss_dir_right;
     wire w_boss_move_right = (game_state == ST_PLAY) && r_boss_move_active && r_boss_dir_right;
     wire [9:0] w_boss1_x,w_boss1_y;
     wire w_boss1_moving,w_boss1_right;
     wire [15:0] w_boss1_rng;
-    reg [15:0] r_phase1_rng;
     always @(posedge w_clk_25M) begin
         if (!w_rst_n) r_phase1_rng <= 16'h1;
         else if (game_state == ST_PLAY && r_boss_phase == 3'd1)
@@ -246,22 +279,22 @@ module touhou_core #(
 
     always @(posedge w_clk_25M) begin
         if (!w_rst_n) begin
-            r_player_x <= 208; r_player_y <= 400; r_inv_cnt <= 0;
+            r_player_x <= 208; r_player_y <= 400; r_player_fx <= 0; r_player_fy <= 0; r_inv_cnt <= 0;
             r_boss_hp <= PHASE_HP_1; r_phase_seconds <= PHASE_TIME_1; r_phase_frame <= 0; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
             r_boss_x <= BOSS_X_INIT; r_boss_y <= BOSS_Y_INIT;
             r_boss_dir_right <= 1'b1; r_boss_dir_down <= 1'b1;
             r_boss_move_active <= 1'b0; r_boss_move_timer <= BOSS_WAIT_FRAMES;
             r_boss_phase <= 3'd1; r_angle_step <= 16'sd1500;
-            r_motion_phase <= 0; r_card1_entry_age <= 0; r_card1_start_x <= BOSS_X_INIT; r_card1_start_y <= BOSS_Y_INIT;
+            r_motion_phase <= 0; r_card2_move_wait <= 0; r_card2_move_pending <= 0; r_card1_entry_age <= 0; r_card1_start_x <= BOSS_X_INIT; r_card1_start_y <= BOSS_Y_INIT;
             game_state <= ST_START; r_lives <= 3;
         end else if (w_start_edge && game_state != ST_PLAY) begin
-            r_player_x <= 208; r_player_y <= 400; r_inv_cnt <= 0;
+            r_player_x <= 208; r_player_y <= 400; r_player_fx <= 0; r_player_fy <= 0; r_inv_cnt <= 0;
             r_boss_hp <= PHASE_HP_1; r_phase_seconds <= PHASE_TIME_1; r_phase_frame <= 0; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
             r_boss_x <= BOSS_X_INIT; r_boss_y <= BOSS_Y_INIT;
             r_boss_dir_right <= 1'b1; r_boss_dir_down <= 1'b1;
             r_boss_move_active <= 1'b0; r_boss_move_timer <= BOSS_WAIT_FRAMES;
             r_boss_phase <= 3'd1; r_angle_step <= 16'sd1500;
-            r_motion_phase <= 0; r_card1_entry_age <= 0; r_card1_start_x <= BOSS_X_INIT; r_card1_start_y <= BOSS_Y_INIT;
+            r_motion_phase <= 0; r_card2_move_wait <= 0; r_card2_move_pending <= 0; r_card1_entry_age <= 0; r_card1_start_x <= BOSS_X_INIT; r_card1_start_y <= BOSS_Y_INIT;
             game_state <= ST_PLAY; r_lives <= 3;
         end else if (w_frame_pulse) begin
             if (game_state == ST_PLAY) begin
@@ -269,7 +302,7 @@ module touhou_core #(
                 if (r_hit_flag && !w_player_invincible) begin
                     if (r_lives > 1) begin
                         r_lives <= r_lives - 1;
-                        r_player_x <= 208; r_player_y <= 400; r_inv_cnt <= 120;
+                        r_player_x <= 208; r_player_y <= 400; r_player_fx <= 0; r_player_fy <= 0; r_inv_cnt <= 120;
                     end else begin
                         r_lives <= 0;
                         game_state <= ST_GAME_OVER;
@@ -277,14 +310,16 @@ module touhou_core #(
                 end else begin
                     if (r_inv_cnt > 0) r_inv_cnt <= r_inv_cnt - 1;
 
-                    if (i_btn_up && r_player_y > 16 + w_speed) r_player_y <= r_player_y - w_speed;
-                    if (i_btn_down && r_player_y < 464 - 46 - w_speed) r_player_y <= r_player_y + w_speed;
-                    if (i_btn_left && r_player_x > 32 + w_speed) r_player_x <= r_player_x - w_speed;
-                    if (i_btn_right && r_player_x < 416 - 28 - w_speed) r_player_x <= r_player_x + w_speed;
+                    if (w_next_x < 19'sd4096) begin r_player_x <= 32; r_player_fx <= 0; end
+                    else if (w_next_x > 19'sd49664) begin r_player_x <= 388; r_player_fx <= 0; end
+                    else begin r_player_x <= w_next_x[16:7]; r_player_fx <= w_next_x[6:0]; end
+                    if (w_next_y < 19'sd2048) begin r_player_y <= 16; r_player_fy <= 0; end
+                    else if (w_next_y > 19'sd53504) begin r_player_y <= 418; r_player_fy <= 0; end
+                    else begin r_player_y <= w_next_y[16:7]; r_player_fy <= w_next_y[6:0]; end
 
                 end
 
-                // Phase 1 follows Boss1 steering; phases 4 and 6 retain their fixed positions.
+                // Spell 2 enters at (0,128), then steers after each seed attack.
                 if (r_boss_hp > 0) begin
                     if (r_boss_phase == 3'd1) begin
                         r_boss_x <= w_boss1_x;
@@ -307,7 +342,36 @@ module touhou_core #(
                             r_boss_x <= card1_position_x_q[9:0];
                             r_boss_y <= card1_position_y_q[9:0];
                         end else begin r_boss_x <= 10'd196; r_boss_y <= 10'd107; r_boss_move_active<=0; end
-                    end else if (r_boss_phase == 3'd4 || r_boss_phase == 3'd6) begin
+                    end else if (r_boss_phase == 3'd4) begin
+                        r_boss_move_timer <= BOSS_WAIT_FRAMES;
+                        if (r_motion_phase != 3'd4) begin
+                            r_card1_start_x <= r_boss_x; r_card1_start_y <= r_boss_y;
+                            r_card1_entry_age <= 1;
+                            r_card2_move_wait <= 0; r_card2_move_pending <= 0;
+                            r_boss_move_active <= (r_boss_x != 196 || r_boss_y != 107);
+                            r_boss_dir_right <= r_boss_x < 196;
+                            r_boss_x <= card1_entry_position_x_q[9:0];
+                            r_boss_y <= card1_entry_position_y_q[9:0];
+                        end else if (r_card1_entry_age < 60) begin
+                            r_card1_entry_age <= r_card1_entry_age + 1'b1;
+                            r_boss_x <= card1_position_x_q[9:0];
+                            r_boss_y <= card1_position_y_q[9:0];
+                        end else begin
+                            r_boss_x <= w_card2_boss_x;
+                            r_boss_y <= w_card2_boss_y;
+                            r_boss_move_active <= w_card2_boss_moving;
+                            r_boss_dir_right <= w_card2_boss_right;
+                            if (r_card2_aim_event || r_card2_cross_event) begin
+                                r_card2_move_wait <= r_card2_cross_event ? 8'd189 : 8'd159;
+                                r_card2_move_pending <= 1;
+                            end else if (r_card2_move_pending && r_card2_move_wait > 1)
+                                r_card2_move_wait <= r_card2_move_wait - 1'b1;
+                            else if (w_card2_steer_start) begin
+                                r_card2_move_wait <= 0;
+                                r_card2_move_pending <= 0;
+                            end
+                        end
+                    end else if (r_boss_phase == 3'd6) begin
                         r_boss_x <= BOSS_X_INIT;
                         r_boss_y <= BOSS_Y_INIT;
                         r_boss_move_active <= 1'b0;
@@ -660,7 +724,7 @@ module touhou_core #(
         .player_invincible(w_player_invincible), .aim_x(w_card2_aim_x), .aim_y(w_card2_aim_y),
         .draw(w_card2_draw), .hit(w_card2_hit), .draw_color(w_card2_color), .scatter_valid(w_card2_scatter_valid),
         .scatter_x(w_card2_scatter_x), .scatter_y(w_card2_scatter_y), .scatter_side(w_card2_scatter_side),
-        .render_busy(w_card2_render_busy)
+        .render_busy(w_card2_render_busy),.move_start_aimed(w_card2_emit_aimed),.move_start_cross(w_card2_emit_cross)
     );
 
     // First spell uses its own paired bullet and moving-laser engine.
@@ -1111,6 +1175,13 @@ module touhou_core #(
     // ==========================================
     // 11. 四阶（_d4）完全深度延迟对齐机制
     // ==========================================
+    // Marker is centered on the same (+14,+23) point used by collision.
+    wire signed [11:0] focus_dx = $signed({1'b0,w_cur_x}) - $signed({1'b0,r_player_x}) - 12'sd14;
+    wire signed [11:0] focus_dy = $signed({1'b0,w_cur_y}) - $signed({1'b0,r_player_y}) - 12'sd23;
+    wire focus_center = focus_dx >= -1 && focus_dx <= 1 && focus_dy >= -1 && focus_dy <= 1;
+    wire focus_ring = focus_dx >= -3 && focus_dx <= 3 && focus_dy >= -3 && focus_dy <= 3 &&
+                      (focus_dx == -3 || focus_dx == 3 || focus_dy == -3 || focus_dy == 3);
+    reg [3:0] r_focus_center, r_focus_ring;
     reg r_p_area_d1, r_p_area_d2, r_p_area_d3, r_p_area_d4;
     reg r_v_en_d1, r_v_en_d2, r_v_en_d3, r_v_en_d4;
     reg r_in_play_d1, r_in_play_d2, r_in_play_d3, r_in_play_d4;
@@ -1138,6 +1209,8 @@ module touhou_core #(
     reg r_bg_black_d1, r_bg_black_d2, r_bg_black_d3, r_bg_black_d4;
 
     always @(posedge w_clk_25M) begin
+        r_focus_center <= {r_focus_center[2:0], i_sw_slow && game_state == ST_PLAY && focus_center};
+        r_focus_ring <= {r_focus_ring[2:0], i_sw_slow && game_state == ST_PLAY && focus_ring};
         // 延迟一级 (_d1)
         r_p_area_d1      <= (w_cur_x >= r_player_x && w_cur_x < r_player_x + 28 && w_cur_y >= r_player_y && w_cur_y < r_player_y + 46);
         r_v_en_d1        <= w_video_en;
@@ -1256,6 +1329,8 @@ module touhou_core #(
         (r_in_ui_d4) ? w_ui_pixel_rgb :
         (!r_in_play_d4) ? 12'h000 :
         (r_is_boss_hp_d4) ? r_boss_hp_color_d4 : // 渲染管线末端混合，血条应用独立阶段色
+        (r_focus_center[3]) ? 12'hfff :
+        (r_focus_ring[3]) ? 12'hf44 :
         (r_p_area_d4 && w_player_pixel != 12'hf0f && r_player_visible_d4) ? w_player_pixel :
         (r_pbul_draw_d4) ? 12'h0FF :
         (r_is_boss_bd_d4 && w_boss_pixel != 12'hf0f) ? w_boss_pixel : // Boss 本体应用原始 ROM 纹理色

@@ -90,7 +90,7 @@ module design_file(
  end
  // KEY1 up, KEY2 down, KEY3 left, KEY4 right.
  wire board_start=keys[2] && keys[3];
- wire [4:0] uart_keys;
+ wire [5:0] uart_keys;
  wire start=board_start || uart_keys[4];
  // Scale the 640x480 logical scene by 3/2, centered at x=160.
  // The game renderer runs at PixelClk so every output pixel has a valid sample.
@@ -101,12 +101,12 @@ module design_file(
  always @(posedge game_clk or negedge locked)
    if(!locked) game_ready<=0; else game_ready<={game_ready[1:0],1'b1};
  ps_keyboard #(.TIMEOUT_CYCLES(22265625)) keyboard(.clk(game_clk),.reset_n(game_ready[2]),
- .ps_word(ps_word[5:0]),.keys(uart_keys));
+ .ps_word(ps_word[6:0]),.keys(uart_keys));
  touhou_core game(.pixel_clk(game_clk),.reset_n(game_ready[2]),
    .scan_x(gx),.scan_y(gy),.scan_en(de && in_view),.scan_vs(vs),
    .i_btn_up(keys[0] || uart_keys[0]),.i_btn_down(keys[1] || uart_keys[1]),
    .i_btn_left((keys[2] && !board_start) || uart_keys[2]),.i_btn_right((keys[3] && !board_start) || uart_keys[3]),
-   .i_btn_start(start),.vga_data_pin(game_rgb));
+   .i_btn_start(start),.i_btn_slow(uart_keys[5]),.vga_data_pin(game_rgb));
  // The game core and video pipeline share the pixel clock and four stages.
  reg [3:0] hs_d=0,vs_d=0,de_d=0,view_d=0;
  always @(posedge pclk) begin

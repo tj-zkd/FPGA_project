@@ -1,4 +1,4 @@
-/* Zynq-7000 UART1 (MIO48/49) -> GPIO EMIO[5:0]. No OS, DDR or BSP. */
+/* Zynq-7000 UART1 (MIO48/49) -> GPIO EMIO[6:0]. No OS, DDR or BSP. */
 #include <stdint.h>
 #include "parser.h"
 #define REG(a) (*(volatile uint32_t *)(a))
@@ -29,7 +29,7 @@ static void text(const char *s){while(*s){while(REG(UART+0x2c)&0x10){} REG(UART+
 int main(void) {
  Parser parser={0,0};uint8_t mask=0;uint32_t toggle=0;
  /* GPIO bank 2 corresponds to EMIO[31:0]. */
- REG(GPIO+0x48)=0;REG(GPIO+0x284)=0x3f;REG(GPIO+0x288)=0x3f;
+ REG(GPIO+0x48)=0;REG(GPIO+0x284)=0x7f;REG(GPIO+0x288)=0x7f;
  uart_init();text("AX7020 UART keyboard ready: 115200 8N1\r\n");
  for(;;) {
   /* On UART framing/parity/overrun errors, discard partial packets. */
@@ -38,7 +38,7 @@ int main(void) {
   if(!(REG(UART+0x2c)&2)) {
    uint8_t b=(uint8_t)REG(UART+0x30);
    if(parse_byte(&parser,b,&mask)) {
-    toggle^=0x20;REG(GPIO+0x48)=toggle|mask;
+    toggle^=0x20;REG(GPIO+0x48)=toggle|(mask&0x1f)|((mask&0x20)<<1);
     __asm__ volatile("dsb sy" ::: "memory");
    }
   }

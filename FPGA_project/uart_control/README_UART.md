@@ -6,7 +6,7 @@
 2. 另外用数据线连接开发板的板载 USB-UART（CP2102）Micro-USB 口。JTAG 口和串口不是同一个接口，两个都要接。电脑设备管理器应出现 CP210x USB to UART 的 COM 端口。
 3. 双击本目录 start_board.cmd。它会复位 PS、初始化 PS、下载 touhou_uart.bit，然后将 keyboard.elf 下载到 ARM 片上 OCM 并启动。此操作不写 Flash；断电后需要重新执行。
 4. 双击 ../pc_control/start_keyboard.cmd，选中 CP2102 对应 COM 端口，点“连接 / 断开”。控制窗口必须保持焦点。不要同时让串口终端占用同一个 COM 口。
-5. Enter 或 P：开始、暂停/继续、胜负后重新开始。WASD 或方向键：移动，支持斜向。射击仍为自动。切换窗口会松开方向键。
+5. Enter 或 P：开始、暂停/继续、胜负后重新开始。WASD 或方向键：移动，支持斜向。按住 Shift 低速移动并显示判定点。射击仍为自动。切换窗口会松开方向键。
 
 只在 Vivado Program Device 下载 bit 文件不足以启用串口控制，还必须运行 ARM 程序。start_board.cmd 会完成两部分加载。
 板载四个按键保留备用：KEY1上、KEY2下、KEY3左、KEY4右，KEY3+KEY4开始/暂停。
