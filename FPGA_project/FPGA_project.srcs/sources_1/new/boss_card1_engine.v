@@ -21,12 +21,16 @@ module boss_card1_engine #(parameter N=512)(
  assign external_start=state==EXTERNAL_WAIT&&external_mode&&external_idle;
  // Three depth-limited banks hold the two display buffers. Keeping each RAM
  // at 32K words lets Vivado map it to BRAM instead of overflowing LUTRAM.
- wire [4:0] bitmap_read_q[0:2];
+ wire [7:0] bitmap_read_q[0:2];
+ reg [1:0] scan_lane_q;
  reg [1:0] scan_bank_q;reg scan_ok;
  wire signed [15:0] sx=$signed({1'b0,scan_x})-16'sd32,sy=$signed({1'b0,scan_y})-16'sd16;
  wire scan_in_bounds=sx>=0&&sx<384&&sy>=0&&sy<448;
  wire [15:0] scan_addr=sy[8:1]*9'd192+sx[8:1];
- wire [4:0] pixel=scan_ok?bitmap_read_q[scan_bank_q]:0;
+ wire [7:0] cell_data=bitmap_read_q[scan_bank_q];
+ wire [1:0] full_pixel=cell_data[2*scan_lane_q +: 2];
+ wire [4:0] pixel=!scan_ok?5'd0:
+                  external_mode?{full_pixel[1],1'b0,2'b11,full_pixel[0]}:cell_data[4:0];
  assign draw=layer_active&&same_mode&&valid&&pixel[4];
  assign opacity=pixel[2:1];
  assign color=pixel[3] ? (pixel[0] ? 12'hfcc : 12'hf33) : (pixel[0] ? 12'hbbf : 12'h33f);
@@ -190,41 +194,48 @@ wire [1:0] bitmap_scan_bank=bank ? (scan_second_half ? 2'd2 : 2'd1) :
  wire [15:0] external_row={8'd0,external_y[8:1]};
  wire [15:0] external_addr=((external_row+(external_row<<1))<<6)+{8'd0,external_x[8:1]};
  wire [16:0] bitmap_draw_address=bitmap_render_base+(external_mode?external_addr:write_addr);
- wire [4:0] bitmap_write_data=external_mode?{4'b1011,external_highlight}:{1'b1,kind[1],alpha,highlight};
+ // A full-resolution stamp writes just one of the four pixels in a cell.
+ wire [7:0] bitmap_write_data=external_mode?{4{1'b1,external_highlight}}:
+                                            {3'b0,1'b1,kind[1],alpha,highlight};
+ wire [3:0] bitmap_write_lanes=external_mode ?
+     (4'b0001 << {external_y[0],external_x[0]}) : 4'b1111;
  wire bitmap_draw_valid=layer_active&&same_mode&&
    (external_mode ? (state==EXTERNAL_DRAW&&external_pixel_valid) :
                     (state==DRAW&&active[ptr]&&visible&&pixel_ok));
 reg bitmap_draw_valid_q;
 reg [16:0] bitmap_draw_address_q;
-reg [4:0] bitmap_write_data_q;
+reg [7:0] bitmap_write_data_q;
+reg [3:0] bitmap_write_lanes_q;
 reg [1:0] bitmap_draw_bank_q;
 always @(posedge clk)begin
  bitmap_draw_valid_q<=reset_n&&bitmap_draw_valid;
  // The registered valid bit gates BRAM writes independently of the payload.
  bitmap_draw_address_q<=bitmap_draw_address;
  bitmap_write_data_q<=bitmap_write_data;
+ bitmap_write_lanes_q<=bitmap_write_lanes;
  bitmap_draw_bank_q<=bitmap_draw_address[16:15];
 end
- genvar bitmap_bank;
+ genvar bitmap_bank,bitmap_lane;
  generate for(bitmap_bank=0;bitmap_bank<3;bitmap_bank=bitmap_bank+1)begin: g_card1_bitmap_bank
   localparam [1:0] BANK_ID=bitmap_bank;
   wire clear_bank=(state==CLEAR)&&(bitmap_clear_address[16:15]==BANK_ID);
   wire draw_bank=bitmap_draw_valid_q&&(state!=CLEAR)&&
                  (bitmap_draw_bank_q==BANK_ID);
-  wire bank_write=clear_bank||draw_bank;
-  wire [4:0] bank_write_data=clear_bank?5'b0:bitmap_write_data_q;
+  for(bitmap_lane=0;bitmap_lane<4;bitmap_lane=bitmap_lane+1)begin: g_pixel_lane
+  wire bank_write=clear_bank||(draw_bank&&bitmap_write_lanes_q[bitmap_lane]);
+  wire [1:0] bank_write_data=clear_bank?2'b0:bitmap_write_data_q[2*bitmap_lane +: 2];
   wire [16:0] bank_write_address=clear_bank?bitmap_clear_address:bitmap_draw_address_q;
   xpm_memory_sdpram #(
    .ADDR_WIDTH_A(15),.ADDR_WIDTH_B(15),.AUTO_SLEEP_TIME(0),
-   .BYTE_WRITE_WIDTH_A(5),.CASCADE_HEIGHT(0),.CLOCKING_MODE("common_clock"),
+   .BYTE_WRITE_WIDTH_A(2),.CASCADE_HEIGHT(0),.CLOCKING_MODE("common_clock"),
    .ECC_MODE("no_ecc"),.MEMORY_INIT_FILE("none"),.MEMORY_INIT_PARAM("0"),
-   .MEMORY_OPTIMIZATION("true"),.MEMORY_PRIMITIVE("block"),.MEMORY_SIZE(163840),
-   .MESSAGE_CONTROL(0),.READ_DATA_WIDTH_B(5),.READ_LATENCY_B(1),
+   .MEMORY_OPTIMIZATION("true"),.MEMORY_PRIMITIVE("block"),.MEMORY_SIZE(65536),
+   .MESSAGE_CONTROL(0),.READ_DATA_WIDTH_B(2),.READ_LATENCY_B(1),
    .READ_RESET_VALUE_B("0"),.RST_MODE_A("SYNC"),.RST_MODE_B("SYNC"),
    .SIM_ASSERT_CHK(0),.USE_EMBEDDED_CONSTRAINT(0),.USE_MEM_INIT(0),
-   .WAKEUP_TIME("disable_sleep"),.WRITE_DATA_WIDTH_A(5),.WRITE_MODE_B("read_first")
+   .WAKEUP_TIME("disable_sleep"),.WRITE_DATA_WIDTH_A(2),.WRITE_MODE_B("read_first")
   ) bitmap_ram(
-   .dbiterrb(),.doutb(bitmap_read_q[bitmap_bank]),.sbiterrb(),
+   .dbiterrb(),.doutb(bitmap_read_q[bitmap_bank][2*bitmap_lane +: 2]),.sbiterrb(),
    .addra(bank_write_address[14:0]),
    // Use the low address bits of the selected frame buffer, including its
    // base offset. Feeding scan_addr alone reads the wrong half-buffer after
@@ -233,10 +244,11 @@ end
    .ena(bank_write),.enb(1'b1),.injectdbiterra(1'b0),.injectsbiterra(1'b0),
    .regceb(1'b1),.rstb(1'b0),.sleep(1'b0),.wea(1'b1)
   );
- end endgenerate
+ end end endgenerate
  always @(posedge clk)begin
   scan_bank_q<=bitmap_scan_bank;
   scan_ok<=scan_in_bounds;
+  scan_lane_q<={sy[0],sx[0]};
   if(state==FETCH)begin
    obj_xy<=objects_xy[ptr];obj_dir<=objects_dir[ptr];obj_meta<=objects_meta[ptr];
   end
