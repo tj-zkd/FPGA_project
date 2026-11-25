@@ -567,50 +567,7 @@ module touhou_core #(
         .douta(w_boss_pixel)
     );
 
-    // ==========================================
-    // 6.1 滚动背景控制逻辑 (256x256 大小)
-    // ==========================================
-    // 计数器扩展至 10 位，完整覆盖 768 周期寻址，解决 9 位溢出导致背景断续跳变的问题
-    reg [9:0] r_bg_scroll_y;
-    always @(posedge w_clk_25M) begin
-        if (!w_rst_n) begin
-            r_bg_scroll_y <= 10'd0;
-        end else if (w_start_edge && game_state != ST_PLAY) begin
-            r_bg_scroll_y <= 10'd0;
-        end else if (w_frame_pulse && game_state == ST_PLAY) begin
-            if (r_bg_scroll_y == 10'd767)
-                r_bg_scroll_y <= 10'd0;
-            else
-                r_bg_scroll_y <= r_bg_scroll_y + 1'b1;
-        end
-    end
-
-    // 采用减法产生下行滚动的视觉移动效果
-    wire [9:0] play_y_offset = (w_cur_y >= 16) ? (w_cur_y - 16) : 10'd0;
-    wire [9:0] offset_y = (r_bg_scroll_y == 10'd0) ? 10'd0 : (10'd768 - r_bg_scroll_y);
-    wire [10:0] bg_y_world_raw = play_y_offset + offset_y;
-
-    // 无除法求模器结构，采用极低时延的减法逻辑实现周期回绕
-    wire [9:0] bg_y_world = (bg_y_world_raw >= 11'd768) ? (bg_y_world_raw - 11'd768) : bg_y_world_raw[9:0];
-    wire [7:0] bg_y = bg_y_world[7:0];
-
-    // Repeat the TH11 Extra texture across the playfield without black gaps.
-    wire [9:0] x_rel = (w_cur_x >= 32) ? (w_cur_x - 32) : 10'd0;
-    wire [7:0] r_bg_x = x_rel[7:0];
-    wire r_bg_black = 1'b0;
-
-    reg [15:0] r_bg_rom_addr;
-    always @(posedge w_clk_25M) begin
-        r_bg_rom_addr <= {bg_y, r_bg_x};
-    end
-
-    wire [3:0] w_bg_pixel_index;
-    background_rom u_bg (
-        .clka(w_clk_25M),
-        .addra(r_bg_rom_addr),
-        .douta(w_bg_pixel_index)
-    );
-
+    // The playfield uses a solid black background.
     // TH15 panel: 92x224 indexed image, sampled at 2x scale.
     wire [9:0] ui_rel_x = (w_cur_x >= 436) ? w_cur_x - 436 : 0;
     wire [9:0] ui_rel_y = (w_cur_y >= 16) ? w_cur_y - 16 : 0;
@@ -640,34 +597,6 @@ module touhou_core #(
             4'he: w_ui_pixel_rgb = 12'h813;
             4'hf: w_ui_pixel_rgb = 12'h613;
             default: w_ui_pixel_rgb = 12'h000;
-        endcase
-    end
-
-    // ==========================================
-    // 6.2 16 色硬件调色板译码器
-    // ==========================================
-    reg [3:0]  r_bg_pixel_index_d1; // 暂存 1 拍背景显存索引值，用于流水线对齐控制
-    reg [11:0] w_bg_pixel_rgb;
-
-    always @(*) begin
-        case (r_bg_pixel_index_d1)
-            4'h0: w_bg_pixel_rgb = 12'h777;
-            4'h1: w_bg_pixel_rgb = 12'h666;
-            4'h2: w_bg_pixel_rgb = 12'h555;
-            4'h3: w_bg_pixel_rgb = 12'h444;
-            4'h4: w_bg_pixel_rgb = 12'h444;
-            4'h5: w_bg_pixel_rgb = 12'h444;
-            4'h6: w_bg_pixel_rgb = 12'h333;
-            4'h7: w_bg_pixel_rgb = 12'h333;
-            4'h8: w_bg_pixel_rgb = 12'h333;
-            4'h9: w_bg_pixel_rgb = 12'h333;
-            4'ha: w_bg_pixel_rgb = 12'h222;
-            4'hb: w_bg_pixel_rgb = 12'h222;
-            4'hc: w_bg_pixel_rgb = 12'h222;
-            4'hd: w_bg_pixel_rgb = 12'h111;
-            4'he: w_bg_pixel_rgb = 12'h111;
-            4'hf: w_bg_pixel_rgb = 12'h000;
-            default: w_bg_pixel_rgb = 12'h000;
         endcase
     end
 
@@ -889,41 +818,41 @@ module touhou_core #(
     // ==========================================
     // 9. UI 文字与色块渲染 (物理字模区域)
     // ==========================================
-    // 7x9 glyphs sampled from the TH11 ascii.anm texture.
+    // High-contrast 5x7 glyphs in a 7x9 cell, doubled on screen.
     reg [62:0] font_rom [0:31];
     initial begin
-        font_rom[0] = 63'h001071b143820000;
-        font_rom[1] = 63'h0010604081870000;
-        font_rom[2] = 63'h003070e1c3870000;
-        font_rom[3] = 63'h0018706163c30000;
-        font_rom[4] = 63'h001830e1c1830000;
-        font_rom[5] = 63'h003860e143820000;
-        font_rom[6] = 63'h001870e1c3820000;
-        font_rom[7] = 63'h0038706081020000;
-        font_rom[8] = 63'h001870e1e2c30000;
-        font_rom[9] = 63'h001878f1e3820000;
-        font_rom[10] = 63'h001870e1c6cf8000;
-        font_rom[11] = 63'h047c78e1c3cf0000;
-        font_rom[12] = 63'h003c49b363c30000;
-        font_rom[13] = 63'h006cf9f3e7cf8000;
-        font_rom[14] = 63'h0838d9b363c30000;
-        font_rom[15] = 63'h087858e146cd8000;
-        font_rom[16] = 63'h007c50e1c3020000;
-        font_rom[17] = 63'h107c706081830000;
-        font_rom[18] = 63'h007cd1a343860000;
-        font_rom[19] = 63'h00fcb9f3e7850000;
-        font_rom[20] = 63'h0838204083070000;
-        font_rom[21] = 63'h007c78f1c78d0000;
-        font_rom[22] = 63'h003060c1a3c78000;
-        font_rom[23] = 63'h043c78e1c3060000;
+        font_rom[0] = 63'h00388932a6488e00;
+        font_rom[1] = 63'h0010604081020e00;
+        font_rom[2] = 63'h0038881041041f00;
+        font_rom[3] = 63'h00780811c0409e00;
+        font_rom[4] = 63'h000830a247c10200;
+        font_rom[5] = 63'h007c8103c0409e00;
+        font_rom[6] = 63'h00388103c4488e00;
+        font_rom[7] = 63'h007c082082040800;
+        font_rom[8] = 63'h00388911c4488e00;
+        font_rom[9] = 63'h00388911e0408e00;
+        font_rom[10] = 63'h00388913e4489100;
+        font_rom[11] = 63'h007c8103c4081f00;
+        font_rom[12] = 63'h003c8102e4488f00;
+        font_rom[13] = 63'h0044d952a4489100;
+        font_rom[14] = 63'h0038891224488e00;
+        font_rom[15] = 63'h00788913c5091100;
+        font_rom[16] = 63'h0044891224450400;
+        font_rom[17] = 63'h004488a081020400;
+        font_rom[18] = 63'h0044891224488e00;
+        font_rom[19] = 63'h00448912a54d9100;
+        font_rom[20] = 63'h0038204081020e00;
+        font_rom[21] = 63'h0044c95264489100;
+        font_rom[22] = 63'h0040810204081f00;
+        font_rom[23] = 63'h007c8103c4081000;
         font_rom[24] = 63'h0000000000000000;
-        font_rom[25] = 63'h0000004001020000;
-        font_rom[26] = 63'h0078b04187c70000;
-        font_rom[27] = 63'h003c78e1e3c70000;
-        font_rom[28] = 63'h0838d0e0e6870000;
-        font_rom[29] = 63'h007c58e183060000;
-        font_rom[30] = 63'h007cb84081870000;
-        font_rom[31] = 63'h0000000000000000;
+        font_rom[25] = 63'h0000204001020000;
+        font_rom[26] = 63'h007c082082081f00;
+        font_rom[27] = 63'h00788913c4489e00;
+        font_rom[28] = 63'h003c8101c0409e00;
+        font_rom[29] = 63'h00788913c4081000;
+        font_rom[30] = 63'h007c204081020400;
+        font_rom[31] = 63'h003c810204080f00;
     end
 
     // BOSS 血量二进制(0~600) -> 十进制百/十/个位 (供 UI 显示, 综合器优化常数除法)
@@ -947,6 +876,15 @@ module touhou_core #(
         endcase
     end
 
+    wire w_in_score_label = (w_cur_x >= 464 && w_cur_x < 544 && w_cur_y >= 32 && w_cur_y < 50);
+    reg [4:0] cur_score_label;
+    always @(*) begin
+        case ((w_cur_x - 464) >> 4)
+            0: cur_score_label=28; 1: cur_score_label=31; 2: cur_score_label=14;
+            3: cur_score_label=15; 4: cur_score_label=11;
+            default: cur_score_label=24;
+        endcase
+    end
     // 2. BOSS 血量 UI 区块 (Y:104~123)  "BOSS:XXX"
     wire w_in_boss_area = (w_cur_x >= 464 && w_cur_x < 592 && w_cur_y >= 104 && w_cur_y < 124);
     wire [3:0] boss_digit_idx = (w_cur_x - 464) >> 4;
@@ -1052,17 +990,17 @@ module touhou_core #(
     wire [9:0] timer_x = w_cur_x - 10'd376;
     wire [9:0] timer_y = w_cur_y - 10'd28;
     wire [3:0] timer_digit = timer_x < 16 ? r_phase_seconds / 10 : r_phase_seconds % 10;
-    reg [4:0] font_glyph_d1 [0:5];
-    reg [2:0] font_x_d1 [0:5];
-    reg [3:0] font_y_d1 [0:5];
-    reg [5:0] font_window_d1, font_window_d2;
-    reg [5:0] font_index_d2 [0:5];
-    reg [62:0] font_bits_d2 [0:5];
+    reg [4:0] font_glyph_d1 [0:6];
+    reg [2:0] font_x_d1 [0:6];
+    reg [3:0] font_y_d1 [0:6];
+    reg [6:0] font_window_d1, font_window_d2;
+    reg [5:0] font_index_d2 [0:6];
+    reg [62:0] font_bits_d2 [0:6];
     reg [2:0] message_tint_d1, message_tint_d2;
     reg boss_zero_d1, boss_zero_d2;
-    wire [5:0] font_hit;
+    wire [6:0] font_hit;
     genvar font_layer;
-    generate for (font_layer=0; font_layer<6; font_layer=font_layer+1) begin : font_pipeline
+    generate for (font_layer=0; font_layer<7; font_layer=font_layer+1) begin : font_pipeline
         always @(posedge w_clk_25M) begin
             font_bits_d2[font_layer] <= font_rom[font_glyph_d1[font_layer]];
             font_index_d2[font_layer] <= (4'd8-font_y_d1[font_layer])*6'd7 +
@@ -1073,6 +1011,9 @@ module touhou_core #(
     end endgenerate
 
     always @(posedge w_clk_25M) begin
+        font_glyph_d1[6] <= cur_score_label;
+        font_x_d1[6] <= ((w_cur_x-464) & 15) >> 1;
+        font_y_d1[6] <= (w_cur_y-32) >> 1;
         font_glyph_d1[0] <= cur_ui_val;
         font_x_d1[0] <= ui_pixel_x;
         font_y_d1[0] <= ui_pixel_y;
@@ -1091,6 +1032,7 @@ module touhou_core #(
         font_glyph_d1[5] <= {1'b0,timer_digit};
         font_x_d1[5] <= timer_x[3:1];
         font_y_d1[5] <= timer_y[4:1];
+        font_window_d1[6] <= w_in_score_label && (((w_cur_x-464) & 15) >> 1) < 7;
         font_window_d1[0] <= w_in_score_area && ui_pixel_x < 7 && ui_pixel_y < 9;
         font_window_d1[1] <= w_in_life_area && life_pixel_x < 7 && life_pixel_y < 9;
         font_window_d1[2] <= w_in_msg_area && (game_state != ST_PLAY || r_pause) && msg_pixel_x < 7 && msg_pixel_y < 9;
@@ -1191,8 +1133,7 @@ module touhou_core #(
     reg [11:0] r_font_color_d3, r_font_color_d4;
 
     // 背景控制流水对齐通道
-    reg [11:0] r_bg_pixel_d1;
-    reg r_bg_black_d1, r_bg_black_d2, r_bg_black_d3, r_bg_black_d4;
+
 
     always @(posedge w_clk_25M) begin
         r_focus_center <= {r_focus_center[2:0], i_sw_slow && game_state == ST_PLAY && focus_center};
@@ -1216,8 +1157,6 @@ module touhou_core #(
         r_player_visible_d1 <= w_player_visible;
         r_boss_hp_color_d1  <= w_boss_hp_color;
 
-        r_bg_pixel_index_d1 <= w_bg_pixel_index; // 暂存 1 拍背景显存索引值，用于流水线对齐控制
-        r_bg_black_d1       <= r_bg_black;
 
         // 延迟二级 (_d2)
         r_p_area_d2      <= r_p_area_d1;
@@ -1239,7 +1178,6 @@ module touhou_core #(
         r_ebul_frozen_d2 <= r_ebul_frozen_d1;
         r_player_visible_d2 <= r_player_visible_d1;
         r_boss_hp_color_d2  <= r_boss_hp_color_d1;
-        r_bg_black_d2       <= r_bg_black_d1;
 
         // 延迟三级 (_d3)
         r_p_area_d3      <= r_p_area_d2;
@@ -1266,7 +1204,6 @@ module touhou_core #(
                                (font_hit[2] && message_tint_d2[1]) ? 12'h0F0 :
                                (font_hit[2] && message_tint_d2[0]) ? 12'h0FF :
                                (font_hit[4] && boss_zero_d2) ? 12'hF00 : 12'hFFF;
-        r_bg_black_d3       <= r_bg_black_d2;
 
         // 延迟四级 (_d4)
         r_p_area_d4      <= r_p_area_d3;
@@ -1281,11 +1218,10 @@ module touhou_core #(
         r_player_visible_d4 <= r_player_visible_d3;
         r_boss_hp_color_d4  <= r_boss_hp_color_d3;
         r_font_color_d4     <= r_font_color_d3;
-        r_bg_black_d4       <= r_bg_black_d3;
     end
 
     // 结合裁剪使能信号进行多路混合，未裁剪区域输出调色板译码后的 12 位 RGB 真彩色
-    wire [11:0] w_bg_final_pixel = (r_bg_black_d4) ? 12'h000 : w_bg_pixel_rgb;
+    wire [11:0] w_bg_final_pixel = 12'h000;
 
     // Four-step alpha approximates the birth animation over the background.
     function [3:0] card1_blend_channel;
@@ -1323,7 +1259,7 @@ module touhou_core #(
         (r_card1_draw_d3) ? w_card1_blended :
         (r_card2_draw_d3) ? r_card2_color_d3 :
         (r_card7_draw_d3) ? r_card7_color_d3 :
-        (r_ebul_draw_d3) ? (r_boss_phase == 3'd1 ? (r_ebul_frozen_d3 ? 12'hbbf : 12'h33f) : r_boss_phase == 3'd4 ? (r_ebul_frozen_d3 ? 12'hFFF : 12'hF22) : (r_ebul_frozen_d3 ? 12'hFFF : 12'hFF0)) : // 冻结态白色, 其余黄色
+        (r_ebul_draw_d3) ? (r_boss_phase == 3'd1 ? (r_ebul_frozen_d3 ? 12'hbbf : 12'h33f) : r_boss_phase == 3'd4 ? (r_ebul_frozen_d3 ? 12'hFFF : 12'hF22) : (r_boss_phase == 3'd3 || r_boss_phase == 3'd5) ? (r_ebul_frozen_d3 ? 12'hFFF : 12'h36F) : (r_ebul_frozen_d3 ? 12'hFFF : 12'hFF0)) : // 冻结态白色, 其余黄色
         w_bg_final_pixel;
 
     // ==========================================

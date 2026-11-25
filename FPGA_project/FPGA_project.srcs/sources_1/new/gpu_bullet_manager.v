@@ -175,19 +175,20 @@ module gpu_bullet_manager #(
     wire signed [15:0] rel_x = int_x - 32;
     wire signed [15:0] rel_y = int_y - 16;
 
-    // The second spell uses a centered 16x16 bullet sprite. Other phases
-    // retain the original 4x4 stamp.
+    // Nonspells 2/3 use the 16x16 type-4, color-6 blue sprite.
     localparam [255:0] CARD2_SPRITE_MASK = 256'h07e00ff03ffc7ffc7ffefffefffffffffffffffffffe7ffe7ffc3ff80ff007e0;
     localparam [255:0] CARD2_SPRITE_HIGHLIGHT = 256'h00000000000003c00ff01ff83ff83ff83ff83ff81ff80ff007e0000000000000;
     localparam [255:0] BOSS1_SPRITE_MASK=256'h07e01ff83ffc7ffe7ffeffffffffffffffffffffffff7ffe7ffe3ffc1ff807e0;
     localparam [255:0] BOSS1_SPRITE_HIGHLIGHT=256'h00000000008007e01ff01ff83ff83ffc3ffc3ff83ff81ff00fe001c000000000;
-    wire large_stamp = i_pattern_phase == 3'd1 || i_pattern_phase == 3'd4;
+    localparam [255:0] BLUE_ORB_MASK=256'h07e01ff83ffc7ffe7ffeffffffffffffffffffffffff7ffe7ffe3ffc1ff807e0;
+    localparam [255:0] BLUE_ORB_HIGHLIGHT=256'h00000000000001c007e00ff01ff81ff81ff81ff01ff007e00380000000000000;
+    wire large_stamp = i_pattern_phase == 3'd1 || i_pattern_phase == 3'd3 || i_pattern_phase == 3'd4 || i_pattern_phase == 3'd5;
     wire [3:0] stamp_dx = large_stamp ? px_cnt[3:0] : {2'b0,px_cnt[1:0]};
     wire [3:0] stamp_dy = large_stamp ? px_cnt[7:4] : {2'b0,px_cnt[3:2]};
     wire signed [15:0] stamp_origin = large_stamp ? 16'sd8 : 16'sd0;
     wire signed [15:0] px_x = rel_x + $signed({12'b0,stamp_dx}) - stamp_origin;
     wire signed [15:0] px_y = rel_y + $signed({12'b0,stamp_dy}) - stamp_origin;
-    wire stamp_visible = i_pattern_phase == 3'd1 ? BOSS1_SPRITE_MASK[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_MASK[px_cnt] : 1'b1;
+    wire stamp_visible = i_pattern_phase == 3'd1 ? BOSS1_SPRITE_MASK[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_MASK[px_cnt] : (i_pattern_phase == 3'd3 || i_pattern_phase == 3'd5) ? BLUE_ORB_MASK[px_cnt] : 1'b1;
     wire px_valid = (px_x >= 0 && px_x < 384 && px_y >= 0 && px_y < 448);
     // Phase 1 sends its existing stamp pixels to the shared renderer.
     assign o_render_idle = state == S_IDLE && i_pattern_phase == r_phase && !i_clear;
@@ -1587,7 +1588,7 @@ module gpu_bullet_manager #(
                         // bit0=有子弹; bit1=冻结态(MODE_FREEZE), 顶层据此上白色
                         if (i_pattern_phase != 3'd1 && px_valid && stamp_visible) begin
                             vram_we <= 1; vram_waddr <= px_addr;
-                            vram_wdata <= {i_pattern_phase == 3'd1 ? BOSS1_SPRITE_HIGHLIGHT[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_HIGHLIGHT[px_cnt] : (b_mode == MODE_FREEZE), 1'b1};
+                            vram_wdata <= {i_pattern_phase == 3'd1 ? BOSS1_SPRITE_HIGHLIGHT[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_HIGHLIGHT[px_cnt] : (i_pattern_phase == 3'd3 || i_pattern_phase == 3'd5) ? BLUE_ORB_HIGHLIGHT[px_cnt] : (b_mode == MODE_FREEZE), 1'b1};
                         end
                         if (px_cnt == (large_stamp ? 8'd255 : 8'd15)) begin
                             px_cnt <= 0;

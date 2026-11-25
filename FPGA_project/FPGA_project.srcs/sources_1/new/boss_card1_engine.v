@@ -22,20 +22,21 @@ module boss_card1_engine #(parameter N=512)(
  assign external_start=state==EXTERNAL_WAIT&&external_mode&&external_idle;
  // Three depth-limited banks hold the two display buffers. Keeping each RAM
  // at 32K words lets Vivado map it to BRAM instead of overflowing LUTRAM.
- wire [7:0] bitmap_read_q[0:2];
+ wire [11:0] bitmap_read_q[0:2];
  reg [1:0] scan_lane_q;
  reg [1:0] scan_bank_q;reg scan_ok;
  wire signed [15:0] sx=$signed({1'b0,scan_x})-16'sd32,sy=$signed({1'b0,scan_y})-16'sd16;
  wire scan_in_bounds=sx>=0&&sx<384&&sy>=0&&sy<448;
  wire [15:0] scan_addr=sy[8:1]*9'd192+sx[8:1];
- wire [7:0] cell_data=bitmap_read_q[scan_bank_q];
- wire [1:0] full_pixel=cell_data[2*scan_lane_q +: 2];
+ wire [11:0] cell_data=bitmap_read_q[scan_bank_q];
+ wire [2:0] full_pixel=cell_data[3*scan_lane_q +: 3];
  // Zero is transparent. Other indices select an outline, fill, or highlight.
  assign draw=layer_active&&same_mode&&valid&&scan_ok&&(full_pixel!=0);
  assign opacity=2'd3;
- assign color=external_mode ?
-   (full_pixel==3 ? 12'hcff : 12'h289) :
-   (full_pixel==3 ? 12'hffe : full_pixel==2 ? 12'hf85 : 12'hb49);
+ // Three levels per hue give the laser a soft edge and white centre.
+ assign color=external_mode ? (full_pixel==7 ? 12'hcff : 12'h289) :
+   full_pixel==1 ? 12'h126 : full_pixel==2 ? 12'h68f : full_pixel==3 ? 12'hfff :
+   full_pixel==4 ? 12'h711 : full_pixel==5 ? 12'hf88 : 12'hfff;
  assign busy=state!=IDLE;
  reg [N-1:0] active;
  reg [6:0] graze_clock[0:N-1];
@@ -72,7 +73,7 @@ module boss_card1_engine #(parameter N=512)(
 
  reg signed [19:0] xq,yq;reg [13:0] lenq;
  reg [W-1:0] ptr,alloc;reg [W:0] scanned;
- reg [11:0] stamp;reg [8:0] wait_frames;reg [2:0] scheduler;reg [2:0] small_index;reg second_cycle;
+ reg [11:0] stamp;reg beam_tip;reg [8:0] wait_frames;reg [2:0] scheduler;reg [2:0] small_index;reg second_cycle;
  reg cull_q,hit_q,hit_enable_q;
  reg signed [19:0] hit_center_x_q,hit_center_y_q;
  reg [7:0] pending_count,spawn_total,spawn_index;reg [11:0] base_angle,small_base;reg [31:0] rng_upper_draws;
@@ -127,32 +128,69 @@ module boss_card1_engine #(parameter N=512)(
  wire [3:0] birth_u=birth_ux_num[15:12],birth_v=birth_uy_num[15:12];
  wire [255:0] birth_mask=256'h0000000007c00fe03ff83ff83ff87ffc7ffc3ff83ff83ff81ff007c000000000;
  wire birth_visible=age>=2 && birth_mask[{birth_v,birth_u}];
- wire [6:0] segment=stamp[9:3];wire [2:0] cross_idx=stamp[2:0];
-wire signed [8:0] along=beam?$signed({1'b0,segment,1'b0}):0;
-wire signed [4:0] lateral=beam?($signed({1'b0,cross_idx})-5'sd3)<<<1:0;
+ wire [6:0] segment=stamp[10:4];wire [3:0] cross_idx=stamp[3:0];
+wire signed [8:0] along=beam?$signed({2'b0,segment}):0;
+wire signed [4:0] lateral=beam?($signed({1'b0,cross_idx})-5'sd7):0;
 wire signed [25:0] rx_along=$signed(ux)*$signed(along);
 wire signed [21:0] rx_lateral=$signed(uy)*$signed(lateral);
 wire signed [25:0] ry_along=$signed(uy)*$signed(along);
 wire signed [21:0] ry_lateral=$signed(ux)*$signed(lateral);
 wire signed [25:0] rx=$signed(rx_along)+$signed(rx_lateral);
 wire signed [25:0] ry=$signed(ry_along)-$signed(ry_lateral);
- wire signed [15:0] dx=beam ? ($signed(rx)>>>14) : birth ? (($signed({1'b0,stamp[5:0]})-$signed({1'b0,birth_cells>>1}))*2) : ($signed({1'b0,stamp[3:0]})-16'sd8);
- wire signed [15:0] dy=beam ? ($signed(ry)>>>14) : birth ? (($signed({1'b0,stamp[11:6]})-$signed({1'b0,birth_cells>>1}))*2) : ($signed({1'b0,stamp[7:4]})-16'sd8);
+ // Moving-laser tip sprites 461/463, sampled from bullet3.png.
+ localparam [255:0] TIP_RED_VISIBLE=256'h00000000000003c007f00ff81ff81ff81ff81ff80ff80ff003c0000000000000;
+ localparam [255:0] TIP_RED_MID=256'h000000000000000003c007f00ff00ff80ff80ff007f003e00000000000000000;
+ localparam [255:0] TIP_RED_CORE=256'h000000000000000000000000000001c001c00000000000000000000000000000;
+ localparam [255:0] TIP_BLUE_VISIBLE=256'h00000000000003c007f00ff81ff81ff81ff81ff80ff80ff003c0000000000000;
+ localparam [255:0] TIP_BLUE_MID=256'h000000000000000003c007f00ff00ff80ff80ff007f003e00000000000000000;
+ localparam [255:0] TIP_BLUE_CORE=256'h000000000000000000000000018003c003c00180000000000000000000000000;
+ wire tip_visible=kind[1] ? TIP_RED_VISIBLE[stamp[7:0]] : TIP_BLUE_VISIBLE[stamp[7:0]];
+ wire tip_mid=kind[1] ? TIP_RED_MID[stamp[7:0]] : TIP_BLUE_MID[stamp[7:0]];
+ wire tip_core=kind[1] ? TIP_RED_CORE[stamp[7:0]] : TIP_BLUE_CORE[stamp[7:0]];
+ wire signed [33:0] tip_offset_x=$signed(ux)*$signed({1'b0,lenq});
+ wire signed [33:0] tip_offset_y=$signed(uy)*$signed({1'b0,lenq});
+ wire signed [15:0] dx=beam_tip ? (($signed(tip_offset_x)>>>20)+(($signed({1'b0,stamp[3:0]})-16'sd8)<<<1)) : beam ? ($signed(rx)>>>14) : birth ? (($signed({1'b0,stamp[5:0]})-$signed({1'b0,birth_cells>>1}))*2) : ($signed({1'b0,stamp[3:0]})-16'sd8);
+ wire signed [15:0] dy=beam_tip ? (($signed(tip_offset_y)>>>20)+(($signed({1'b0,stamp[7:4]})-16'sd8)<<<1)) : beam ? ($signed(ry)>>>14) : birth ? (($signed({1'b0,stamp[11:6]})-$signed({1'b0,birth_cells>>1}))*2) : ($signed({1'b0,stamp[7:4]})-16'sd8);
  wire signed [15:0] px=($signed(xq)>>>6)-16'sd32+dx;
  wire signed [15:0] py=($signed(yq)>>>6)-16'sd16+dy;
  wire pixel_ok=px>=0&&px<384&&py>=0&&py<448;
 wire [15:0] py_half=py[15:1];
 wire [15:0] row_base=(py_half+(py_half<<1))<<6;
 wire [15:0] write_addr=row_base+(px>>>1);
- // Original 16-by-16 procedural glyph with a small off-center highlight.
- localparam [255:0] ORB_MASK=256'h03c00ff03ffc3ffc7ffe7ffeffffffffffffffff7ffe7ffe3ffc3ffc0ff003c0;
- localparam [255:0] ORB_HIGHLIGHT=256'h0000000000000000000000000000000000f000f001f800f000f0000000000000;
- wire highlight=beam ? (cross_idx>=2 && cross_idx<=4) :
+ // Type-5 color-6 texture coverage and white core; color-2 uses the same shape.
+ localparam [255:0] ORB_MASK=256'h07e01ff83ffc7ffe7ffeffffffffffffffffffffffff7ffe7ffe3ffc1ff807e0;
+ localparam [255:0] ORB_HIGHLIGHT=256'h00000000000001c007e00ff01ff81ff81ff81ff01ff007e00380000000000000;
+ // Sprite 134 (blue) and 130 (red), sampled from bullet1.png.
+ // Preserve transparent sides and the lengthwise taper at both ends.
+ localparam [195:0] LASER_BLUE_VISIBLE=196'h07803f00fc03f80fe03f80fe03f80fe03f80fe03f00fc01e0;
+ localparam [195:0] LASER_BLUE_MID=196'h03001e00fc03f00fe03f80fe03f80fe03f80fc03f007800c0;
+ localparam [195:0] LASER_BLUE_CORE=196'h000000003001c007803f00fc03f00fc03f007800c00200000;
+ localparam [195:0] LASER_RED_VISIBLE=196'h07803f00fc03f80fe03f80fe03f80fe03f80fe03f00fc01e0;
+ localparam [195:0] LASER_RED_MID=196'h03001e00fc03f00fe03f80fe03f80fe03f80fc03f007800c0;
+ localparam [195:0] LASER_RED_CORE=196'h000000003001c007803f00fc03f00fc03f007800c00000000;
+ function [3:0] laser_row;
+  input [6:0] position;
+  input [7:0] length;
+  integer q;
+  reg [11:0] scaled;
+  begin
+   scaled=position*14;laser_row=0;
+   if(length!=0)for(q=1;q<14;q=q+1)
+    if(scaled >= length*q) laser_row=q;
+  end
+ endfunction
+ wire [7:0] laser_length_pixels=lenq[13:6];
+ wire [3:0] texture_row=laser_row(segment,laser_length_pixels);
+ wire [7:0] texture_index=texture_row*14+cross_idx;
+ wire laser_tex_visible=kind[1] ? LASER_RED_VISIBLE[texture_index] : LASER_BLUE_VISIBLE[texture_index];
+ wire laser_tex_mid=kind[1] ? LASER_RED_MID[texture_index] : LASER_BLUE_MID[texture_index];
+ wire laser_tex_core=kind[1] ? LASER_RED_CORE[texture_index] : LASER_BLUE_CORE[texture_index];
+ wire highlight=beam_tip ? tip_core : beam ? laser_tex_core :
                        (birth ? age>=10 : ORB_HIGHLIGHT[stamp[7:0]]);
- wire visible=beam?(segment*2 < (lenq>>>6) && cross_idx<7):
+ wire visible=beam_tip ? (age>=80 && tip_visible) : beam?(segment < (lenq>>>6) && cross_idx<14 && laser_tex_visible):
                 (birth ? birth_visible : ORB_MASK[stamp[7:0]]);
- wire [11:0] end_stamp=beam ? 12'd511 : 12'd255;
- wire last_stamp=birth ? (stamp[5:0]==birth_cells-1 && stamp[11:6]==birth_cells-1) : stamp==end_stamp;
+ wire [11:0] end_stamp=beam ? 12'd2047 : 12'd255;
+ wire last_stamp=beam_tip ? stamp==12'd255 : beam ? (segment==127 && cross_idx==13) : birth ? (stamp[5:0]==birth_cells-1 && stamp[11:6]==birth_cells-1) : stamp==end_stamp;
  wire [10:0] pcx={1'b0,player_x}+11'd14,pcy={1'b0,player_y}+11'd23;
  wire bullet_hit_q, bullet_graze_q;
  player_bullet_collision u_bullet_collision(.bullet_x(hit_center_x_q),.bullet_y(hit_center_y_q),
@@ -194,23 +232,30 @@ wire [1:0] bitmap_scan_bank=bank ? (scan_second_half ? 2'd2 : 2'd1) :
  wire [15:0] external_addr=((external_row+(external_row<<1))<<6)+{8'd0,external_x[8:1]};
  reg [15:0] draw_offset_q;
  reg [16:0] draw_base_q;
- reg [7:0] draw_data_q;
+ reg [11:0] draw_data_q;
  reg [3:0] draw_lanes_q;
  reg draw_valid_q;
  wire [16:0] bitmap_draw_address=draw_base_q+draw_offset_q;
  // A full-resolution stamp writes just one of the four pixels in a cell.
- wire [1:0] spell_palette_index=highlight ? 2'd3 : (kind[1] ? 2'd2 : 2'd1);
- wire [1:0] palette_index=external_mode ? (external_highlight ? 2'd3 : 2'd1) : spell_palette_index;
- wire [7:0] bitmap_write_data={4{palette_index}};
+ wire [2:0] base_color=kind[1] ? 3'd4 : 3'd1;
+ wire [2:0] spell_palette_index=beam_tip ? (tip_core ? base_color+2'd2 : tip_mid ? base_color+1'b1 : base_color) : beam ?
+     (laser_tex_core ? base_color+2'd2 : laser_tex_mid ? base_color+1'b1 : base_color) :
+     (highlight ? base_color+2'd2 : base_color+1'b1);
+ wire [2:0] palette_index=external_mode ? (external_highlight ? 3'd7 : 3'd1) : spell_palette_index;
+ wire [11:0] bitmap_write_data={4{palette_index}};
+ // Beam samples are one logical pixel apart. Include the two orthogonal
+ // neighbours within the same 2x2 cell to close diagonal raster gaps.
+ wire [1:0] lane={py[0],px[0]};
+ wire [3:0] beam_lanes=(4'b0001<<lane) | (4'b0001<<(lane^2'd1)) | (4'b0001<<(lane^2'd2));
  wire [3:0] bitmap_write_lanes=external_mode ?
      (4'b0001 << {external_y[0],external_x[0]}) :
-     ((birth||beam) ? 4'b1111 : (4'b0001 << {py[0],px[0]}));
+     (birth || beam_tip ? 4'b1111 : beam ? beam_lanes : (4'b0001 << lane));
  wire bitmap_draw_valid=layer_active&&same_mode&&
    (external_mode ? (state==EXTERNAL_DRAW&&external_pixel_valid) :
                     (state==DRAW&&active[ptr]&&visible&&pixel_ok));
 reg bitmap_draw_valid_q;
 reg [16:0] bitmap_draw_address_q;
-reg [7:0] bitmap_write_data_q;
+reg [11:0] bitmap_write_data_q;
 reg [3:0] bitmap_write_lanes_q;
 reg [1:0] bitmap_draw_bank_q;
 always @(posedge clk)begin
@@ -234,19 +279,19 @@ end
                  (bitmap_draw_bank_q==BANK_ID);
   for(bitmap_lane=0;bitmap_lane<4;bitmap_lane=bitmap_lane+1)begin: g_pixel_lane
   wire bank_write=clear_bank||(draw_bank&&bitmap_write_lanes_q[bitmap_lane]);
-  wire [1:0] bank_write_data=clear_bank?2'b0:bitmap_write_data_q[2*bitmap_lane +: 2];
+  wire [2:0] bank_write_data=clear_bank?3'b0:bitmap_write_data_q[3*bitmap_lane +: 3];
   wire [16:0] bank_write_address=clear_bank?bitmap_clear_address:bitmap_draw_address_q;
   xpm_memory_sdpram #(
    .ADDR_WIDTH_A(15),.ADDR_WIDTH_B(15),.AUTO_SLEEP_TIME(0),
-   .BYTE_WRITE_WIDTH_A(2),.CASCADE_HEIGHT(0),.CLOCKING_MODE("common_clock"),
+   .BYTE_WRITE_WIDTH_A(3),.CASCADE_HEIGHT(0),.CLOCKING_MODE("common_clock"),
    .ECC_MODE("no_ecc"),.MEMORY_INIT_FILE("none"),.MEMORY_INIT_PARAM("0"),
-   .MEMORY_OPTIMIZATION("true"),.MEMORY_PRIMITIVE("block"),.MEMORY_SIZE(65536),
-   .MESSAGE_CONTROL(0),.READ_DATA_WIDTH_B(2),.READ_LATENCY_B(1),
+   .MEMORY_OPTIMIZATION("true"),.MEMORY_PRIMITIVE("block"),.MEMORY_SIZE(98304),
+   .MESSAGE_CONTROL(0),.READ_DATA_WIDTH_B(3),.READ_LATENCY_B(1),
    .READ_RESET_VALUE_B("0"),.RST_MODE_A("SYNC"),.RST_MODE_B("SYNC"),
    .SIM_ASSERT_CHK(0),.USE_EMBEDDED_CONSTRAINT(0),.USE_MEM_INIT(0),
-   .WAKEUP_TIME("disable_sleep"),.WRITE_DATA_WIDTH_A(2),.WRITE_MODE_B("read_first")
+   .WAKEUP_TIME("disable_sleep"),.WRITE_DATA_WIDTH_A(3),.WRITE_MODE_B("read_first")
   ) bitmap_ram(
-   .dbiterrb(),.doutb(bitmap_read_q[bitmap_bank][2*bitmap_lane +: 2]),.sbiterrb(),
+   .dbiterrb(),.doutb(bitmap_read_q[bitmap_bank][3*bitmap_lane +: 3]),.sbiterrb(),
    .addra(bank_write_address[14:0]),
    // Use the low address bits of the selected frame buffer, including its
    // base offset. Feeding scan_addr alone reads the wrong half-buffer after
@@ -272,7 +317,7 @@ end
  end
  always @(posedge clk)begin
   previous_external_mode<=reset_n&&external_mode;
-  if(!reset_n || !layer_active || !same_mode)begin state<=IDLE;bank<=0;valid<=0;complete<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;wait_frames<=154;scheduler<=0;small_index<=0;second_cycle<=0;pending_count<=0;spawn_total<=0;spawn_index<=0;base_angle<=0;small_base<=0;rng_upper_draws<=0;random_seed<=reset_n ? rng_seed : 16'h1;spawn_small<=0;hit<=0;graze<=0;overflow<=0;missed_frame<=0;end
+  if(!reset_n || !layer_active || !same_mode)begin state<=IDLE;bank<=0;valid<=0;complete<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;wait_frames<=154;scheduler<=0;small_index<=0;second_cycle<=0;pending_count<=0;spawn_total<=0;spawn_index<=0;base_angle<=0;small_base<=0;rng_upper_draws<=0;random_seed<=reset_n ? rng_seed : 16'h1;spawn_small<=0;beam_tip<=0;hit<=0;graze<=0;overflow<=0;missed_frame<=0;end
   else begin
    graze<=0;
    if(frame_pulse&&state!=IDLE)missed_frame<=1;
@@ -313,7 +358,7 @@ end
     FETCH:begin if(!active[ptr])begin if(ptr==N-1)begin state<=IDLE;complete<=1;end else ptr<=ptr+1'b1;end else state<=TRACE;end
     TRACE:state<=PREP;
     PREP:begin
-      xq<=center_x;yq<=center_y;lenq<=length_q;stamp<=0;
+      xq<=center_x;yq<=center_y;lenq<=length_q;stamp<=0;beam_tip<=0;
       cull_q<=age==511 || should_cull;
       hit_enable_q<=length_q==0 && age>=8 && !player_invincible;
       hit_center_x_q<=center_x;hit_center_y_q<=center_y;
@@ -335,11 +380,16 @@ end
     end
     DRAW:begin
      if(beam_contact)hit<=1;
-     if(stamp==0 && beam_graze)begin
+     if(stamp==0 && !beam_tip && beam_graze)begin
       if(laser_graze_age[ptr]==0)graze<=1;
       laser_graze_age[ptr]<=laser_graze_age[ptr]==2 ? 0 : laser_graze_age[ptr]+1'b1;
      end
-     if(last_stamp)begin stamp<=0;if(ptr==N-1)begin state<=DRAW_DRAIN;end else begin ptr<=ptr+1'b1;state<=FETCH;end end
+     if(last_stamp)begin
+      stamp<=0;
+      if(beam && !beam_tip)beam_tip<=1;
+      else begin beam_tip<=0;if(ptr==N-1)begin state<=DRAW_DRAIN;end else begin ptr<=ptr+1'b1;state<=FETCH;end end
+     end
+     else if(beam && !beam_tip && cross_idx==13)stamp<={stamp[11:4]+1'b1,4'b0};
      else if(birth && stamp[5:0]==birth_cells-1)stamp<={(stamp[11:6]+6'd1),6'd0};
      else stamp<=stamp+1'b1;
     end
