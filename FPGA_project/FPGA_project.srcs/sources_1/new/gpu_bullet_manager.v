@@ -17,6 +17,7 @@ module gpu_bullet_manager #(
     input      [9:0] i_cur_x, i_cur_y,
     // 玩家坐标与无敌状态
     input      [9:0] i_player_x, i_player_y,
+    input      [6:0] i_player_fx, i_player_fy,
     input            i_player_inv,
 
     // 弹幕控制输入
@@ -94,7 +95,21 @@ module gpu_bullet_manager #(
     assign {b_x,b_y,b_vx,b_vy,b_mode,b_accel_left,b_dir_x,b_dir_y,b_speed,b_age}=bullet_q;
     reg [N_BULLETS-1:0] b_turn_reverse;
     reg [N_BULLETS-1:0] b_act;
+    localparam PTR_WIDTH = (N_BULLETS <= 2) ? 1 : $clog2(N_BULLETS);
     reg [N_BULLETS-1:0] b_grazed;
+    reg [6:0] graze_clock [0:N_BULLETS-1];
+    reg [5:0] graze_duration [0:N_BULLETS-1];
+    task record_bullet_graze;
+        input [PTR_WIDTH-1:0] index;
+        begin
+            if (graze_clock[index]==0 || graze_clock[index]>=60 ||
+                (graze_duration[index]>=45 && graze_clock[index]==30)) begin
+                o_graze_event <= 1;
+                graze_clock[index] <= 1;
+            end else graze_clock[index] <= graze_clock[index]+1'b1;
+            if (graze_duration[index]<45) graze_duration[index] <= graze_duration[index]+1'b1;
+        end
+    endtask
     reg [N_BULLETS-1:0] b_freezable;
     reg [N_BULLETS-1:0] b_bounced;
 
@@ -127,7 +142,6 @@ module gpu_bullet_manager #(
     localparam MODE_ACCEL  = 2'd3;
 
 
-    localparam PTR_WIDTH = (N_BULLETS <= 2) ? 1 : $clog2(N_BULLETS);
     reg [PTR_WIDTH-1:0] ptr, spawn_ptr;
     reg [7:0] spawn_cnt, spawn_total;
     reg [PTR_WIDTH-1:0] spawn_scan_cnt;
@@ -1259,26 +1273,18 @@ module gpu_bullet_manager #(
     reg signed [16:0] next_dir_x, next_dir_y;
     reg [16:0] next_speed;
     reg [9:0] next_age;
-    wire signed [16:0] boss1_next_px=$signed(next_x)>>>6;
-    wire signed [16:0] boss1_next_py=$signed(next_y)>>>6;
-    wire signed [17:0] boss1_hit_dx=boss1_next_px-($signed({1'b0,i_player_x})+14);
-    wire signed [17:0] boss1_hit_dy=boss1_next_py-($signed({1'b0,i_player_y})+23);
-    wire boss1_hit_near=boss1_hit_dx>=-5 && boss1_hit_dx<=5 && boss1_hit_dy>=-5 && boss1_hit_dy<=5;
-    wire signed [4:0] boss1_hit_x=boss1_hit_dx[4:0],boss1_hit_y=boss1_hit_dy[4:0];
-    wire [10:0] boss1_dist2=boss1_hit_x*boss1_hit_x+boss1_hit_y*boss1_hit_y;
-    reg signed [16:0] boss1_next_px_q,boss1_next_py_q;
-    wire signed [17:0] boss1_hit_dx_q=boss1_next_px_q-($signed({1'b0,i_player_x})+14);
-    wire signed [17:0] boss1_hit_dy_q=boss1_next_py_q-($signed({1'b0,i_player_y})+23);
-    wire signed [4:0] boss1_hit_x_q=boss1_hit_dx_q[4:0],boss1_hit_y_q=boss1_hit_dy_q[4:0];
-    wire [10:0] boss1_dist2_q=boss1_hit_x_q*boss1_hit_x_q+boss1_hit_y_q*boss1_hit_y_q;
-    wire boss1_hit_near_q=boss1_hit_dx_q>=-5 && boss1_hit_dx_q<=5 &&
-                           boss1_hit_dy_q>=-5 && boss1_hit_dy_q<=5;
+    reg signed [19:0] boss1_next_x_q,boss1_next_y_q;
+    wire circle_hit,circle_graze,boss1_circle_hit,boss1_circle_graze;
+    player_bullet_collision u_projectile_collision(.bullet_x(next_x),.bullet_y(next_y),
+        .player_x(i_player_x),.player_y(i_player_y),.player_fx(i_player_fx),.player_fy(i_player_fy),.radius_kind(2'd0),.hit(circle_hit),.graze(circle_graze));
+    player_bullet_collision u_boss1_collision(.bullet_x(boss1_next_x_q),.bullet_y(boss1_next_y_q),
+        .player_x(i_player_x),.player_y(i_player_y),.player_fx(i_player_fx),.player_fy(i_player_fy),.radius_kind(2'd0),.hit(boss1_circle_hit),.graze(boss1_circle_graze));
     wire bounce_x = (int_x <= 32 && b_vx < 0) || (int_x >= 412 && b_vx > 0);
     wire bounce_y = int_y <= 16 && b_vy < 0;
     always @* begin
         {next_x,next_y,next_vx,next_vy,next_mode,next_accel,next_dir_x,next_dir_y,next_speed,next_age}=bullet_q;
+        if (b_age != 1023) next_age = b_age + 1'b1;
         if (i_pattern_phase == 3'd4 || i_pattern_phase == 3'd3 || i_pattern_phase == 3'd1) begin
-            if (b_age != 1023) next_age = b_age + 1'b1;
             next_x = b_x + (boss2_velocity_x >>> 21);
             next_y = b_y + (boss2_velocity_y >>> 21);
             if (i_pattern_phase == 3'd1) begin
@@ -1370,7 +1376,7 @@ module gpu_bullet_manager #(
             b_act <= 0; b_grazed <= 0; b_freezable <= 0; b_bounced <= 0;
             vram_we <= 0; o_hit_event <= 0; o_graze_event <= 0;
         end else begin
-            vram_we <= 0;
+            vram_we <= 0; o_graze_event <= 0;
 
             // 清屏和阶段切换同时取消活动子弹及待处理的发弹批次。
             if (i_clear || i_pattern_phase != r_phase) begin
@@ -1459,7 +1465,7 @@ module gpu_bullet_manager #(
                     if (spawn_cnt > 0) begin
                         if (!b_act[spawn_ptr]) begin
                             b_act[spawn_ptr] <= 1'b1;
-                            b_grazed[spawn_ptr] <= 1'b0;
+                            b_grazed[spawn_ptr] <= 1'b0; graze_clock[spawn_ptr]<=0; graze_duration[spawn_ptr]<=0;
                             b_freezable[spawn_ptr] <= w_spawn_freezable;
                             b_bounced[spawn_ptr] <= 1'b0;
                             if(i_pattern_phase == 3'd4) card2_rng <= card2_next_rng;
@@ -1505,33 +1511,29 @@ module gpu_bullet_manager #(
                     end else begin
                     if (b_act[ptr]) begin
                         if (i_pattern_phase == 3'd4) begin
-                            if (int_x > px+10 && int_x < px+22 && int_y > py+18 && int_y < py+30) begin
-                                if (!i_player_inv) o_hit_event <= 1'b1;
+                            if (b_age >= 8 && circle_hit && !i_player_inv) begin
+                                o_hit_event <= 1'b1;
                                 b_act[ptr] <= 1'b0;
-                            end else if (int_x > px && int_x < px+32 && int_y > py && int_y < py+48 && !b_grazed[ptr]) begin
-                                o_graze_event <= 1'b1; b_grazed[ptr] <= 1'b1;
+                            end else if (b_age >= 8 && circle_graze) begin
+                                record_bullet_graze(ptr);
                             end
                             if (int_x < 24 || int_x > 424 || int_y < 8 || int_y > 470) b_act[ptr] <= 1'b0;
                         end else if (i_pattern_phase == 3'd3) begin
-                            if (int_x > px+10 && int_x < px+22 && int_y > py+18 && int_y < py+30) begin
-                                if (!i_player_inv) o_hit_event <= 1'b1;
+                            if (b_age >= 8 && circle_hit && !i_player_inv) begin
+                                o_hit_event <= 1'b1;
                                 b_act[ptr] <= 1'b0;
-                            end else if (int_x > px && int_x < px+32 && int_y > py && int_y < py+48 && !b_grazed[ptr]) begin
-                                o_graze_event <= 1'b1;
-                                b_grazed[ptr] <= 1'b1;
+                            end else if (b_age >= 8 && circle_graze) begin
+                                record_bullet_graze(ptr);
                             end
                             // Retain bullets during the initial delay, then reclaim off-screen slots.
                             if (b_age >= 10'd30 && (int_x < 24 || int_x > 424 || int_y < -56 || int_y > 470))
                                 b_act[ptr] <= 1'b0;
                         end else if (b_mode != MODE_FREEZE) begin
-                            if (int_x > px+10 && int_x < px+22 && int_y > py+18 && int_y < py+30) begin
-                                if (!i_player_inv) o_hit_event <= 1'b1;
+                            if (b_age >= 8 && circle_hit && !i_player_inv) begin
+                                o_hit_event <= 1'b1;
                                 b_act[ptr] <= 1'b0;
-                            end else if (int_x > px && int_x < px+32 && int_y > py && int_y < py+48) begin
-                                if (!b_grazed[ptr]) begin
-                                    o_graze_event <= 1'b1;
-                                    b_grazed[ptr] <= 1'b1;
-                                end
+                            end else if (b_age >= 8 && circle_graze) begin
+                                record_bullet_graze(ptr);
                             end
 
                             if (b_mode == MODE_BOUNCE) begin
@@ -1559,19 +1561,22 @@ module gpu_bullet_manager #(
                 end
 
                 S_MOVE_POS: begin
-                    boss1_next_px_q <= boss1_move_next_x >>> 6;
-                    boss1_next_py_q <= boss1_move_next_y >>> 6;
+                    boss1_next_x_q <= boss1_move_next_x;
+                    boss1_next_y_q <= boss1_move_next_y;
                     state <= S_CHECK;
                 end
 
                 S_CHECK: begin
                     // b_age and ptr still refer to the bullet captured in S_UPDATE.
-                    if (b_age >= 8 && !i_player_inv && boss1_hit_near_q && boss1_dist2_q < 20) begin
+                    if (b_age >= 8 && !i_player_inv && boss1_circle_hit) begin
                         o_hit_event <= 1'b1;
                         b_act[ptr] <= 1'b0;
                     end
-                    if (b_age >= 5 && (boss1_next_px_q <= 24 || boss1_next_px_q >= 424 ||
-                                       boss1_next_py_q <= -56 || boss1_next_py_q >= 472))
+                    if (b_age >= 8 && boss1_circle_graze) begin
+                        record_bullet_graze(ptr);
+                    end
+                    if (b_age >= 5 && (boss1_next_x_q <= 20'sd1536 || boss1_next_x_q >= 20'sd27136 ||
+                                       boss1_next_y_q <= -20'sd3584 || boss1_next_y_q >= 20'sd30208))
                         b_act[ptr] <= 1'b0;
                     if (ptr == N_BULLETS-1) begin state <= S_FETCH; fetch_pass <= S_DRAW; ptr <= 0; px_cnt <= 0; end
                     else begin ptr <= ptr + 1'b1; fetch_pass <= S_UPDATE; state <= S_FETCH; end

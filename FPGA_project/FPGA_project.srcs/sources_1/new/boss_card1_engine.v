@@ -7,9 +7,10 @@ module boss_card1_engine #(parameter N=512)(
  input wire [8:0] external_x,external_y,
  output wire external_start,
  input wire [9:0] boss_x,boss_y,player_x,player_y,scan_x,scan_y,
+ input wire [6:0] player_fx,player_fy,
  input wire player_invincible,
  input wire [15:0] rng_seed,
- output wire draw,output wire [11:0] color,output wire [1:0] opacity,output reg hit,
+ output wire draw,output wire [11:0] color,output wire [1:0] opacity,output reg hit,output reg graze,
  output wire busy,output reg overflow,output reg missed_frame
 );
  localparam W=$clog2(N);
@@ -37,6 +38,9 @@ module boss_card1_engine #(parameter N=512)(
    (full_pixel==3 ? 12'hffe : full_pixel==2 ? 12'hf85 : 12'hb49);
  assign busy=state!=IDLE;
  reg [N-1:0] active;
+ reg [6:0] graze_clock[0:N-1];
+ reg [5:0] graze_duration[0:N-1];
+ reg [1:0] laser_graze_age[0:N-1];
  // Q6 origin, Q14 unit vector, phase age and trace kind.
  // Split object fields across BRAM-sized words; a single 85-bit word is wider
  // than one RAMB36 port and Vivado otherwise expands it into LUTRAM.
@@ -150,34 +154,29 @@ wire [15:0] write_addr=row_base+(px>>>1);
  wire [11:0] end_stamp=beam ? 12'd511 : 12'd255;
  wire last_stamp=birth ? (stamp[5:0]==birth_cells-1 && stamp[11:6]==birth_cells-1) : stamp==end_stamp;
  wire [10:0] pcx={1'b0,player_x}+11'd14,pcy={1'b0,player_y}+11'd23;
- wire signed [21:0] bullet_dx=($signed(center_x)>>>2)-($signed({1'b0,pcx})<<<4);
- wire signed [21:0] bullet_dy=($signed(center_y)>>>2)-($signed({1'b0,pcy})<<<4);
- wire bullet_near=bullet_dx>=-128 && bullet_dx<=128 && bullet_dy>=-128 && bullet_dy<=128;
- wire signed [9:0] bullet_dx_small=bullet_dx[9:0],bullet_dy_small=bullet_dy[9:0];
- wire [20:0] bullet_dist2=bullet_dx_small*bullet_dx_small+bullet_dy_small*bullet_dy_small;
- wire bullet_hit=bullet_near && bullet_dist2<21'd5120;
- wire signed [21:0] bullet_dx_q=($signed(hit_center_x_q)>>>2)-($signed({1'b0,pcx})<<<4);
- wire signed [21:0] bullet_dy_q=($signed(hit_center_y_q)>>>2)-($signed({1'b0,pcy})<<<4);
- wire bullet_near_q=bullet_dx_q>=-128&&bullet_dx_q<=128&&bullet_dy_q>=-128&&bullet_dy_q<=128;
- wire signed [9:0] bullet_dx_small_q=bullet_dx_q[9:0],bullet_dy_small_q=bullet_dy_q[9:0];
- wire [20:0] bullet_dist2_q=bullet_dx_small_q*bullet_dx_small_q+bullet_dy_small_q*bullet_dy_small_q;
- wire bullet_hit_q=bullet_near_q&&bullet_dist2_q<21'd5120;
+ wire bullet_hit_q, bullet_graze_q;
+ player_bullet_collision u_bullet_collision(.bullet_x(hit_center_x_q),.bullet_y(hit_center_y_q),
+   .player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),.radius_kind(2'd0),.hit(bullet_hit_q),.graze(bullet_graze_q));
 
  // ins_610 sets width 14 and a moving-laser collision flag of 1.
  // The reference trims 10% from each end and uses a 7px hit width.
  // The default player laser half-size is 1px.
- wire signed [26:0] beam_player_dx=($signed({1'b0,pcx})<<<6)-$signed(xq);
- wire signed [26:0] beam_player_dy=($signed({1'b0,pcy})<<<6)-$signed(yq);
- wire signed [45:0] beam_dot_x=$signed(beam_player_dx)*$signed(ux);
- wire signed [45:0] beam_dot_y=$signed(beam_player_dy)*$signed(uy);
- wire signed [45:0] beam_cross_x=$signed(beam_player_dx)*$signed(uy);
- wire signed [45:0] beam_cross_y=$signed(beam_player_dy)*$signed(ux);
- wire signed [20:0] beam_along=(beam_dot_x+beam_dot_y)>>>14;
- wire signed [20:0] beam_side=(beam_cross_y-beam_cross_x)>>>14;
+ wire signed [27:0] beam_player_dx=$signed({1'b0,pcx,player_fx})-($signed(xq)<<<1);
+ wire signed [27:0] beam_player_dy=$signed({1'b0,pcy,player_fy})-($signed(yq)<<<1);
+ wire signed [46:0] beam_dot_x=$signed(beam_player_dx)*$signed(ux);
+ wire signed [46:0] beam_dot_y=$signed(beam_player_dy)*$signed(uy);
+ wire signed [46:0] beam_cross_x=$signed(beam_player_dx)*$signed(uy);
+ wire signed [46:0] beam_cross_y=$signed(beam_player_dy)*$signed(ux);
+ wire signed [21:0] beam_along=(beam_dot_x+beam_dot_y)>>>14;
+ wire signed [21:0] beam_side=(beam_cross_y-beam_cross_x)>>>14;
  wire signed [20:0] beam_trim=lenq/10;
- wire beam_contact=active[ptr] && beam && lenq>14'd1024 && !player_invincible &&
-   beam_along>=beam_trim-64 && beam_along<=($signed({1'b0,lenq})-beam_trim+64) &&
-   beam_side>=-288 && beam_side<=288;
+ wire beam_overlap=active[ptr] && beam && lenq>14'd1024 &&
+   beam_along>=(beam_trim<<<1)-128 && beam_along<=($signed({1'b0,lenq,1'b0})-(beam_trim<<<1)+128) &&
+   beam_side>=-576 && beam_side<=576;
+ wire beam_contact=beam_overlap && !player_invincible;
+ wire beam_graze=active[ptr] && beam && lenq>14'd1024 && !beam_overlap &&
+   beam_along>=(beam_trim<<<1)-2048 && beam_along<=($signed({1'b0,lenq,1'b0})-(beam_trim<<<1)+2048) &&
+   beam_side>=-2496 && beam_side<=2496;
 
 // The scan buffer is either address 0 or 43008 in a virtual 17-bit space.
 // Split that mapping explicitly: a variable 17-bit base addition on the pixel
@@ -273,8 +272,9 @@ end
  end
  always @(posedge clk)begin
   previous_external_mode<=reset_n&&external_mode;
-  if(!reset_n || !layer_active || !same_mode)begin state<=IDLE;bank<=0;valid<=0;complete<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;wait_frames<=154;scheduler<=0;small_index<=0;second_cycle<=0;pending_count<=0;spawn_total<=0;spawn_index<=0;base_angle<=0;small_base<=0;rng_upper_draws<=0;random_seed<=reset_n ? rng_seed : 16'h1;spawn_small<=0;hit<=0;overflow<=0;missed_frame<=0;end
+  if(!reset_n || !layer_active || !same_mode)begin state<=IDLE;bank<=0;valid<=0;complete<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;wait_frames<=154;scheduler<=0;small_index<=0;second_cycle<=0;pending_count<=0;spawn_total<=0;spawn_index<=0;base_angle<=0;small_base<=0;rng_upper_draws<=0;random_seed<=reset_n ? rng_seed : 16'h1;spawn_small<=0;hit<=0;graze<=0;overflow<=0;missed_frame<=0;end
   else begin
+   graze<=0;
    if(frame_pulse&&state!=IDLE)missed_frame<=1;
    case(state)
     IDLE:if(frame_pulse)begin
@@ -308,7 +308,7 @@ end
     EXTERNAL_DRAW:if(external_idle)begin state<=IDLE;complete<=1;end
     SPAWN_PREP:state<=SPAWN_WAIT;
     SPAWN_WAIT:if(cordic_done)begin spawn_ux<=cordic_cos;spawn_uy<=cordic_sin;state<=SPAWN;end
-    SPAWN:if(!active[alloc])begin active[alloc]<=1;alloc<=alloc+1'b1;scanned<=0;spawn_index<=spawn_index+1'b1;pending_count<=pending_count-1'b1;if(pending_count==1)state<=FETCH;else state<=SPAWN_PREP;end
+    SPAWN:if(!active[alloc])begin active[alloc]<=1;graze_clock[alloc]<=0;graze_duration[alloc]<=0;laser_graze_age[alloc]<=0;alloc<=alloc+1'b1;scanned<=0;spawn_index<=spawn_index+1'b1;pending_count<=pending_count-1'b1;if(pending_count==1)state<=FETCH;else state<=SPAWN_PREP;end
       else if(scanned==N-1)begin overflow<=1;pending_count<=0;state<=FETCH;end else begin alloc<=alloc+1'b1;scanned<=scanned+1'b1;end
     FETCH:begin if(!active[ptr])begin if(ptr==N-1)begin state<=IDLE;complete<=1;end else ptr<=ptr+1'b1;end else state<=TRACE;end
     TRACE:state<=PREP;
@@ -321,6 +321,11 @@ end
     end
     CULL_CHECK:begin
       hit_q<=hit_enable_q&&bullet_hit_q;
+      if(length_q==0 && age>=8 && bullet_graze_q) begin
+       if(graze_clock[ptr]==0 || graze_clock[ptr]>=60 || (graze_duration[ptr]>=45 && graze_clock[ptr]==30)) begin graze<=1;graze_clock[ptr]<=1;end
+       else graze_clock[ptr]<=graze_clock[ptr]+1'b1;
+       if(graze_duration[ptr]<45)graze_duration[ptr]<=graze_duration[ptr]+1'b1;
+      end
       state<=CULL_APPLY;
     end
     CULL_APPLY:begin
@@ -330,6 +335,10 @@ end
     end
     DRAW:begin
      if(beam_contact)hit<=1;
+     if(stamp==0 && beam_graze)begin
+      if(laser_graze_age[ptr]==0)graze<=1;
+      laser_graze_age[ptr]<=laser_graze_age[ptr]==2 ? 0 : laser_graze_age[ptr]+1'b1;
+     end
      if(last_stamp)begin stamp<=0;if(ptr==N-1)begin state<=DRAW_DRAIN;end else begin ptr<=ptr+1'b1;state<=FETCH;end end
      else if(birth && stamp[5:0]==birth_cells-1)stamp<={(stamp[11:6]+6'd1),6'd0};
      else stamp<=stamp+1'b1;

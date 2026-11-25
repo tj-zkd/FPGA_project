@@ -13,9 +13,10 @@ module curve_laser_shared_render (
     input wire read_valid,
     input wire signed [19:0] read_x, read_y,
     input wire [9:0] scan_x, scan_y, player_x, player_y,
+    input wire [6:0] player_fx,player_fy,
     input wire player_invincible,
     output wire draw, core,
-    output reg hit,
+    output reg hit, graze,
     output wire busy
 );
     localparam [2:0] CLEAR=0, IDLE=1, SELECT=2, DRAW=3, FETCH_POINT=4, PREP_POINT=5;
@@ -24,6 +25,9 @@ module curve_laser_shared_render (
     reg [15:0] clear_address;
     reg [3:0] stamp_x, stamp_y;
     reg [6:0] remaining;
+    reg [1:0] laser_graze_age[0:23];
+    reg laser_graze_seen;
+    integer cg;
     reg midpoint_pass, previous_valid;
     reg signed [19:0] previous_x, previous_y;
     wire signed [20:0] mid_x_sum = $signed(previous_x) + $signed(read_x);
@@ -90,13 +94,25 @@ module curve_laser_shared_render (
     wire [10:0] player_center_y = {1'b0,player_y} + 11'd23;
     wire signed [15:0] player_rx = $signed({1'b0,player_center_x}) - 16'sd32;
     wire signed [15:0] player_ry = $signed({1'b0,player_center_y}) - 16'sd16;
-    // The visible core is approximately 14 logical pixels wide. Use a
-    // 10-pixel collision body plus the player's 1-pixel half-size. Compare
-    // in logical pixels so collision does not inherit bitmap quantization.
-    wire signed [20:0] collision_dx = $signed({1'b0,player_center_x}) - ($signed(draw_x) >>> 6);
-    wire signed [20:0] collision_dy = $signed({1'b0,player_center_y}) - ($signed(draw_y) >>> 6);
-    wire player_overlap = player_rx >= 0 && player_rx < 384 && player_ry >= 0 && player_ry < 448 &&
-                          collision_dx * collision_dx + collision_dy * collision_dy <= 36;
+    // Test the player against the segment connecting consecutive samples,
+    // instead of disconnected circles at the sample locations. Positions are Q6;
+    // card 2 curve samples travel 12 logical units per frame. The current
+    // 7-unit collision body plus the player's one-unit half-size is retained.
+    wire signed [20:0] segment_dx=$signed(previous_x)-$signed(read_x);
+    wire signed [20:0] segment_dy=$signed(previous_y)-$signed(read_y);
+    wire signed [21:0] player_dx=$signed({1'b0,player_center_x,player_fx})-($signed(read_x)<<<1);
+    wire signed [21:0] player_dy=$signed({1'b0,player_center_y,player_fy})-($signed(read_y)<<<1);
+    wire signed [43:0] segment_cross=$signed(player_dx)*$signed(segment_dy)-$signed(player_dy)*$signed(segment_dx);
+    wire signed [43:0] segment_dot=$signed(player_dx)*$signed(segment_dx)+$signed(player_dy)*$signed(segment_dy);
+    wire signed [42:0] segment_len2=$signed(segment_dx)*$signed(segment_dx)+$signed(segment_dy)*$signed(segment_dy);
+    wire player_overlap = previous_valid && read_offset >= 2 && !midpoint_pass &&
+                          player_rx >= 0 && player_rx < 384 && player_ry >= 0 && player_ry < 448 &&
+                          segment_cross >= -44'sd442368 && segment_cross <= 44'sd442368 &&
+                          segment_dot >= (segment_len2*3) - 44'sd98304 && segment_dot <= (segment_len2*5) + 44'sd98304;
+    wire player_near_laser = previous_valid && read_offset >= 2 && !midpoint_pass &&
+                          player_rx >= 0 && player_rx < 384 && player_ry >= 0 && player_ry < 448 &&
+                          segment_cross >= -44'sd1916928 && segment_cross <= 44'sd1916928 &&
+                          segment_dot >= (segment_len2*3) - 44'sd1572864 && segment_dot <= (segment_len2*5) + 44'sd1572864;
     wire bitmap_write = state == CLEAR ||
         (state == DRAW && selected_active && read_valid && core_inside && pixel_valid);
     wire [15:0] bitmap_write_addr = state == CLEAR ? clear_address : pixel_addr;
@@ -120,17 +136,22 @@ module curve_laser_shared_render (
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
             state <= CLEAR; clear_address <= 0; laser_index <= 0; read_offset <= 0;
+            graze <= 0; laser_graze_seen <= 0;
+            for(cg=0;cg<24;cg=cg+1)laser_graze_age[cg]<=0;
             stamp_x <= 0; stamp_y <= 0; remaining <= 0; hit <= 0;
             midpoint_pass <= 0; previous_valid <= 0; previous_x <= 0; previous_y <= 0;
             draw_x <= 0; draw_y <= 0;
             display_bank <= 0; display_valid <= 0; render_complete <= 0;
         end else if (clear) begin
             state <= CLEAR; clear_address <= 0; laser_index <= 0; read_offset <= 0;
+            graze <= 0; laser_graze_seen <= 0;
+            for(cg=0;cg<24;cg=cg+1)laser_graze_age[cg]<=0;
             stamp_x <= 0; stamp_y <= 0; remaining <= 0; hit <= 0;
             midpoint_pass <= 0; previous_valid <= 0; previous_x <= 0; previous_y <= 0;
             draw_x <= 0; draw_y <= 0;
             display_bank <= 0; display_valid <= 0; render_complete <= 0;
         end else begin
+            graze <= 0;
             case (state)
                 CLEAR: begin
                     if (clear_address == LAST_ADDRESS) begin
@@ -153,7 +174,7 @@ module curve_laser_shared_render (
                     if (selected_active && selected_count != 0) begin
                         remaining <= selected_count > 64 ? 64 : selected_count;
                         read_offset <= 0; stamp_x <= core_row_first(4); stamp_y <= 4;
-                        midpoint_pass <= 0; previous_valid <= 0; state <= FETCH_POINT;
+                        midpoint_pass <= 0; previous_valid <= 0; laser_graze_seen <= 0; state <= FETCH_POINT;
                     end else if (laser_index == 23) begin
                         remaining <= 0; render_complete <= 1; state <= IDLE;
                     end else laser_index <= laser_index + 1'b1;
@@ -176,6 +197,12 @@ module curve_laser_shared_render (
                     if (selected_active && read_valid && stamp_y == 4 &&
                         stamp_x == core_row_first(4) && !player_invincible && player_overlap)
                         hit <= 1;
+                    if (selected_active && read_valid && stamp_y == 4 &&
+                        stamp_x == core_row_first(4) && player_near_laser && !player_overlap && !laser_graze_seen) begin
+                        laser_graze_seen <= 1;
+                        if(laser_graze_age[laser_index]==0)graze<=1;
+                        laser_graze_age[laser_index] <= laser_graze_age[laser_index]==2 ? 0 : laser_graze_age[laser_index]+1'b1;
+                    end
                     if (stamp_x == core_row_last(stamp_y)) begin
                         stamp_x <= core_row_first(stamp_y + 1'b1);
                         if (stamp_y == 10) begin

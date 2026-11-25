@@ -2,7 +2,7 @@
 module card7_engine_tb;
  reg clk=0,rst=0,en=0,frame=0; reg [9:0] hp=100; wire busy,overflow,missed,draw,hit;wire [11:0] color;
  always #5 clk=~clk;
- boss_card7_engine d(.clk(clk),.reset_n(rst),.enable(en),.frame_pulse(frame),.boss_x(10'd224),.boss_y(10'd80),.boss_hp(hp),.player_x(10'd208),.player_y(10'd400),.scan_x(10'd0),.scan_y(10'd0),.player_invincible(1'b1),.draw(draw),.color(color),.hit(hit),.busy(busy),.overflow(overflow),.missed_frame(missed));
+ boss_card7_engine d(.clk(clk),.reset_n(rst),.enable(en),.frame_pulse(frame),.boss_x(10'd224),.boss_y(10'd80),.boss_hp(hp),.player_x(10'd208),.player_fx(7'd0),.player_fy(7'd0),.player_y(10'd400),.scan_x(10'd0),.scan_y(10'd0),.player_invincible(1'b1),.draw(draw),.color(color),.hit(hit),.busy(busy),.overflow(overflow),.missed_frame(missed));
  integer n,i,cycles;
  task tick; begin @(negedge clk);frame=1;@(negedge clk);frame=0;cycles=0;while(busy)begin @(negedge clk);cycles=cycles+1;if(cycles>1230000)$fatal(1,"exceeded 60 Hz budget");end end endtask
  task check(input integer expected);begin n=0;for(i=0;i<1024;i=i+1)if(d.active[i])n=n+1;if(n!=expected)$fatal(1,"expected %0d bullets got %0d",expected,n);end endtask

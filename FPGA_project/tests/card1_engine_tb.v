@@ -2,7 +2,7 @@
 module card1_engine_tb;
 reg clk=0,rst=0,en=0,frame=0;always #5 clk=~clk;
 wire busy,draw,hit,overflow,missed;wire [11:0] color;
-boss_card1_engine #(.N(512)) d(.clk(clk),.reset_n(rst),.enable(en),.external_mode(1'b0),.external_idle(1'b0),.external_pixel_valid(1'b0),.external_highlight(1'b0),.external_x(9'd0),.external_y(9'd0),.frame_pulse(frame),.boss_x(10'd224),.boss_y(10'd80),.player_x(10'd208),.player_y(10'd400),.scan_x(10'd224),.scan_y(10'd80),.player_invincible(1'b1),.rng_seed(16'h1234),.draw(draw),.color(color),.hit(hit),.busy(busy),.overflow(overflow),.missed_frame(missed));
+boss_card1_engine #(.N(512)) d(.clk(clk),.reset_n(rst),.enable(en),.external_mode(1'b0),.external_idle(1'b0),.external_pixel_valid(1'b0),.external_highlight(1'b0),.external_x(9'd0),.external_y(9'd0),.frame_pulse(frame),.boss_x(10'd224),.boss_y(10'd80),.player_x(10'd208),.player_fx(7'd0),.player_fy(7'd0),.player_y(10'd400),.scan_x(10'd224),.scan_y(10'd80),.player_invincible(1'b1),.rng_seed(16'h1234),.draw(draw),.color(color),.hit(hit),.busy(busy),.overflow(overflow),.missed_frame(missed));
 integer i,n,lasers,cycles,beam_pixels;reg signed [16:0] dirx,diry;integer error_x,error_y;
 task tick;begin @(negedge clk);frame=1;@(negedge clk);frame=0;cycles=0;while(busy)begin @(negedge clk);cycles=cycles+1;if(cycles>1230000)$fatal(1,"missed 60Hz");end end endtask
 initial begin #1;rst=0;#11;rst=1;en=1;@(negedge clk);d.wait_frames=0;tick;

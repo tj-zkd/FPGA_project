@@ -4,8 +4,9 @@
 module boss_card7_engine #(parameter BULLETS=1024)(
  input wire clk, reset_n, enable, frame_pulse,
  input wire [9:0] boss_x,boss_y,player_x,player_y,scan_x,scan_y,
+ input wire [6:0] player_fx,player_fy,
  input wire [9:0] boss_hp, input wire player_invincible,
- output wire draw, output wire [11:0] color, output reg hit,
+ output wire draw, output wire [11:0] color, output reg hit, output reg graze,
  output wire busy, output reg overflow, output reg missed_frame
 );
  localparam CW=$clog2(BULLETS);
@@ -13,17 +14,19 @@ module boss_card7_engine #(parameter BULLETS=1024)(
                   SPAWN_STEP=7,SPAWN_ANGLE=8,SPAWN_TRIG=9,SPAWN_PRODUCTS=10,SPAWN_PACK=11, TRIG_LAUNCH_WAIT=12,TRIG_OFFSET_START=13,TRIG_OFFSET_WAIT=14, CHECK_CONTACT=15;
  localparam [4:0] COMMIT_UPDATE=16;
  reg [4:0] state; reg [15:0] clear_addr; reg bank, valid, completed;
- (* ram_style="block" *) reg [2:0] bitmap0[0:43007],bitmap1[0:43007];
- reg [2:0] pixel0,pixel1;
+ (* ram_style="block" *) reg [3:0] bitmap0[0:43007],bitmap1[0:43007];
+ reg [3:0] pixel0,pixel1;
  reg scan_valid_q,scan_bank_q;
- wire [2:0] pixel=scan_valid_q ? (scan_bank_q ? pixel1 : pixel0) : 3'd0;
+ wire [3:0] pixel=scan_valid_q ? (scan_bank_q ? pixel1 : pixel0) : 4'd0;
  wire signed [15:0] sx=$signed({1'b0,scan_x})-16'sd32, sy=$signed({1'b0,scan_y})-16'sd16;
  wire scan_valid=sx>=0 && sx<384 && sy>=0 && sy<448;
  wire [15:0] scan_addr=sy[8:1]*9'd192+sx[8:1];
- assign draw=enable && valid && pixel[2];
- assign color=pixel[1:0]==0 ? 12'hf55 : pixel[1:0]==1 ? 12'hd7f : pixel[1:0]==2 ? 12'h69f : 12'hf8b;
+ assign draw=enable && valid && pixel[3];
+ assign color=pixel[2] ? 12'hfff : pixel[1:0]==0 ? 12'hb11 : pixel[1:0]==1 ? 12'h727 : pixel[1:0]==2 ? 12'h02f : 12'h55f;
  assign busy=state!=IDLE;
  reg [BULLETS-1:0] active;
+ reg [6:0] graze_clock[0:BULLETS-1];
+ reg [5:0] graze_duration[0:BULLETS-1];
  // Positions use Q13 to retain subpixel movement across long trajectories.
  (* ram_style="block" *) reg [102:0] bullet_store[0:BULLETS-1];
  reg [102:0] bullet_q;
@@ -51,8 +54,8 @@ module boss_card7_engine #(parameter BULLETS=1024)(
  wire [11:0] angle_a=rand_a[31:20]^12'h800,angle_b=rand_b[31:20]^12'h800;
  wire gate=age>=93;
  wire start1=gate && !enabled_layers[0] && (boss_hp<=76 || age>1800);
- wire start2=gate && !enabled_layers[1] && (boss_hp<=48 || age>3600);
- wire start3=gate && !enabled_layers[2] && (boss_hp<=16 || age>5400);
+ wire start2=gate && enabled_layers[0] && !enabled_layers[1] && (boss_hp<=48 || age>3600);
+ wire start3=gate && enabled_layers[1] && !enabled_layers[2] && (boss_hp<=16 || age>5400);
  wire fire0=gate && timer0==0;
  wire fire1=start1 || (enabled_layers[0] && timer1==0);
  wire fire2=start2 || (enabled_layers[1] && timer2==0);
@@ -67,6 +70,18 @@ module boss_card7_engine #(parameter BULLETS=1024)(
             3'd6: oval_mask=256'h0000000000000000000007e01ffc3ffe7fff3fff3ffe0ff80000000000000000;
             3'd7: oval_mask=256'h0000000000001e001f801fc01fe01ff00ff80ff807fc03fc01fc007c00000000;
  default:oval_mask=0;endcase end endfunction
+ function [255:0] oval_bright; input [2:0] d; begin case(d)
+  3'd0: oval_bright=256'h000000000000018001c003c003e003e003e003e003c003c001c0018000000000;
+  3'd1: oval_bright=256'h0000000000000000003800f801f003f007e007c00f800f000c00000000000000;
+  3'd2: oval_bright=256'h00000000000000000000000007f01ffc1ffc0ff801e000000000000000000000;
+  3'd3: oval_bright=256'h00000000000000000e000f8007c007e003f001f000f800780018000000000000;
+  3'd4: oval_bright=256'h00000000000000c001c001e001e003e003e003e003e001e001c000c000000000;
+  3'd5: oval_bright=256'h00000000000000000018007800f801f003f007e007c00f800e00000000000000;
+  3'd6: oval_bright=256'h00000000000000000000000003c00ff81ffc1ffc07f000000000000000000000;
+  3'd7: oval_bright=256'h00000000000000000c000f000f8007c007e003f001f000f80038000000000000;
+ default: oval_bright=0; endcase end endfunction
+ localparam [255:0] CIRCLE_MASK=256'h000000000000000003c007e00ff00ff00ff00ff007e003c00000000000000000;
+ localparam [255:0] CIRCLE_BRIGHT=256'h00000000000000000000000003c003c007c003c0000000000000000000000000;
  // A 4096-step turn bounds angular quantization below 0.088 degrees.
  wire [15:0] ring_step=group_id==0 ? (index*4096)/15 :
                         (group_id==1 || group_id==2) ? (index*4096)/7 :
@@ -124,10 +139,12 @@ module boss_card7_engine #(parameter BULLETS=1024)(
  wire pixel_valid=px>=0&&px<192&&py>=0&&py<224;
  wire [15:0] pixel_addr=py[7:0]*9'd192+px[7:0];
  wire [15:0] bitmap_write_addr=state==CLEAR ? clear_addr : pixel_addr;
- wire [2:0] bitmap_write_data=state==CLEAR ? 3'd0 : {1'b1,kind};
  wire [255:0] oval=oval_mask(orientation);
  wire signed [5:0] dx=$signed({1'b0,stamp[3:0]})-6'sd8,dy=$signed({1'b0,stamp[7:4]})-6'sd8;
- wire stamp_valid=kind==3 ? oval[stamp] : (dx*dx+dy*dy<=16);
+ wire stamp_valid=kind==3 ? oval[stamp] : CIRCLE_MASK[stamp];
+ wire [255:0] oval_hi=oval_bright(orientation);
+ wire stamp_bright=kind==3 ? oval_hi[stamp] : CIRCLE_BRIGHT[stamp];
+ wire [3:0] bitmap_write_data=state==CLEAR ? 4'd0 : {1'b1,stamp_bright,kind};
  wire bitmap_write=state==CLEAR || (state==DRAW && active[ptr] && stamp_valid && pixel_valid);
  wire signed [26:0] step_x=bullet_age<15 ? ($signed(vx)>>>1) :
                              bullet_age==15 ? $signed(vx)+($signed(vx)>>>1) : $signed(vx);
@@ -136,15 +153,12 @@ module boss_card7_engine #(parameter BULLETS=1024)(
  wire signed [26:0] next_x=$signed(bx)+step_x,next_y=$signed(by)+step_y;
  wire signed [15:0] x_int=next_x>>>13,y_int=next_y>>>13;
  wire signed [15:0] player_cx=$signed({1'b0,player_x})+16'sd14,player_cy=$signed({1'b0,player_y})+16'sd23;
- // Player radius 2 (Reimu), type 5 bullet radius 4, type 20 radius 7.
- // Reference circle test uses squared radii rather than summed radii.
- // Evaluate at 1/16 pixel precision to retain subpixel positions.
- wire signed [21:0] hit_dx=($signed(draw_bx)>>>9)-($signed(player_cx)<<<4);
- wire signed [21:0] hit_dy=($signed(draw_by)>>>9)-($signed(player_cy)<<<4);
- wire contact_near=hit_dx>=-128 && hit_dx<=128 && hit_dy>=-128 && hit_dy<=128;
- wire signed [9:0] contact_dx=hit_dx[9:0],contact_dy=hit_dy[9:0];
- wire [20:0] hit_dist2=contact_dx*contact_dx+contact_dy*contact_dy;
- wire player_contact=contact_near && hit_dist2 < (kind==3 ? 21'd13568 : 21'd5120);
+ // Source uses circular contact independent of the displayed sprite.
+ wire player_contact,player_graze;
+ wire signed [19:0] contact_x=$signed(draw_bx)>>>7,contact_y=$signed(draw_by)>>>7;
+ player_bullet_collision u_bullet_collision(.bullet_x(contact_x),.bullet_y(contact_y),
+  .player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),.radius_kind(kind==3 ? 2'd1 : 2'd0),
+  .hit(player_contact),.graze(player_graze));
  wire spawn_write=state==SPAWN && !active[alloc];
  wire update_write=state==COMMIT_UPDATE;
  wire [CW-1:0] bullet_write_addr=spawn_write ? alloc : ptr;
@@ -157,7 +171,7 @@ module boss_card7_engine #(parameter BULLETS=1024)(
    cull_q<=bullet_age>=5 && (kind==3 ?
      (draw_bx<=27'sd139264 || draw_bx>=27'sd3530752 || draw_by<=-27'sd516096 || draw_by>=27'sd3923968) :
      (draw_bx<=27'sd196608 || draw_bx>=27'sd3473408 || draw_by<=-27'sd458752 || draw_by>=27'sd3866624));
-   contact_q<=bullet_age>=15 && !player_invincible && player_contact;
+   contact_q<=bullet_age>=8 && !player_invincible && player_contact;
   end
  end
  always @(posedge clk) begin
@@ -174,9 +188,15 @@ module boss_card7_engine #(parameter BULLETS=1024)(
   if(bitmap_write && !bank) bitmap1[bitmap_write_addr]<=bitmap_write_data;
  end
  always @(posedge clk or negedge reset_n) begin
-  if(!reset_n) begin state<=IDLE;bank<=0;valid<=0;completed<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;age<=0;timer0<=0;timer1<=0;timer2<=0;timer3<=0;enabled_layers<=0;pending<=0;group_id<=0;count<=1;index<=0;base_angle<=0;offset_angle<=0;rng<=16'h1a2b;hit<=0;overflow<=0;missed_frame<=0;end
-  else if(!enable) begin state<=IDLE;bank<=0;valid<=0;completed<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;age<=0;timer0<=0;timer1<=0;timer2<=0;timer3<=0;enabled_layers<=0;pending<=0;hit<=0;overflow<=0;missed_frame<=0;rng<=rng_next;end
+  if(!reset_n) begin state<=IDLE;bank<=0;valid<=0;completed<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;age<=0;timer0<=0;timer1<=0;timer2<=0;timer3<=0;enabled_layers<=0;pending<=0;group_id<=0;count<=1;index<=0;base_angle<=0;offset_angle<=0;rng<=16'h1a2b;hit<=0;graze<=0;overflow<=0;missed_frame<=0;end
+  else if(!enable) begin state<=IDLE;bank<=0;valid<=0;completed<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;age<=0;timer0<=0;timer1<=0;timer2<=0;timer3<=0;enabled_layers<=0;pending<=0;hit<=0;graze<=0;overflow<=0;missed_frame<=0;rng<=rng_next;end
   else begin
+   graze<=0;
+   if(state==CHECK_CONTACT && bullet_age>=8 && player_graze) begin
+    if(graze_clock[ptr]==0 || graze_clock[ptr]>=60 || (graze_duration[ptr]>=45 && graze_clock[ptr]==30)) begin graze<=1;graze_clock[ptr]<=1;end
+    else graze_clock[ptr]<=graze_clock[ptr]+1'b1;
+    if(graze_duration[ptr]<45)graze_duration[ptr]<=graze_duration[ptr]+1'b1;
+   end
    if(frame_pulse && state!=IDLE)missed_frame<=1;
    case(state)
     IDLE:if(frame_pulse)begin
@@ -219,7 +239,7 @@ module boss_card7_engine #(parameter BULLETS=1024)(
     SPAWN_PACK: state<=SPAWN;
     SPAWN:begin
      if(!active[alloc])begin
-      active[alloc]<=1;
+      active[alloc]<=1;graze_clock[alloc]<=0;graze_duration[alloc]<=0;
       alloc<=alloc+1'b1;scanned<=0;
       if(index+1>=count)state<=SPAWN_SELECT;
       else begin index<=index+1'b1;state<=SPAWN_STEP;end

@@ -13,6 +13,7 @@ module boss_card2_boundary (
     input wire signed [19:0] velocity_x,
     input wire signed [19:0] velocity_y,
     output reg active,
+    output reg [7:0] age,
     output reg triggered,
     output reg signed [19:0] x,
     output reg signed [19:0] y,
@@ -32,6 +33,7 @@ module boss_card2_boundary (
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
             active <= 1'b0;
+            age <= 0;
             triggered <= 1'b0;
             x <= 0; y <= 0; vx <= 0; vy <= 0; side <= 0;
         end else begin
@@ -40,9 +42,11 @@ module boss_card2_boundary (
                 active <= 1'b0;
             end else if (start && !active) begin
                 active <= 1'b1;
+                age <= 0;
                 x <= start_x; y <= start_y;
                 vx <= velocity_x; vy <= velocity_y;
             end else if (frame_pulse && active) begin
+                if (age != 8'hff) age <= age + 1'b1;
                 x <= clipped_x[19:0];
                 y <= clipped_y[19:0];
                 if (next_y >= BOTTOM) begin

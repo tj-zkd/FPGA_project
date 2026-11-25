@@ -327,10 +327,10 @@ module touhou_core #(
                         r_boss_move_active <= w_boss1_moving;
                         r_boss_dir_right <= w_boss1_right;
                         r_boss_move_timer <= BOSS_WAIT_FRAMES;
-                    end else if (r_boss_phase == 3'd2) begin
-                        // BossCard1 ins_401(60,4,0,128): ease to field centre.
+                    end else if (r_boss_phase == 3'd2 || r_boss_phase == 3'd6) begin
+                        // BossCard1 and BossCard7 ins_401(60,4,0,128): ease to field centre.
                         r_boss_move_timer <= BOSS_WAIT_FRAMES;
-                        if (r_motion_phase != 3'd2) begin
+                        if (r_motion_phase != r_boss_phase) begin
                             r_card1_start_x <= r_boss_x; r_card1_start_y <= r_boss_y;
                             r_card1_entry_age <= 1;
                             r_boss_move_active <= (r_boss_x != 196 || r_boss_y != 107);
@@ -371,11 +371,6 @@ module touhou_core #(
                                 r_card2_move_pending <= 0;
                             end
                         end
-                    end else if (r_boss_phase == 3'd6) begin
-                        r_boss_x <= BOSS_X_INIT;
-                        r_boss_y <= BOSS_Y_INIT;
-                        r_boss_move_active <= 1'b0;
-                        r_boss_move_timer <= BOSS_WAIT_FRAMES;
                     end else if (r_boss_move_active) begin
                         if (r_boss_move_timer == 0) begin
                             r_boss_move_active <= 1'b0;
@@ -708,8 +703,9 @@ module touhou_core #(
     // Every implemented boss phase has its own GPU pattern.  Restricting this
     // to phases 3..5 silently disabled the existing phase-1 and phase-2 cases.
     wire w_fire_en = (game_state == ST_PLAY) && (r_boss_hp != 0) &&
-                     (r_boss_phase >= 3'd1) && (r_boss_phase <= 3'd6) && (r_boss_phase != 3'd2);
-    wire w_ebul_draw, w_ebul_frozen, w_graze_pulse;
+                     (r_boss_phase >= 3'd1) && (r_boss_phase <= 3'd6) && (r_boss_phase != 3'd2) && (r_boss_phase != 3'd6);
+    wire w_ebul_draw, w_ebul_frozen, w_gpu_graze, w_card1_graze, w_card2_graze, w_card7_graze;
+    wire w_graze_pulse = w_gpu_graze | w_card1_graze | w_card2_graze | w_card7_graze;
     wire signed [16:0] w_card2_aim_x, w_card2_aim_y;
     wire [5:0] w_card2_scatter_valid;
     wire [119:0] w_card2_scatter_x, w_card2_scatter_y;
@@ -720,9 +716,9 @@ module touhou_core #(
         .clk(w_clk_25M), .reset_n(w_rst_n),
         .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd4),
         .frame_pulse(w_frame_pulse), .boss_x(w_boss_center_x), .boss_y(w_boss_center_y),
-        .player_x(r_player_x), .player_y(r_player_y), .scan_x(w_cur_x), .scan_y(w_cur_y),
+        .player_x(r_player_x), .player_y(r_player_y), .player_fx(r_player_fx),.player_fy(r_player_fy), .scan_x(w_cur_x), .scan_y(w_cur_y),
         .player_invincible(w_player_invincible), .aim_x(w_card2_aim_x), .aim_y(w_card2_aim_y),
-        .draw(w_card2_draw), .hit(w_card2_hit), .draw_color(w_card2_color), .scatter_valid(w_card2_scatter_valid),
+        .draw(w_card2_draw), .hit(w_card2_hit), .graze(w_card2_graze), .draw_color(w_card2_color), .scatter_valid(w_card2_scatter_valid),
         .scatter_x(w_card2_scatter_x), .scatter_y(w_card2_scatter_y), .scatter_side(w_card2_scatter_side),
         .render_busy(w_card2_render_busy),.move_start_aimed(w_card2_emit_aimed),.move_start_cross(w_card2_emit_cross)
     );
@@ -740,9 +736,9 @@ module touhou_core #(
         .external_pixel_valid(w_gpu_stamp_valid), .external_highlight(w_gpu_stamp_highlight),
         .external_x(w_gpu_stamp_x), .external_y(w_gpu_stamp_y), .external_start(w_shared_start),
         .frame_pulse(w_frame_pulse),.boss_x(w_boss_center_x),.boss_y(w_boss_center_y),
-        .player_x(r_player_x),.player_y(r_player_y),.scan_x(w_cur_x),.scan_y(w_cur_y),
+        .player_x(r_player_x),.player_y(r_player_y),.player_fx(r_player_fx),.player_fy(r_player_fy),.scan_x(w_cur_x),.scan_y(w_cur_y),
         .player_invincible(w_player_invincible),.rng_seed(r_phase1_rng),.draw(w_card1_draw),.color(w_card1_color),.opacity(w_card1_opacity),
-        .hit(w_card1_hit),.busy(w_card1_busy),.overflow(w_card1_overflow),.missed_frame(w_card1_missed));
+        .hit(w_card1_hit),.graze(w_card1_graze),.busy(w_card1_busy),.overflow(w_card1_overflow),.missed_frame(w_card1_missed));
 
     // The optional vertical laser grows, holds, then shrinks.
     localparam [9:0] LASER_MAX_LENGTH = 10'd120;
@@ -815,9 +811,9 @@ module touhou_core #(
     boss_card7_engine u_card7(.clk(w_clk_25M),.reset_n(w_rst_n),
         .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd6),
         .frame_pulse(w_frame_pulse),.boss_x(w_boss_center_x),.boss_y(w_boss_center_y),
-        .boss_hp(r_boss_hp),.player_x(r_player_x),.player_y(r_player_y),
+        .boss_hp(r_boss_hp),.player_x(r_player_x),.player_y(r_player_y),.player_fx(r_player_fx),.player_fy(r_player_fy),
         .scan_x(w_cur_x),.scan_y(w_cur_y),.player_invincible(w_player_invincible),
-        .draw(w_card7_draw),.color(w_card7_color),.hit(w_card7_hit),
+        .draw(w_card7_draw),.color(w_card7_color),.hit(w_card7_hit),.graze(w_card7_graze),
         .busy(w_card7_busy),.overflow(w_card7_overflow),.missed_frame(w_card7_missed));
     assign w_hit_pulse = w_bullet_hit_pulse | w_laser_hit | w_card1_hit | w_card2_hit | w_card7_hit;
     // The bullet bitmap is synchronously read; match its one-cycle latency.
@@ -829,7 +825,7 @@ module touhou_core #(
         .i_rst_n(w_rst_n),
         .i_clear(w_start_edge && game_state != ST_PLAY),
         .i_frame_pulse(w_shared_nonspell ? w_shared_start : w_frame_pulse), .i_cur_x(w_cur_x), .i_cur_y(w_cur_y),
-        .i_player_x(r_player_x), .i_player_y(r_player_y), .i_player_inv(w_player_invincible),
+        .i_player_x(r_player_x), .i_player_y(r_player_y), .i_player_fx(r_player_fx), .i_player_fy(r_player_fy), .i_player_inv(w_player_invincible),
         .i_fire_en(w_fire_en), .i_pattern_phase(r_boss_phase), .i_boss_x(w_boss_center_x), .i_boss_y(w_boss_center_y),
         .i_vx_raw(w_cos), .i_vy_raw(w_sin),
         .i_card2_scatter_valid(w_card2_scatter_valid), .i_card2_scatter_x(w_card2_scatter_x),
@@ -837,7 +833,7 @@ module touhou_core #(
         .o_aim_x(w_card2_aim_x), .o_aim_y(w_card2_aim_y),
         .o_render_idle(w_gpu_render_idle), .o_stamp_valid(w_gpu_stamp_valid),
         .o_stamp_x(w_gpu_stamp_x), .o_stamp_y(w_gpu_stamp_y), .o_stamp_highlight(w_gpu_stamp_highlight),
-        .o_bullet_draw(w_ebul_draw), .o_bullet_frozen(w_ebul_frozen), .o_hit_event(w_bullet_hit_pulse), .o_graze_event(w_graze_pulse)
+        .o_bullet_draw(w_ebul_draw), .o_bullet_frozen(w_ebul_frozen), .o_hit_event(w_bullet_hit_pulse), .o_graze_event(w_gpu_graze)
     );
 
     // ==========================================
@@ -872,32 +868,22 @@ module touhou_core #(
         end
     endfunction
 
-    // 擦弹大额加分控制逻辑（500分）
-    reg [31:0] r_add_score;
-    always @(*) begin
-        if (game_state != ST_PLAY) r_add_score = 32'h00000000;
-        else if (w_graze_pulse) r_add_score = 32'h00000500;
-        else if (r_boss_hp > 0) r_add_score = 32'h00000001;
-        else r_add_score = 32'h00000000;
-    end
-
+    // Graze events arrive during the serial projectile update, not just at
+    // frame sync. Count each event when it occurs.
     always @(posedge w_clk_25M) begin
-        if (!w_rst_n) begin
+        if (!w_rst_n || (w_start_edge && game_state != ST_PLAY)) begin
             r_score_bcd <= 0;
             r_graze_bcd <= 0;
-        end else if (w_start_edge && game_state != ST_PLAY) begin
-            r_score_bcd <= 0;
-            r_graze_bcd <= 0;
-        end else if (w_frame_pulse) begin
-            if (game_state == ST_PLAY) begin
+        end else if (game_state == ST_PLAY) begin
+            if (w_graze_pulse) begin
+                r_score_bcd <= bcd_add_8_full(r_score_bcd, 32'h00000500);
+                r_graze_bcd <= bcd_add_8_full(r_graze_bcd, 32'h00000001);
+            end else if (w_frame_pulse) begin
                 if (r_hit_flag && !w_player_invincible) r_score_bcd <= bcd_sub_1000(r_score_bcd);
-                else r_score_bcd <= bcd_add_8_full(r_score_bcd, r_add_score);
-
-                if (w_graze_pulse) r_graze_bcd <= bcd_add_8_full(r_graze_bcd, 32'h00000001);
+                else r_score_bcd <= bcd_add_8_full(r_score_bcd, 32'h00000001);
             end
         end
     end
-
 
 
     // ==========================================

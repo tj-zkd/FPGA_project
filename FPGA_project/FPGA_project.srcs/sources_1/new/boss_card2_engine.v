@@ -5,9 +5,11 @@
 module boss_card2_engine (
     input wire clk, reset_n, enable, frame_pulse,
     input wire [9:0] boss_x, boss_y, player_x, player_y, scan_x, scan_y,
+ input wire [6:0] player_fx,player_fy,
     input wire player_invincible,
     input wire signed [16:0] aim_x, aim_y,
     output wire draw, hit,
+    output reg graze,
     output wire [11:0] draw_color,
     output wire [5:0] scatter_valid,
     output wire [119:0] scatter_x, scatter_y,
@@ -20,9 +22,10 @@ module boss_card2_engine (
     assign move_start_cross = emit_cross;
     boss_card2_scheduler u_schedule(.clk(clk),.reset_n(reset_n),.enable(enable),
         .frame_pulse(frame_pulse),.emit_aimed(emit_aimed),.emit_cross(emit_cross));
-    wire [5:0] seed_active, seed_trigger;
+    wire [5:0] seed_active, seed_trigger, seed_hit, seed_graze;
     wire signed [19:0] seed_x [0:5], seed_y [0:5];
     wire [1:0] seed_side [0:5];
+    wire [7:0] seed_age [0:5];
     reg [5:0] emitter_active;
     reg [7:0] emitter_age [0:5];
     reg signed [19:0] emitter_x [0:5], emitter_y [0:5];
@@ -44,7 +47,10 @@ module boss_card2_engine (
         boss_card2_boundary u_seed(.clk(clk),.reset_n(reset_n),.clear(!enable),
             .frame_pulse(frame_pulse),.start(start_seed),.start_x(origin_x),.start_y(origin_y),
             .velocity_x(seed_vx),.velocity_y(seed_vy),.active(seed_active[e]),
-            .triggered(seed_trigger[e]),.x(seed_x[e]),.y(seed_y[e]),.side(seed_side[e]));
+            .triggered(seed_trigger[e]),.age(seed_age[e]),.x(seed_x[e]),.y(seed_y[e]),.side(seed_side[e]));
+        player_bullet_collision u_seed_collision(.bullet_x(seed_x[e]),.bullet_y(seed_y[e]),
+            .player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),.radius_kind(2'd2),
+            .hit(seed_hit[e]),.graze(seed_graze[e]));
         assign scatter_valid[e] = enable && emitter_active[e] && emitter_age[e] < 60;
         assign scatter_x[e*20 +: 20] = emitter_x[e];
         assign scatter_y[e*20 +: 20] = emitter_y[e];
@@ -101,7 +107,7 @@ module boss_card2_engine (
         else if(!enable) frame_delay <= 0;
         else frame_delay <= {frame_delay[1:0],frame_pulse};
     end
-    wire curve_draw, curve_core, curve_hit;
+    wire curve_draw, curve_core, curve_hit, curve_graze;
     curve_laser_shared_render u_render(.clk(clk),.reset_n(reset_n),.clear(!enable),
         .frame_pulse(frame_delay[2]),.laser_index(laser_index),.read_offset(read_offset),
         .selected_active(laser_index < 24 ? curve_active[laser_index] : 1'b0),
@@ -109,8 +115,8 @@ module boss_card2_engine (
         .read_valid(laser_index < 24 ? curve_valid[laser_index] : 1'b0),
         .read_x(laser_index < 24 ? curve_x[laser_index] : 20'sd0),
         .read_y(laser_index < 24 ? curve_y[laser_index] : 20'sd0),
-        .scan_x(scan_x),.scan_y(scan_y),.player_x(player_x),.player_y(player_y),
-        .player_invincible(player_invincible),.draw(curve_draw),.core(curve_core),.hit(curve_hit),.busy(render_busy));
+        .scan_x(scan_x),.scan_y(scan_y),.player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),
+        .player_invincible(player_invincible),.draw(curve_draw),.core(curve_core),.hit(curve_hit),.graze(curve_graze),.busy(render_busy));
 
     // Draw seeds and cardinal fixed beams combinationally, then match the
     // synchronous bitmap's one-clock read latency.
@@ -224,20 +230,43 @@ module boss_card2_engine (
     reg seed_cover_d0;
     wire [11:0] seed_pixel;
     card2_seed_rom u_seed_rom(.clka(clk), .addra(seed_address), .douta(seed_pixel));
-    reg signed [15:0] pdx,pdy;
-    reg [9:0] beam_half, beam_draw_half, beam_length;
-    reg [9:0] collision_half_sixths;
+    reg signed [21:0] pdx,pdy;
+    reg [9:0] beam_half, beam_draw_half, beam_length, beam_hit_length;
+    reg [9:0] collision_half_sixths, graze_half_sixths;
+    reg beam_this_hit,beam_this_graze;
     reg visible_beam;
+    reg [6:0] seed_graze_clock[0:5];
+    reg [5:0] seed_graze_duration[0:5];
+    reg [1:0] beam_graze_age[0:5];
+    reg [5:0] beam_graze_active;
+    integer gi;
+    always @(posedge clk) begin
+      graze<=curve_graze;
+      for(gi=0;gi<6;gi=gi+1) begin
+        if(!reset_n || !enable || !seed_active[gi]) begin seed_graze_clock[gi]<=0;seed_graze_duration[gi]<=0;end
+        else if(frame_pulse && seed_age[gi]>=8 && seed_graze[gi]) begin
+          if(seed_graze_clock[gi]==0 || seed_graze_clock[gi]>=60 || (seed_graze_duration[gi]>=45 && seed_graze_clock[gi]==30)) begin graze<=1;seed_graze_clock[gi]<=1;end
+          else seed_graze_clock[gi]<=seed_graze_clock[gi]+1'b1;
+          if(seed_graze_duration[gi]<45)seed_graze_duration[gi]<=seed_graze_duration[gi]+1'b1;
+        end
+        if(!reset_n || !enable || !emitter_active[gi]) beam_graze_age[gi]<=0;
+        else if(frame_pulse && beam_graze_active[gi]) begin
+          if(beam_graze_age[gi]==0)graze<=1;
+          beam_graze_age[gi]<=beam_graze_age[gi]==2 ? 0 : beam_graze_age[gi]+1'b1;
+        end
+      end
+    end
     always @(*) begin
-        direct_hit=0; pdx=0;pdy=0;beam_half=0;beam_draw_half=0;beam_length=0;collision_half_sixths=0;visible_beam=0;
+        beam_graze_active=0;
+        direct_hit=0; pdx=0;pdy=0;beam_half=0;beam_draw_half=0;beam_length=0;beam_hit_length=0;collision_half_sixths=0;graze_half_sixths=0;beam_this_hit=0;beam_this_graze=0;visible_beam=0;
         for(i=0;i<6;i=i+1) begin
-            pdx=$signed({1'b0,player_x})+16'sd14-($signed(seed_x[i])>>>6);
-            pdy=$signed({1'b0,player_y})+16'sd23-($signed(seed_y[i])>>>6);
+            pdx=$signed({1'b0,player_x+10'd14,player_fx})-($signed(seed_x[i])<<<1);
+            pdy=$signed({1'b0,player_y+10'd23,player_fy})-($signed(seed_y[i])<<<1);
             if(seed_active[i]) begin
-                if(pdx>=-12 && pdx<=12 && pdy>=-12 && pdy<=12) direct_hit=1;
+                if(seed_age[i]>=8 && seed_hit[i]) direct_hit=1;
             end
-            pdx=$signed({1'b0,player_x})+16'sd14-($signed(emitter_x[i])>>>6);
-            pdy=$signed({1'b0,player_y})+16'sd23-($signed(emitter_y[i])>>>6);
+            pdx=$signed({1'b0,player_x+10'd14,player_fx})-($signed(emitter_x[i])<<<1);
+            pdy=$signed({1'b0,player_y+10'd23,player_fy})-($signed(emitter_y[i])<<<1);
             visible_beam=emitter_active[i] && emitter_age[i]>=20 && emitter_age[i]<110;
             beam_half=beam_width(emitter_age[i]);
             // Draw the fixed laser at the same visible width as the curves.
@@ -245,16 +274,27 @@ module boss_card2_engine (
             // one-unit half-size in the center-distance test.
             beam_draw_half=(beam_half*7+23)/24;
             collision_half_sixths = 3*beam_draw_half+6;
+            graze_half_sixths = 3*beam_draw_half+96;
             // The stationary beam grows throughout its delay and warmup.
             if(emitter_age[i]<32) beam_length=emitter_age[i]*16;
             else beam_length=512;
+            beam_hit_length=(beam_length*9)/10;
+            beam_this_hit=0;beam_this_graze=0;
             if(visible_beam && beam_half!=0) begin
                 case(emitter_side[i])
-                0: if(pdx>=0 && pdx<beam_length && (pdy*6)>=-$signed({1'b0,collision_half_sixths}) && (pdy*6)<=$signed({1'b0,collision_half_sixths})) direct_hit=1;
-                1: if(pdx<=0 && -pdx<beam_length && (pdy*6)>=-$signed({1'b0,collision_half_sixths}) && (pdy*6)<=$signed({1'b0,collision_half_sixths})) direct_hit=1;
-                2: if(pdy>=0 && pdy<beam_length && (pdx*6)>=-$signed({1'b0,collision_half_sixths}) && (pdx*6)<=$signed({1'b0,collision_half_sixths})) direct_hit=1;
-                3: if(pdy<=0 && -pdy<beam_length && (pdx*6)>=-$signed({1'b0,collision_half_sixths}) && (pdx*6)<=$signed({1'b0,collision_half_sixths})) direct_hit=1;
+                0: if(pdx>=-128 && pdx<=(($signed({1'b0,beam_hit_length})<<<7)+128) && (pdy*6)>=-($signed({1'b0,collision_half_sixths})<<<7) && (pdy*6)<=($signed({1'b0,collision_half_sixths})<<<7)) beam_this_hit=1;
+                1: if(pdx<=128 && -pdx<=(($signed({1'b0,beam_hit_length})<<<7)+128) && (pdy*6)>=-($signed({1'b0,collision_half_sixths})<<<7) && (pdy*6)<=($signed({1'b0,collision_half_sixths})<<<7)) beam_this_hit=1;
+                2: if(pdy>=-128 && pdy<=(($signed({1'b0,beam_hit_length})<<<7)+128) && (pdx*6)>=-($signed({1'b0,collision_half_sixths})<<<7) && (pdx*6)<=($signed({1'b0,collision_half_sixths})<<<7)) beam_this_hit=1;
+                3: if(pdy<=128 && -pdy<=(($signed({1'b0,beam_hit_length})<<<7)+128) && (pdx*6)>=-($signed({1'b0,collision_half_sixths})<<<7) && (pdx*6)<=($signed({1'b0,collision_half_sixths})<<<7)) beam_this_hit=1;
                 endcase
+                case(emitter_side[i])
+                0: if(pdx>=-2048 && pdx<=(($signed({1'b0,beam_hit_length})<<<7)+2048) && (pdy*6)>=-($signed({1'b0,graze_half_sixths})<<<7) && (pdy*6)<=($signed({1'b0,graze_half_sixths})<<<7)) beam_this_graze=1;
+                1: if(pdx<=2048 && -pdx<=(($signed({1'b0,beam_hit_length})<<<7)+2048) && (pdy*6)>=-($signed({1'b0,graze_half_sixths})<<<7) && (pdy*6)<=($signed({1'b0,graze_half_sixths})<<<7)) beam_this_graze=1;
+                2: if(pdy>=-2048 && pdy<=(($signed({1'b0,beam_hit_length})<<<7)+2048) && (pdx*6)>=-($signed({1'b0,graze_half_sixths})<<<7) && (pdx*6)<=($signed({1'b0,graze_half_sixths})<<<7)) beam_this_graze=1;
+                3: if(pdy<=2048 && -pdy<=(($signed({1'b0,beam_hit_length})<<<7)+2048) && (pdx*6)>=-($signed({1'b0,graze_half_sixths})<<<7) && (pdx*6)<=($signed({1'b0,graze_half_sixths})<<<7)) beam_this_graze=1;
+                endcase
+                if(beam_this_hit)direct_hit=1;
+                if(beam_this_graze && !beam_this_hit)beam_graze_active[i]=1;
             end
         end
     end
