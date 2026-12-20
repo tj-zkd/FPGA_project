@@ -218,9 +218,14 @@ module boss2_spell_motion(
  wire cordic_done;wire signed [17:0] cos_v,sin_v;
  card7_spawn_cordic u_trig(.clk(clk),.start(enable && frame_pulse && initialized && start_move),
   .angle(candidate_angle_q),.done(cordic_done),.cos_out(cos_v),.sin_out(sin_v));
- wire [23:0] speed_q13 = remaining > 1 ? ((remaining-1)*24'd16384)/30 : 0;
- wire signed [41:0] mx=$signed(unit_x)*$signed({1'b0,speed_q13});
- wire signed [41:0] my=$signed(unit_y)*$signed({1'b0,speed_q13});
+ // Compute the displacement ahead of the next video frame.
+ reg [23:0] speed_q13;
+ reg signed [41:0] mx,my;
+ always @(posedge clk) begin
+  speed_q13 <= remaining > 1 ? ((remaining-1)*24'd16384)/30 : 0;
+  mx <= $signed(unit_x)*$signed({1'b0,speed_q13});
+  my <= $signed(unit_y)*$signed({1'b0,speed_q13});
+ end
  wire signed [24:0] next_x=$signed(pos_x)+(mx>>>14);
  wire signed [24:0] next_y=$signed(pos_y)+(my>>>14);
  assign x=initialized ? pos_x[22:13] : initial_x;

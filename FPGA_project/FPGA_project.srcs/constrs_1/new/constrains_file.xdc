@@ -26,4 +26,5 @@ set_false_path -from [get_ports {key_n[*]}] -to [get_cells -hier -filter {NAME =
 
 # PS GPIO is asynchronous to game_clk. Only the first capture stage is excepted.
 # Heartbeat and mask pass two stages; mask is captured one cycle later.
-set_false_path -to [get_pins -hier -filter {NAME =~ */keyboard/meta_reg*/D}]
+set_false_path -to [get_pins -hier -filter {NAME =~ *keyboard/meta_reg*/D}]
+

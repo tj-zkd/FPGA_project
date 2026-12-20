@@ -14,7 +14,10 @@ proc stop args {
 proc mwr args {if {[lindex $args 0] eq "0xF8F00040"} {if {[lindex $args 1] ne "0x00000000"} {error "wrong SCU low DDR mapping"};lappend ::actions low_ddr}}
 proc mrd args {return 0xA55AA55A}
 proc mask_write args {if {[lindex $args 0] eq "0xF8000910"} {lappend ::actions remap}}
-proc fpga args {lappend ::actions bit}
+proc fpga args {
+ if {[file tail [lindex $args end]] ne "junko_usb_bd.bit"} {error "Wrong bitstream: $args"}
+ lappend ::actions bit
+}
 proc dow args {lappend ::actions [file tail [lindex $args [expr {[lindex $args 0] eq "-data" ? 1 : 0}]]]}
 proc rwr args {if {$args ne "cpsr 0xD3"} {error "wrong ARM entry mode"};lappend ::actions arm_mode}
 proc con args {lappend ::actions run}
@@ -40,6 +43,8 @@ proc source {path} {
 }
 set base [file dirname [file normalize [info script]]]
 source $base/start_usb_keyboard.tcl
-set expected {connect reset ps_init remap low_ddr bit post_config zImage system.dtb keyboard_initramfs.cpio.gz boot_linux.elf arm_mode run disconnect}
+set expected {connect reset ps_init remap low_ddr junko_textures.bin bit post_config zImage junko.dtb keyboard_initramfs.cpio.gz boot_linux.elf arm_mode run disconnect}
+if {[file exists $base/../../audio_tools/music.bin]} {set expected [linsert $expected 5 music.bin]}
 if {$actions ne $expected} {error "Unexpected load order: $actions"}
 puts "PASS: real generated PS initialization/global scope, loader sequence, DDR check and ARM entry (mock hardware)"
+

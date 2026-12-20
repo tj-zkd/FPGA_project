@@ -1,7 +1,24 @@
 `timescale 1ns / 1ps
-// Third spell, Easy. A private half-resolution double buffer allows many
-// simultaneous bullets without increasing the existing phases' GPU workload.
+// Final spell shares the 384x448 four-lane double buffer with spell one.
 module boss_card7_engine #(parameter BULLETS=1024)(
+ input wire miss_clear,
+ output wire rot_start,
+ output wire [15:0] rot_angle,
+ input wire rot_done,
+ input wire [31:0] rot_result,
+ output wire [17:0] mac_x_A,
+ output wire [17:0] mac_x_B,
+ output wire [47:0] mac_x_C,
+ input wire [47:0] mac_x_P,
+ output wire [17:0] mac_y_A,
+ output wire [17:0] mac_y_B,
+ output wire [47:0] mac_y_C,
+ input wire [47:0] mac_y_P,
+ output wire final_bank,
+ output wire [3:0] final_we,
+ output wire [67:0] final_addr,
+ output wire [11:0] final_data,
+ input wire [2:0] final_pixel,
  input wire clk, reset_n, enable, frame_pulse,
  input wire [9:0] boss_x,boss_y,player_x,player_y,scan_x,scan_y,
  input wire [6:0] player_fx,player_fy,
@@ -14,19 +31,14 @@ module boss_card7_engine #(parameter BULLETS=1024)(
                   SPAWN_STEP=7,SPAWN_ANGLE=8,SPAWN_TRIG=9,SPAWN_PRODUCTS=10,SPAWN_PACK=11, TRIG_LAUNCH_WAIT=12,TRIG_OFFSET_START=13,TRIG_OFFSET_WAIT=14, CHECK_CONTACT=15;
  localparam [4:0] COMMIT_UPDATE=16;
  reg [4:0] state; reg [15:0] clear_addr; reg bank, valid, completed;
- (* ram_style="block" *) reg [3:0] bitmap0[0:43007],bitmap1[0:43007];
- reg [3:0] pixel0,pixel1;
- reg scan_valid_q,scan_bank_q;
- wire [3:0] pixel=scan_valid_q ? (scan_bank_q ? pixel1 : pixel0) : 4'd0;
- wire signed [15:0] sx=$signed({1'b0,scan_x})-16'sd32, sy=$signed({1'b0,scan_y})-16'sd16;
- wire scan_valid=sx>=0 && sx<384 && sy>=0 && sy<448;
- wire [15:0] scan_addr=sy[8:1]*9'd192+sx[8:1];
- assign draw=enable && valid && pixel[3];
- assign color=pixel[2] ? 12'hfff : pixel[1:0]==0 ? 12'hb11 : pixel[1:0]==1 ? 12'h727 : pixel[1:0]==2 ? 12'h02f : 12'h55f;
+ assign final_bank=bank;
+ assign draw=enable && valid && final_pixel!=0;
+ assign color=final_pixel==5 ? 12'hfff : final_pixel==1 ? 12'hb11 :
+              final_pixel==2 ? 12'h727 : final_pixel==3 ? 12'h02f : 12'h55f;
  assign busy=state!=IDLE;
  reg [BULLETS-1:0] active;
- reg [6:0] graze_clock[0:BULLETS-1];
- reg [5:0] graze_duration[0:BULLETS-1];
+ (* ram_style="distributed" *) reg [6:0] graze_clock[0:BULLETS-1];
+ (* ram_style="distributed" *) reg [5:0] graze_duration[0:BULLETS-1];
  // Positions use Q13 to retain subpixel movement across long trajectories.
  (* ram_style="block" *) reg [102:0] bullet_store[0:BULLETS-1];
  reg [102:0] bullet_q;
@@ -53,9 +65,9 @@ module boss_card7_engine #(parameter BULLETS=1024)(
  // [-9998.0f] maps a signed random value to [-pi,pi).
  wire [11:0] angle_a=rand_a[31:20]^12'h800,angle_b=rand_b[31:20]^12'h800;
  wire gate=age>=93;
- wire start1=gate && !enabled_layers[0] && (boss_hp<=76 || age>1800);
- wire start2=gate && enabled_layers[0] && !enabled_layers[1] && (boss_hp<=48 || age>3600);
- wire start3=gate && enabled_layers[1] && !enabled_layers[2] && (boss_hp<=16 || age>5400);
+ wire start1=gate && !enabled_layers[0] && boss_hp<=133;
+ wire start2=gate && enabled_layers[0] && !enabled_layers[1] && boss_hp<=67;
+ wire start3=gate && enabled_layers[1] && !enabled_layers[2] && boss_hp<=22;
  wire fire0=gate && timer0==0;
  wire fire1=start1 || (enabled_layers[0] && timer1==0);
  wire fire2=start2 || (enabled_layers[1] && timer2==0);
@@ -88,12 +100,13 @@ module boss_card7_engine #(parameter BULLETS=1024)(
                         (group_id==3 || group_id==4) ? (index*4096)/40 : (index*4096)/24;
  reg [15:0] ring_step_q;
  reg [11:0] launch_angle;
- wire trig_done;
- wire signed [17:0] trig_cos,trig_sin;
- card7_spawn_cordic u_spawn_trig(
-  .clk(clk),.start(state==SPAWN_TRIG || state==TRIG_OFFSET_START),
-  .angle(state==SPAWN_TRIG ? launch_angle : offset_angle),
-  .done(trig_done),.cos_out(trig_cos),.sin_out(trig_sin));
+ // Scaled radians in Q3.13, one revolution is 16384 units.
+ wire [11:0] phase_word=state==SPAWN_TRIG ? launch_angle : offset_angle;
+ assign rot_start=state==SPAWN_TRIG || state==TRIG_OFFSET_START;
+ assign rot_angle={{2{phase_word[11]}},phase_word,2'b00};
+ wire trig_done=rot_done;
+ wire signed [17:0] trig_cos=$signed(rot_result[15:0]);
+ wire signed [17:0] trig_sin=$signed(rot_result[31:16]);
  reg signed [17:0] ux,uy,ox,oy;
  reg signed [15:0] source_x,source_y; reg [6:0] radius; reg [1:0] spawn_kind;
  reg signed [17:0] spawn_vx,spawn_vy;
@@ -106,17 +119,23 @@ module boss_card7_engine #(parameter BULLETS=1024)(
    5:begin radius=64;spawn_kind=3;spawn_vx=ux<<<1;spawn_vy=uy<<<1;end
   endcase
  end
- wire signed [35:0] ray_x=$signed(ux)*$signed({1'b0,radius});
- wire signed [35:0] ray_y=$signed(uy)*$signed({1'b0,radius});
- wire signed [35:0] off_x=$signed(ox)*18'sd32,off_y=$signed(oy)*18'sd32;
+ // DSP48 A*B+C computes the Q14 launch point. Inputs stay stable
+ // for seven clocks, covering all six optional macro pipeline stages.
+ assign mac_x_A=ux;
+ assign mac_y_A=uy;
+ assign mac_x_B={11'b0,radius};
+ assign mac_y_B={11'b0,radius};
+ assign mac_x_C=($signed(source_x)<<<14)+(group_id==5 ? 48'sd0 : ($signed(ox)<<<5));
+ assign mac_y_C=($signed(source_y)<<<14)+(group_id==5 ? 48'sd0 : ($signed(oy)<<<5));
+ reg [2:0] mac_wait;
  wire [2:0] spawn_orientation=launch_angle[11:9]+{2'b0,launch_angle[8]}+3'd2;
- reg signed [26:0] source_x_q,source_y_q,ray_x_q,ray_y_q,off_x_q,off_y_q;
+ reg signed [26:0] origin_x_q,origin_y_q;
  reg signed [17:0] spawn_vx_q,spawn_vy_q;
  reg [1:0] spawn_kind_q;
  reg [2:0] spawn_orientation_q;
  reg [102:0] spawn_record;
- wire signed [26:0] initial_x=source_x_q+ray_x_q+off_x_q-($signed(spawn_vx_q)<<<2);
- wire signed [26:0] initial_y=source_y_q+ray_y_q+off_y_q-($signed(spawn_vy_q)<<<2);
+ wire signed [26:0] initial_x=origin_x_q-($signed(spawn_vx_q)<<<2);
+ wire signed [26:0] initial_y=origin_y_q-($signed(spawn_vy_q)<<<2);
  always @(posedge clk) begin
   case(state)
    SPAWN_STEP: ring_step_q<=ring_step;
@@ -124,9 +143,7 @@ module boss_card7_engine #(parameter BULLETS=1024)(
    TRIG_LAUNCH_WAIT: if(trig_done) begin ux<=trig_cos;uy<=trig_sin;end
    TRIG_OFFSET_WAIT: if(trig_done) begin ox<=trig_cos;oy<=trig_sin;end
    SPAWN_PRODUCTS: begin
-    source_x_q<=$signed(source_x)<<<13;source_y_q<=$signed(source_y)<<<13;
-    ray_x_q<=ray_x>>>1;ray_y_q<=ray_y>>>1;
-    off_x_q<=group_id==5 ? 0 : (off_x>>>1);off_y_q<=group_id==5 ? 0 : (off_y>>>1);
+    origin_x_q<=mac_x_P[27:1];origin_y_q<=mac_y_P[27:1];
     spawn_vx_q<=spawn_vx;spawn_vy_q<=spawn_vy;
     spawn_kind_q<=spawn_kind;spawn_orientation_q<=spawn_orientation;
    end
@@ -134,18 +151,41 @@ module boss_card7_engine #(parameter BULLETS=1024)(
    default: begin end
   endcase
  end
- wire signed [15:0] px=($signed(draw_bx)>>>14)-16'sd16-16'sd8+$signed({12'b0,stamp[3:0]});
- wire signed [15:0] py=($signed(draw_by)>>>14)-16'sd8-16'sd8+$signed({12'b0,stamp[7:4]});
- wire pixel_valid=px>=0&&px<192&&py>=0&&py<224;
- wire [15:0] pixel_addr=py[7:0]*9'd192+px[7:0];
- wire [15:0] bitmap_write_addr=state==CLEAR ? clear_addr : pixel_addr;
- wire [255:0] oval=oval_mask(orientation);
- wire signed [5:0] dx=$signed({1'b0,stamp[3:0]})-6'sd8,dy=$signed({1'b0,stamp[7:4]})-6'sd8;
- wire stamp_valid=kind==3 ? oval[stamp] : CIRCLE_MASK[stamp];
- wire [255:0] oval_hi=oval_bright(orientation);
- wire stamp_bright=kind==3 ? oval_hi[stamp] : CIRCLE_BRIGHT[stamp];
- wire [3:0] bitmap_write_data=state==CLEAR ? 4'd0 : {1'b1,stamp_bright,kind};
- wire bitmap_write=state==CLEAR || (state==DRAW && active[ptr] && stamp_valid && pixel_valid);
+ // The original 16x16 masks covered 32x32 screen pixels. Sample
+ // each quarter-cell with neighbor-aware coverage at single-pixel precision.
+ wire [255:0] shape=kind==3 ? oval_mask(orientation) : CIRCLE_MASK;
+ wire [255:0] shine=kind==3 ? oval_bright(orientation) : CIRCLE_BRIGHT;
+ function [3:0] subpixels(input [255:0] mask,input [7:0] pos);
+  integer i;
+  reg [7:0] nx,ny;
+  begin
+   for(i=0;i<4;i=i+1)begin
+    nx=i[0]?pos+1:pos-1;
+    ny=i[1]?pos+16:pos-16;
+    // Round corners by retaining a covered center
+    // only when it has at least one supporting horizontal/vertical neighbor.
+    subpixels[i]=mask[pos] && ((mask[nx] && (i[0]?pos[3:0]!=15:pos[3:0]!=0)) ||
+                               (mask[ny] && (i[1]?pos[7:4]!=15:pos[7:4]!=0)));
+   end
+  end
+ endfunction
+ wire [3:0] coverage=subpixels(shape,stamp);
+ wire [3:0] highlight=subpixels(shine,stamp);
+ wire signed [15:0] px=($signed(draw_bx)>>>13)-16'sd48+$signed({11'b0,stamp[3:0],1'b0});
+ wire signed [15:0] py=($signed(draw_by)>>>13)-16'sd32+$signed({11'b0,stamp[7:4],1'b0});
+ wire [16:0] base=bank ? 17'd0 : 17'd43008;
+ genvar l;
+ generate for(l=0;l<4;l=l+1)begin:g_lanes
+  localparam [1:0] lane=l;
+  wire [1:0] sub=lane^{py[0],px[0]};
+  wire signed [15:0] col=px+$signed({15'd0,sub[0]});
+  wire signed [15:0] row=py+$signed({15'd0,sub[1]});
+  wire inside_field=col>=0 && col<384 && row>=0 && row<448;
+  wire [16:0] addr=base+row[8:1]*17'd192+col[8:1];
+  assign final_addr[l*17+:17]=state==CLEAR ? base+clear_addr : addr;
+  assign final_we[l]=enable && (state==CLEAR || (state==DRAW && active[ptr] && coverage[sub] && inside_field));
+  assign final_data[l*3+:3]=state==CLEAR ? 3'd0 : highlight[sub] ? 3'd5 : {1'b0,kind}+3'd1;
+ end endgenerate
  wire signed [26:0] step_x=bullet_age<15 ? ($signed(vx)>>>1) :
                              bullet_age==15 ? $signed(vx)+($signed(vx)>>>1) : $signed(vx);
  wire signed [26:0] step_y=bullet_age<15 ? ($signed(vy)>>>1) :
@@ -179,24 +219,26 @@ module boss_card7_engine #(parameter BULLETS=1024)(
   if(enable && reset_n && (spawn_write || update_write))
    bullet_store[bullet_write_addr]<=bullet_write_data;
  end
+ wire graze_tick=state==CHECK_CONTACT && bullet_age>=8 && player_graze;
+ wire graze_award=graze_clock[ptr]==0 || graze_clock[ptr]>=60 ||
+                 (graze_duration[ptr]>=45 && graze_clock[ptr]==30);
+ wire [CW-1:0] graze_addr=spawn_write ? alloc : ptr;
  always @(posedge clk) begin
-  scan_valid_q<=scan_valid;
-  scan_bank_q<=bank;
-  if(scan_valid && !bank) pixel0<=bitmap0[scan_addr];
-  if(scan_valid && bank) pixel1<=bitmap1[scan_addr];
-  if(bitmap_write && bank) bitmap0[bitmap_write_addr]<=bitmap_write_data;
-  if(bitmap_write && !bank) bitmap1[bitmap_write_addr]<=bitmap_write_data;
+  if(reset_n && enable && (spawn_write || graze_tick)) begin
+   graze_clock[graze_addr]<=spawn_write ? 7'd0 :
+                            (graze_award ? 7'd1 : graze_clock[ptr]+1'b1);
+   graze_duration[graze_addr]<=spawn_write ? 6'd0 :
+       (graze_duration[ptr]<45 ? graze_duration[ptr]+1'b1 : graze_duration[ptr]);
+  end
  end
  always @(posedge clk or negedge reset_n) begin
   if(!reset_n) begin state<=IDLE;bank<=0;valid<=0;completed<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;age<=0;timer0<=0;timer1<=0;timer2<=0;timer3<=0;enabled_layers<=0;pending<=0;group_id<=0;count<=1;index<=0;base_angle<=0;offset_angle<=0;rng<=16'h1a2b;hit<=0;graze<=0;overflow<=0;missed_frame<=0;end
   else if(!enable) begin state<=IDLE;bank<=0;valid<=0;completed<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;age<=0;timer0<=0;timer1<=0;timer2<=0;timer3<=0;enabled_layers<=0;pending<=0;hit<=0;graze<=0;overflow<=0;missed_frame<=0;rng<=rng_next;end
-  else begin
+  else if(miss_clear)begin
+   state<=IDLE;valid<=0;completed<=0;active<=0;pending<=0;hit<=0;graze<=0;
+  end else begin
    graze<=0;
-   if(state==CHECK_CONTACT && bullet_age>=8 && player_graze) begin
-    if(graze_clock[ptr]==0 || graze_clock[ptr]>=60 || (graze_duration[ptr]>=45 && graze_clock[ptr]==30)) begin graze<=1;graze_clock[ptr]<=1;end
-    else graze_clock[ptr]<=graze_clock[ptr]+1'b1;
-    if(graze_duration[ptr]<45)graze_duration[ptr]<=graze_duration[ptr]+1'b1;
-   end
+   if(graze_tick && graze_award) graze<=1;
    if(frame_pulse && state!=IDLE)missed_frame<=1;
    case(state)
     IDLE:if(frame_pulse)begin
@@ -208,9 +250,7 @@ module boss_card7_engine #(parameter BULLETS=1024)(
      if(fire1)timer1<=39;else if(enabled_layers[0]&&timer1!=0)timer1<=timer1-1'b1;
      if(fire2)timer2<=119;else if(enabled_layers[1]&&timer2!=0)timer2<=timer2-1'b1;
      if(fire3)timer3<=9;else if(enabled_layers[2]&&timer3!=0)timer3<=timer3-1'b1;
-     // ins_616 clears existing bullets on entry to layers 2 and 3.
-     // Their asynchronous emitters remain active.
-     if(start1 || start2)active<=0;
+     // Phase additions never retire bullets already in flight.
      if(start1)enabled_layers[0]<=1;if(start2)enabled_layers[1]<=1;if(start3)enabled_layers[2]<=1;
     end
     CLEAR:if(clear_addr==43007)begin clear_addr<=0;state<=SPAWN_SELECT;end else clear_addr<=clear_addr+1'b1;
@@ -234,12 +274,12 @@ module boss_card7_engine #(parameter BULLETS=1024)(
     SPAWN_TRIG: state<=TRIG_LAUNCH_WAIT;
     TRIG_LAUNCH_WAIT: if(trig_done) state<=TRIG_OFFSET_START;
     TRIG_OFFSET_START: state<=TRIG_OFFSET_WAIT;
-    TRIG_OFFSET_WAIT: if(trig_done) state<=SPAWN_PRODUCTS;
-    SPAWN_PRODUCTS: state<=SPAWN_PACK;
+    TRIG_OFFSET_WAIT: if(trig_done) begin mac_wait<=0;state<=SPAWN_PRODUCTS;end
+    SPAWN_PRODUCTS: if(mac_wait==6)state<=SPAWN_PACK;else mac_wait<=mac_wait+1'b1;
     SPAWN_PACK: state<=SPAWN;
     SPAWN:begin
      if(!active[alloc])begin
-      active[alloc]<=1;graze_clock[alloc]<=0;graze_duration[alloc]<=0;
+      active[alloc]<=1;
       alloc<=alloc+1'b1;scanned<=0;
       if(index+1>=count)state<=SPAWN_SELECT;
       else begin index<=index+1'b1;state<=SPAWN_STEP;end
@@ -269,49 +309,3 @@ module boss_card7_engine #(parameter BULLETS=1024)(
  end
 endmodule
 
-module card7_spawn_cordic(input wire clk,start,input wire [11:0] angle,
- output reg done=0,output reg signed [17:0] cos_out,sin_out);
- reg busy=0, negate;
- reg [4:0] step;
- reg signed [24:0] x,y,z;
- function signed [24:0] atan_step; input [4:0] i; begin case(i)
-   0: atan_step=25'sd2097152;
-   1: atan_step=25'sd1238021;
-   2: atan_step=25'sd654136;
-   3: atan_step=25'sd332050;
-   4: atan_step=25'sd166669;
-   5: atan_step=25'sd83416;
-   6: atan_step=25'sd41718;
-   7: atan_step=25'sd20860;
-   8: atan_step=25'sd10430;
-   9: atan_step=25'sd5215;
-   10: atan_step=25'sd2608;
-   11: atan_step=25'sd1304;
-   12: atan_step=25'sd652;
-   13: atan_step=25'sd326;
-   14: atan_step=25'sd163;
-   15: atan_step=25'sd81;
-   16: atan_step=25'sd41;
-   17: atan_step=25'sd20;
-   default: atan_step=0;
- endcase end endfunction
- wire signed [24:0] dx=x>>>step,dy=y>>>step;
- wire signed [24:0] xr=z<0 ? x+dy : x-dy;
- wire signed [24:0] yr=z<0 ? y-dx : y+dx;
- wire signed [24:0] xc=negate ? -xr : xr;
- wire signed [24:0] yc=negate ? -yr : yr;
- always @(posedge clk) begin
-  done<=0;
-  if(start) begin
-   busy<=1;step<=0;x<=25'sd2547003;y<=0;
-   negate<=angle>=1024 && angle<3072;
-   if(angle>=1024 && angle<3072) z<=$signed({1'b0,angle,12'b0})-25'sd8388608;
-   else if(angle>=3072) z<=$signed({1'b0,angle,12'b0})-25'sd16777216;
-   else z<=$signed({1'b0,angle,12'b0});
-  end else if(busy) begin
-   x<=xr;y<=yr;z<=z<0 ? z+atan_step(step) : z-atan_step(step);
-   if(step==17) begin cos_out<=(xc+25'sd128)>>>8;sin_out<=(yc+25'sd128)>>>8;done<=1;busy<=0;end
-   else step<=step+1'b1;
-  end
- end
-endmodule

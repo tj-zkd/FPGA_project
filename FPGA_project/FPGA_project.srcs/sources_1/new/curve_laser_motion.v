@@ -57,7 +57,7 @@ module curve_laser_motion #(parameter SYNC_HISTORY = 0) (
     wire history_valid = active && {1'b0,read_offset} < point_count;
     generate
         if (SYNC_HISTORY) begin : synchronous_history
-            (* ram_style = "block" *) reg [39:0] history [0:63];
+            (* ram_style = "distributed" *) reg [39:0] history [0:63];
             reg [39:0] point_q;
             reg valid_q;
             always @(posedge clk) begin

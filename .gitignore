@@ -1,0 +1,8 @@
+/audio_tools/
+/FPGA_project/sd_boot/local/
+*.mid
+*.midi
+*.sf2
+*.img
+*.fat
+music.bin

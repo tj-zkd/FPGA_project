@@ -1,8 +1,8 @@
 //Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-//Date        : Tue Nov 10 21:13:43 2026
-//Host        : LAPTOP-JA6QMKS1 running 64-bit major release  (build 9200)
+//Date        : Sun Dec 20 17:40:06 2026
+//Host        : LAPTOP-V5CU08Q1 running 64-bit major release  (build 9200)
 //Command     : generate_target uart_ps_wrapper.bd
 //Design      : uart_ps_wrapper
 //Purpose     : IP block netlist
@@ -31,7 +31,74 @@ module uart_ps_wrapper
     FIXED_IO_0_ps_clk,
     FIXED_IO_0_ps_porb,
     FIXED_IO_0_ps_srstb,
-    ps_keys);
+    S_AXI_HP0_0_araddr,
+    S_AXI_HP0_0_arburst,
+    S_AXI_HP0_0_arcache,
+    S_AXI_HP0_0_arid,
+    S_AXI_HP0_0_arlen,
+    S_AXI_HP0_0_arlock,
+    S_AXI_HP0_0_arprot,
+    S_AXI_HP0_0_arqos,
+    S_AXI_HP0_0_arready,
+    S_AXI_HP0_0_arsize,
+    S_AXI_HP0_0_arvalid,
+    S_AXI_HP0_0_awaddr,
+    S_AXI_HP0_0_awburst,
+    S_AXI_HP0_0_awcache,
+    S_AXI_HP0_0_awid,
+    S_AXI_HP0_0_awlen,
+    S_AXI_HP0_0_awlock,
+    S_AXI_HP0_0_awprot,
+    S_AXI_HP0_0_awqos,
+    S_AXI_HP0_0_awready,
+    S_AXI_HP0_0_awsize,
+    S_AXI_HP0_0_awvalid,
+    S_AXI_HP0_0_bid,
+    S_AXI_HP0_0_bready,
+    S_AXI_HP0_0_bresp,
+    S_AXI_HP0_0_bvalid,
+    S_AXI_HP0_0_rdata,
+    S_AXI_HP0_0_rid,
+    S_AXI_HP0_0_rlast,
+    S_AXI_HP0_0_rready,
+    S_AXI_HP0_0_rresp,
+    S_AXI_HP0_0_rvalid,
+    S_AXI_HP0_0_wdata,
+    S_AXI_HP0_0_wid,
+    S_AXI_HP0_0_wlast,
+    S_AXI_HP0_0_wready,
+    S_AXI_HP0_0_wstrb,
+    S_AXI_HP0_0_wvalid,
+    TMDS_clk_n,
+    TMDS_clk_p,
+    TMDS_data_n,
+    TMDS_data_p,
+    de,
+    de_pipe,
+    hdmi_oen,
+    hs,
+    hs_pipe,
+    mac_x_A,
+    mac_x_B,
+    mac_x_C,
+    mac_x_P,
+    mac_y_A,
+    mac_y_B,
+    mac_y_C,
+    mac_y_P,
+    pclk,
+    pcm_in,
+    ps_keys,
+    reset_n,
+    rgb,
+    rot_angle,
+    rot_done,
+    rot_result,
+    rot_start,
+    sample_ce,
+    sys_clk,
+    vs,
+    vs_pipe);
   inout [14:0]DDR_addr;
   inout [2:0]DDR_ba;
   inout DDR_cas_n;
@@ -53,7 +120,74 @@ module uart_ps_wrapper
   inout FIXED_IO_0_ps_clk;
   inout FIXED_IO_0_ps_porb;
   inout FIXED_IO_0_ps_srstb;
+  input [31:0]S_AXI_HP0_0_araddr;
+  input [1:0]S_AXI_HP0_0_arburst;
+  input [3:0]S_AXI_HP0_0_arcache;
+  input [5:0]S_AXI_HP0_0_arid;
+  input [3:0]S_AXI_HP0_0_arlen;
+  input [1:0]S_AXI_HP0_0_arlock;
+  input [2:0]S_AXI_HP0_0_arprot;
+  input [3:0]S_AXI_HP0_0_arqos;
+  output S_AXI_HP0_0_arready;
+  input [2:0]S_AXI_HP0_0_arsize;
+  input S_AXI_HP0_0_arvalid;
+  input [31:0]S_AXI_HP0_0_awaddr;
+  input [1:0]S_AXI_HP0_0_awburst;
+  input [3:0]S_AXI_HP0_0_awcache;
+  input [5:0]S_AXI_HP0_0_awid;
+  input [3:0]S_AXI_HP0_0_awlen;
+  input [1:0]S_AXI_HP0_0_awlock;
+  input [2:0]S_AXI_HP0_0_awprot;
+  input [3:0]S_AXI_HP0_0_awqos;
+  output S_AXI_HP0_0_awready;
+  input [2:0]S_AXI_HP0_0_awsize;
+  input S_AXI_HP0_0_awvalid;
+  output [5:0]S_AXI_HP0_0_bid;
+  input S_AXI_HP0_0_bready;
+  output [1:0]S_AXI_HP0_0_bresp;
+  output S_AXI_HP0_0_bvalid;
+  output [63:0]S_AXI_HP0_0_rdata;
+  output [5:0]S_AXI_HP0_0_rid;
+  output S_AXI_HP0_0_rlast;
+  input S_AXI_HP0_0_rready;
+  output [1:0]S_AXI_HP0_0_rresp;
+  output S_AXI_HP0_0_rvalid;
+  input [63:0]S_AXI_HP0_0_wdata;
+  input [5:0]S_AXI_HP0_0_wid;
+  input S_AXI_HP0_0_wlast;
+  output S_AXI_HP0_0_wready;
+  input [7:0]S_AXI_HP0_0_wstrb;
+  input S_AXI_HP0_0_wvalid;
+  output TMDS_clk_n;
+  output TMDS_clk_p;
+  output [2:0]TMDS_data_n;
+  output [2:0]TMDS_data_p;
+  output de;
+  input de_pipe;
+  output hdmi_oen;
+  output hs;
+  input hs_pipe;
+  input [17:0]mac_x_A;
+  input [17:0]mac_x_B;
+  input [47:0]mac_x_C;
+  output [47:0]mac_x_P;
+  input [17:0]mac_y_A;
+  input [17:0]mac_y_B;
+  input [47:0]mac_y_C;
+  output [47:0]mac_y_P;
+  output pclk;
+  input [31:0]pcm_in;
   output [7:0]ps_keys;
+  output [0:0]reset_n;
+  input [23:0]rgb;
+  input [15:0]rot_angle;
+  output rot_done;
+  output [31:0]rot_result;
+  input rot_start;
+  output sample_ce;
+  input sys_clk;
+  output vs;
+  input vs_pipe;
 
   wire [14:0]DDR_addr;
   wire [2:0]DDR_ba;
@@ -76,7 +210,74 @@ module uart_ps_wrapper
   wire FIXED_IO_0_ps_clk;
   wire FIXED_IO_0_ps_porb;
   wire FIXED_IO_0_ps_srstb;
+  wire [31:0]S_AXI_HP0_0_araddr;
+  wire [1:0]S_AXI_HP0_0_arburst;
+  wire [3:0]S_AXI_HP0_0_arcache;
+  wire [5:0]S_AXI_HP0_0_arid;
+  wire [3:0]S_AXI_HP0_0_arlen;
+  wire [1:0]S_AXI_HP0_0_arlock;
+  wire [2:0]S_AXI_HP0_0_arprot;
+  wire [3:0]S_AXI_HP0_0_arqos;
+  wire S_AXI_HP0_0_arready;
+  wire [2:0]S_AXI_HP0_0_arsize;
+  wire S_AXI_HP0_0_arvalid;
+  wire [31:0]S_AXI_HP0_0_awaddr;
+  wire [1:0]S_AXI_HP0_0_awburst;
+  wire [3:0]S_AXI_HP0_0_awcache;
+  wire [5:0]S_AXI_HP0_0_awid;
+  wire [3:0]S_AXI_HP0_0_awlen;
+  wire [1:0]S_AXI_HP0_0_awlock;
+  wire [2:0]S_AXI_HP0_0_awprot;
+  wire [3:0]S_AXI_HP0_0_awqos;
+  wire S_AXI_HP0_0_awready;
+  wire [2:0]S_AXI_HP0_0_awsize;
+  wire S_AXI_HP0_0_awvalid;
+  wire [5:0]S_AXI_HP0_0_bid;
+  wire S_AXI_HP0_0_bready;
+  wire [1:0]S_AXI_HP0_0_bresp;
+  wire S_AXI_HP0_0_bvalid;
+  wire [63:0]S_AXI_HP0_0_rdata;
+  wire [5:0]S_AXI_HP0_0_rid;
+  wire S_AXI_HP0_0_rlast;
+  wire S_AXI_HP0_0_rready;
+  wire [1:0]S_AXI_HP0_0_rresp;
+  wire S_AXI_HP0_0_rvalid;
+  wire [63:0]S_AXI_HP0_0_wdata;
+  wire [5:0]S_AXI_HP0_0_wid;
+  wire S_AXI_HP0_0_wlast;
+  wire S_AXI_HP0_0_wready;
+  wire [7:0]S_AXI_HP0_0_wstrb;
+  wire S_AXI_HP0_0_wvalid;
+  wire TMDS_clk_n;
+  wire TMDS_clk_p;
+  wire [2:0]TMDS_data_n;
+  wire [2:0]TMDS_data_p;
+  wire de;
+  wire de_pipe;
+  wire hdmi_oen;
+  wire hs;
+  wire hs_pipe;
+  wire [17:0]mac_x_A;
+  wire [17:0]mac_x_B;
+  wire [47:0]mac_x_C;
+  wire [47:0]mac_x_P;
+  wire [17:0]mac_y_A;
+  wire [17:0]mac_y_B;
+  wire [47:0]mac_y_C;
+  wire [47:0]mac_y_P;
+  wire pclk;
+  wire [31:0]pcm_in;
   wire [7:0]ps_keys;
+  wire [0:0]reset_n;
+  wire [23:0]rgb;
+  wire [15:0]rot_angle;
+  wire rot_done;
+  wire [31:0]rot_result;
+  wire rot_start;
+  wire sample_ce;
+  wire sys_clk;
+  wire vs;
+  wire vs_pipe;
 
   uart_ps uart_ps_i
        (.DDR_addr(DDR_addr),
@@ -100,5 +301,72 @@ module uart_ps_wrapper
         .FIXED_IO_0_ps_clk(FIXED_IO_0_ps_clk),
         .FIXED_IO_0_ps_porb(FIXED_IO_0_ps_porb),
         .FIXED_IO_0_ps_srstb(FIXED_IO_0_ps_srstb),
-        .ps_keys(ps_keys));
+        .S_AXI_HP0_0_araddr(S_AXI_HP0_0_araddr),
+        .S_AXI_HP0_0_arburst(S_AXI_HP0_0_arburst),
+        .S_AXI_HP0_0_arcache(S_AXI_HP0_0_arcache),
+        .S_AXI_HP0_0_arid(S_AXI_HP0_0_arid),
+        .S_AXI_HP0_0_arlen(S_AXI_HP0_0_arlen),
+        .S_AXI_HP0_0_arlock(S_AXI_HP0_0_arlock),
+        .S_AXI_HP0_0_arprot(S_AXI_HP0_0_arprot),
+        .S_AXI_HP0_0_arqos(S_AXI_HP0_0_arqos),
+        .S_AXI_HP0_0_arready(S_AXI_HP0_0_arready),
+        .S_AXI_HP0_0_arsize(S_AXI_HP0_0_arsize),
+        .S_AXI_HP0_0_arvalid(S_AXI_HP0_0_arvalid),
+        .S_AXI_HP0_0_awaddr(S_AXI_HP0_0_awaddr),
+        .S_AXI_HP0_0_awburst(S_AXI_HP0_0_awburst),
+        .S_AXI_HP0_0_awcache(S_AXI_HP0_0_awcache),
+        .S_AXI_HP0_0_awid(S_AXI_HP0_0_awid),
+        .S_AXI_HP0_0_awlen(S_AXI_HP0_0_awlen),
+        .S_AXI_HP0_0_awlock(S_AXI_HP0_0_awlock),
+        .S_AXI_HP0_0_awprot(S_AXI_HP0_0_awprot),
+        .S_AXI_HP0_0_awqos(S_AXI_HP0_0_awqos),
+        .S_AXI_HP0_0_awready(S_AXI_HP0_0_awready),
+        .S_AXI_HP0_0_awsize(S_AXI_HP0_0_awsize),
+        .S_AXI_HP0_0_awvalid(S_AXI_HP0_0_awvalid),
+        .S_AXI_HP0_0_bid(S_AXI_HP0_0_bid),
+        .S_AXI_HP0_0_bready(S_AXI_HP0_0_bready),
+        .S_AXI_HP0_0_bresp(S_AXI_HP0_0_bresp),
+        .S_AXI_HP0_0_bvalid(S_AXI_HP0_0_bvalid),
+        .S_AXI_HP0_0_rdata(S_AXI_HP0_0_rdata),
+        .S_AXI_HP0_0_rid(S_AXI_HP0_0_rid),
+        .S_AXI_HP0_0_rlast(S_AXI_HP0_0_rlast),
+        .S_AXI_HP0_0_rready(S_AXI_HP0_0_rready),
+        .S_AXI_HP0_0_rresp(S_AXI_HP0_0_rresp),
+        .S_AXI_HP0_0_rvalid(S_AXI_HP0_0_rvalid),
+        .S_AXI_HP0_0_wdata(S_AXI_HP0_0_wdata),
+        .S_AXI_HP0_0_wid(S_AXI_HP0_0_wid),
+        .S_AXI_HP0_0_wlast(S_AXI_HP0_0_wlast),
+        .S_AXI_HP0_0_wready(S_AXI_HP0_0_wready),
+        .S_AXI_HP0_0_wstrb(S_AXI_HP0_0_wstrb),
+        .S_AXI_HP0_0_wvalid(S_AXI_HP0_0_wvalid),
+        .TMDS_clk_n(TMDS_clk_n),
+        .TMDS_clk_p(TMDS_clk_p),
+        .TMDS_data_n(TMDS_data_n),
+        .TMDS_data_p(TMDS_data_p),
+        .de(de),
+        .de_pipe(de_pipe),
+        .hdmi_oen(hdmi_oen),
+        .hs(hs),
+        .hs_pipe(hs_pipe),
+        .mac_x_A(mac_x_A),
+        .mac_x_B(mac_x_B),
+        .mac_x_C(mac_x_C),
+        .mac_x_P(mac_x_P),
+        .mac_y_A(mac_y_A),
+        .mac_y_B(mac_y_B),
+        .mac_y_C(mac_y_C),
+        .mac_y_P(mac_y_P),
+        .pclk(pclk),
+        .pcm_in(pcm_in),
+        .ps_keys(ps_keys),
+        .reset_n(reset_n),
+        .rgb(rgb),
+        .rot_angle(rot_angle),
+        .rot_done(rot_done),
+        .rot_result(rot_result),
+        .rot_start(rot_start),
+        .sample_ce(sample_ce),
+        .sys_clk(sys_clk),
+        .vs(vs),
+        .vs_pipe(vs_pipe));
 endmodule

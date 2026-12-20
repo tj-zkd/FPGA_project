@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-// Draws 24 curve histories into a double-buffered half-resolution bitmap.
+// Draws 24 curve histories into a double-buffered 384x448 bitmap.
 // The 28-pixel geometry includes dark texture margins; draw its 14-pixel core.
 // Interleave midpoint stamps so adjacent 12-pixel samples form a continuous band.
 // Collision uses half the 28-unit geometry width, plus the player hitbox.
@@ -33,63 +33,18 @@ module curve_laser_shared_render (
     wire signed [20:0] mid_x_sum = $signed(previous_x) + $signed(read_x);
     wire signed [20:0] mid_y_sum = $signed(previous_y) + $signed(read_y);
     reg signed [19:0] draw_x, draw_y;
-    (* ram_style = "block" *) reg bitmap_0 [0:43007];
-    (* ram_style = "block" *) reg bitmap_1 [0:43007];
-    // Separate coverage planes allow overlapping stamps to retain their bright core.
-    (* ram_style = "block" *) reg core_0 [0:43007];
-    (* ram_style = "block" *) reg core_1 [0:43007];
-    reg core_pixel_0, core_pixel_1;
-    reg display_bank, display_valid, render_complete;
-    reg pixel_0, pixel_1, scan_valid_q, scan_bank_q;
+    reg display_bank,display_valid,render_complete;
+    reg scan_valid_q,scan_bank_q;
+    reg [1:0] scan_lane;
+    wire [3:0] body_pixels,core_pixels;
     wire signed [15:0] scan_rx = $signed({1'b0,scan_x}) - 16'sd32;
     wire signed [15:0] scan_ry = $signed({1'b0,scan_y}) - 16'sd16;
     wire scan_valid = scan_rx >= 0 && scan_rx < 384 && scan_ry >= 0 && scan_ry < 448;
     wire [15:0] scan_addr = scan_ry[8:1] * 9'd192 + scan_rx[8:1];
-    wire signed [15:0] px = ($signed(draw_x) >>> 7) - 16'sd16 - 16'sd7 + $signed({12'd0,stamp_x});
-    wire signed [15:0] py = ($signed(draw_y) >>> 7) - 16'sd8 - 16'sd7 + $signed({12'd0,stamp_y});
-    function [13:0] circle_row;
-        input [3:0] row;
-        begin
-            case (row)
-                0,13: circle_row = 14'b00001111110000;
-                1,12: circle_row = 14'b00011111111000;
-                2,11: circle_row = 14'b00111111111100;
-                3,10: circle_row = 14'b01111111111110;
-                4,5,6,7,8,9: circle_row = 14'b11111111111111;
-                default: circle_row = 0;
-            endcase
-        end
-    endfunction
-    // Color-2 laser1 texture has a visible center occupying about half
-    // of its 28-unit geometry; at half resolution use a 7-cell diameter.
-    function [3:0] core_row_first;
-        input [3:0] row;
-        begin
-            case (row)
-                4,10: core_row_first = 6;
-                5,9: core_row_first = 5;
-                default: core_row_first = 4;
-            endcase
-        end
-    endfunction
-    function [3:0] core_row_last;
-        input [3:0] row;
-        begin
-            case (row)
-                4,10: core_row_last = 8;
-                5,9: core_row_last = 9;
-                default: core_row_last = 10;
-            endcase
-        end
-    endfunction
-    wire [13:0] stamp_row = circle_row(stamp_y);
-    wire stamp_inside = stamp_x < 14 && stamp_row[stamp_x];
-    wire signed [5:0] core_x = $signed({1'b0,stamp_x}) * 2 - 14;
-    wire signed [5:0] core_y = $signed({1'b0,stamp_y}) * 2 - 14;
-    wire core_inside = core_x * core_x + core_y * core_y <= 49;
-    wire bright_inside = core_x * core_x + core_y * core_y <= 9;
-    wire pixel_valid = px >= 0 && px < 192 && py >= 0 && py < 224;
-    wire [15:0] pixel_addr = py[7:0] * 9'd192 + px[7:0];
+    // One 2x2 group per cycle, with separate coverage for every pixel.
+    // Local offsets span -8..7 so both ends of a radius-seven disk fit.
+    wire signed [15:0] x0=($signed(draw_x)>>>6)-16'sd32;
+    wire signed [15:0] y0=($signed(draw_y)>>>6)-16'sd16;
     wire [10:0] player_center_x = {1'b0,player_x} + 11'd14;
     wire [10:0] player_center_y = {1'b0,player_y} + 11'd23;
     wire signed [15:0] player_rx = $signed({1'b0,player_center_x}) - 16'sd32;
@@ -97,7 +52,7 @@ module curve_laser_shared_render (
     // Test the player against the segment connecting consecutive samples,
     // instead of disconnected circles at the sample locations. Positions are Q6;
     // card 2 curve samples travel 12 logical units per frame. The current
-    // 7-unit collision body plus the player's one-unit half-size is retained.
+    // 7-unit collision body uses the player's 0.75-pixel radius.
     wire signed [20:0] segment_dx=$signed(previous_x)-$signed(read_x);
     wire signed [20:0] segment_dy=$signed(previous_y)-$signed(read_y);
     wire signed [21:0] player_dx=$signed({1'b0,player_center_x,player_fx})-($signed(read_x)<<<1);
@@ -107,32 +62,50 @@ module curve_laser_shared_render (
     wire signed [42:0] segment_len2=$signed(segment_dx)*$signed(segment_dx)+$signed(segment_dy)*$signed(segment_dy);
     wire player_overlap = previous_valid && read_offset >= 2 && !midpoint_pass &&
                           player_rx >= 0 && player_rx < 384 && player_ry >= 0 && player_ry < 448 &&
-                          segment_cross >= -44'sd442368 && segment_cross <= 44'sd442368 &&
-                          segment_dot >= (segment_len2*3) - 44'sd98304 && segment_dot <= (segment_len2*5) + 44'sd98304;
+                          segment_cross >= -44'sd417792 && segment_cross <= 44'sd417792 &&
+                          segment_dot >= (segment_len2*3) - 44'sd73728 && segment_dot <= (segment_len2*5) + 44'sd73728;
     wire player_near_laser = previous_valid && read_offset >= 2 && !midpoint_pass &&
                           player_rx >= 0 && player_rx < 384 && player_ry >= 0 && player_ry < 448 &&
                           segment_cross >= -44'sd1916928 && segment_cross <= 44'sd1916928 &&
                           segment_dot >= (segment_len2*3) - 44'sd1572864 && segment_dot <= (segment_len2*5) + 44'sd1572864;
-    wire bitmap_write = state == CLEAR ||
-        (state == DRAW && selected_active && read_valid && core_inside && pixel_valid);
-    wire [15:0] bitmap_write_addr = state == CLEAR ? clear_address : pixel_addr;
-    wire bitmap_write_data = state != CLEAR;
-    assign draw = display_valid && scan_valid_q && (scan_bank_q ? pixel_1 : pixel_0);
-    assign core = display_valid && scan_valid_q && (scan_bank_q ? core_pixel_1 : core_pixel_0);
-    assign busy = state != IDLE;
-
-    always @(posedge clk) begin
-        scan_valid_q <= scan_valid;
-        scan_bank_q <= display_bank;
-        if (scan_valid && !display_bank) begin pixel_0 <= bitmap_0[scan_addr]; core_pixel_0 <= core_0[scan_addr]; end
-        if (scan_valid && display_bank) begin pixel_1 <= bitmap_1[scan_addr]; core_pixel_1 <= core_1[scan_addr]; end
-        if (bitmap_write && display_bank) bitmap_0[bitmap_write_addr] <= bitmap_write_data;
-        if (bitmap_write && !display_bank) bitmap_1[bitmap_write_addr] <= bitmap_write_data;
-        if (bitmap_write && (state == CLEAR || bright_inside)) begin
-            if (display_bank) core_0[bitmap_write_addr] <= bitmap_write_data;
-            else core_1[bitmap_write_addr] <= bitmap_write_data;
-        end
+    assign draw=display_valid && scan_valid_q && body_pixels[scan_lane];
+    assign core=display_valid && scan_valid_q && core_pixels[scan_lane];
+    assign busy=state!=IDLE;
+    always @(posedge clk)begin
+        scan_valid_q<=scan_valid;
+        scan_bank_q<=display_bank;
+        scan_lane<={scan_ry[0],scan_rx[0]};
     end
+    genvar l;
+    generate for(l=0;l<4;l=l+1)begin:lanes
+        localparam [1:0] LANE=l;
+        wire [1:0] delta=LANE^{y0[0],x0[0]};
+        wire signed [5:0] dx=$signed({1'b0,stamp_x,delta[0]})-6'sd14;
+        wire signed [5:0] dy=$signed({1'b0,stamp_y,delta[1]})-6'sd14;
+        wire signed [15:0] px=x0+dx,py=y0+dy;
+        wire [8:0] radius2=dx*dx+dy*dy;
+        wire in_bounds=px>=0 && px<384 && py>=0 && py<448;
+        wire paint=state==DRAW && selected_active && read_valid && in_bounds;
+        wire [15:0] addr=state==CLEAR ? clear_address : py[8:1]*16'd192+px[8:1];
+        (* ram_style="block" *) reg body0[0:43007],body1[0:43007];
+        (* ram_style="block" *) reg core0[0:43007],core1[0:43007];
+        reg b0,b1,c0,c1;
+        always @(posedge clk)begin
+            if(scan_valid && !display_bank)begin b0<=body0[scan_addr];c0<=core0[scan_addr];end
+            if(scan_valid && display_bank)begin b1<=body1[scan_addr];c1<=core1[scan_addr];end
+            if(state==CLEAR || (paint && radius2<=49))begin
+                if(display_bank)body0[addr]<=state!=CLEAR;
+                else body1[addr]<=state!=CLEAR;
+            end
+            // Concurrent beam coverage must never erase another bright core.
+            if(state==CLEAR || (paint && radius2<=9))begin
+                if(display_bank)core0[addr]<=state!=CLEAR;
+                else core1[addr]<=state!=CLEAR;
+            end
+        end
+        assign body_pixels[l]=scan_bank_q ? b1 : b0;
+        assign core_pixels[l]=scan_bank_q ? c1 : c0;
+    end endgenerate
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
             state <= CLEAR; clear_address <= 0; laser_index <= 0; read_offset <= 0;
@@ -173,7 +146,7 @@ module curve_laser_shared_render (
                 SELECT: begin
                     if (selected_active && selected_count != 0) begin
                         remaining <= selected_count > 64 ? 64 : selected_count;
-                        read_offset <= 0; stamp_x <= core_row_first(4); stamp_y <= 4;
+                        read_offset <= 0; stamp_x <= 3; stamp_y <= 3;
                         midpoint_pass <= 0; previous_valid <= 0; laser_graze_seen <= 0; state <= FETCH_POINT;
                     end else if (laser_index == 23) begin
                         remaining <= 0; render_complete <= 1; state <= IDLE;
@@ -194,23 +167,23 @@ module curve_laser_shared_render (
                     state <= DRAW;
                 end
                 DRAW: begin
-                    if (selected_active && read_valid && stamp_y == 4 &&
-                        stamp_x == core_row_first(4) && !player_invincible && player_overlap)
+                    if (selected_active && read_valid && stamp_y == 3 &&
+                        stamp_x == 3 && !player_invincible && player_overlap)
                         hit <= 1;
-                    if (selected_active && read_valid && stamp_y == 4 &&
-                        stamp_x == core_row_first(4) && player_near_laser && !player_overlap && !laser_graze_seen) begin
+                    if (selected_active && read_valid && stamp_y == 3 &&
+                        stamp_x == 3 && player_near_laser && !player_overlap && !laser_graze_seen) begin
                         laser_graze_seen <= 1;
                         if(laser_graze_age[laser_index]==0)graze<=1;
                         laser_graze_age[laser_index] <= laser_graze_age[laser_index]==2 ? 0 : laser_graze_age[laser_index]+1'b1;
                     end
-                    if (stamp_x == core_row_last(stamp_y)) begin
-                        stamp_x <= core_row_first(stamp_y + 1'b1);
+                    if (stamp_x == 10) begin
+                        stamp_x <= 3;
                         if (stamp_y == 10) begin
-                            stamp_y <= 4;
-                            stamp_x <= core_row_first(4);
+                            stamp_y <= 3;
+                            stamp_x <= 3;
                             if (!midpoint_pass && previous_valid) begin
                                 midpoint_pass <= 1;
-                                stamp_x <= core_row_first(4); stamp_y <= 4;
+                                stamp_x <= 3; stamp_y <= 3;
                                 state <= PREP_POINT;
                             end else if (remaining <= 1) begin
                                 midpoint_pass <= 0; previous_valid <= 0;

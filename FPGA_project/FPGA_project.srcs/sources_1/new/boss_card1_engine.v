@@ -2,7 +2,14 @@
 // Easy BossCard1. Each radial seed owns its own trace; moving laser seeds
 // convert to a 14-pixel-wide, up-to-128-pixel-long beam.
 module boss_card1_engine #(parameter N=512)(
+ input wire final_mode,miss_clear,
+ input wire final_bank,
+ input wire [3:0] final_we,
+ input wire [67:0] final_addr,
+ input wire [11:0] final_data,
+ output wire [2:0] final_pixel,
  input wire clk,reset_n,enable,frame_pulse,
+ input wire [2:0] external_phase,external_shade,
  input wire external_mode,external_idle,external_pixel_valid,external_highlight,
  input wire [8:0] external_x,external_y,
  output wire external_start,
@@ -17,7 +24,9 @@ module boss_card1_engine #(parameter N=512)(
  localparam [3:0] IDLE=0,CLEAR=1,SPAWN=2,FETCH=3,TRACE=4,PREP=5,DRAW=6,SPAWN_PREP=7,SPAWN_WAIT=8,CULL_CHECK=9,CULL_APPLY=10,EXTERNAL_WAIT=11,EXTERNAL_DRAW=12,DRAW_DRAIN=13;
  reg previous_external_mode;
  wire layer_active=enable||external_mode;
- wire same_mode=external_mode==previous_external_mode;
+ reg [2:0] previous_phase;
+ always @(posedge clk) previous_phase<=external_phase;
+ wire same_mode=external_mode==previous_external_mode && (!external_mode || previous_phase==external_phase);
  reg [3:0] state;reg [15:0] clear_addr;reg bank,valid,complete;
  assign external_start=state==EXTERNAL_WAIT&&external_mode&&external_idle;
  // Three depth-limited banks hold the two display buffers. Keeping each RAM
@@ -34,7 +43,26 @@ module boss_card1_engine #(parameter N=512)(
  assign draw=layer_active&&same_mode&&valid&&scan_ok&&(full_pixel!=0);
  assign opacity=2'd3;
  // Three levels per hue give the laser a soft edge and white centre.
- assign color=external_mode ? (full_pixel==7 ? 12'hcff : 12'h289) :
+ // Palette families follow the original first nonspell, red scatter and blue rings.
+ function [11:0] orb_color(input [2:0] phase,input [2:0] level);
+  begin
+   case(phase)
+    1: case(level)
+     1:orb_color=12'h157;2:orb_color=12'h289;3:orb_color=12'h3bc;4:orb_color=12'h6de;
+     5:orb_color=12'h9ef;6:orb_color=12'hcff;default:orb_color=12'hfff;
+    endcase
+    4: case(level)
+     1:orb_color=12'h911;2:orb_color=12'hd12;3:orb_color=12'hf22;4:orb_color=12'hf55;
+     5:orb_color=12'hfaa;6:orb_color=12'hfdd;default:orb_color=12'hfff;
+    endcase
+    default: case(level)
+     1:orb_color=12'h128;2:orb_color=12'h24d;3:orb_color=12'h36f;4:orb_color=12'h69f;
+     5:orb_color=12'haef;6:orb_color=12'hdef;default:orb_color=12'hfff;
+    endcase
+   endcase
+  end
+ endfunction
+ assign color=external_mode ? orb_color(external_phase,full_pixel) :
    full_pixel==1 ? 12'h126 : full_pixel==2 ? 12'h68f : full_pixel==3 ? 12'hfff :
    full_pixel==4 ? 12'h711 : full_pixel==5 ? 12'hf88 : 12'hfff;
  assign busy=state!=IDLE;
@@ -188,7 +216,7 @@ wire [15:0] write_addr=row_base+(px>>>1);
  wire highlight=beam_tip ? tip_core : beam ? laser_tex_core :
                        (birth ? age>=10 : ORB_HIGHLIGHT[stamp[7:0]]);
  wire visible=beam_tip ? (age>=80 && tip_visible) : beam?(segment < (lenq>>>6) && cross_idx<14 && laser_tex_visible):
-                (birth ? birth_visible : ORB_MASK[stamp[7:0]]);
+                (birth ? age>=2 : ORB_MASK[stamp[7:0]]);
  wire [11:0] end_stamp=beam ? 12'd2047 : 12'd255;
  wire last_stamp=beam_tip ? stamp==12'd255 : beam ? (segment==127 && cross_idx==13) : birth ? (stamp[5:0]==birth_cells-1 && stamp[11:6]==birth_cells-1) : stamp==end_stamp;
  wire [10:0] pcx={1'b0,player_x}+11'd14,pcy={1'b0,player_y}+11'd23;
@@ -209,8 +237,8 @@ wire [15:0] write_addr=row_base+(px>>>1);
  wire signed [21:0] beam_side=(beam_cross_y-beam_cross_x)>>>14;
  wire signed [20:0] beam_trim=lenq/10;
  wire beam_overlap=active[ptr] && beam && lenq>14'd1024 &&
-   beam_along>=(beam_trim<<<1)-128 && beam_along<=($signed({1'b0,lenq,1'b0})-(beam_trim<<<1)+128) &&
-   beam_side>=-576 && beam_side<=576;
+   beam_along>=(beam_trim<<<1)-96 && beam_along<=($signed({1'b0,lenq,1'b0})-(beam_trim<<<1)+96) &&
+   beam_side>=-544 && beam_side<=544;
  wire beam_contact=beam_overlap && !player_invincible;
  wire beam_graze=active[ptr] && beam && lenq>14'd1024 && !beam_overlap &&
    beam_along>=(beam_trim<<<1)-2048 && beam_along<=($signed({1'b0,lenq,1'b0})-(beam_trim<<<1)+2048) &&
@@ -222,9 +250,11 @@ wire [15:0] write_addr=row_base+(px>>>1);
 wire scan_second_half=scan_addr>=16'd22528;
 wire [14:0] bitmap_second_offset_lo=scan_addr[14:0]+15'd10240;
 wire [14:0] bitmap_second_offset_hi=scan_addr[14:0]-15'd22528;
-wire [14:0] bitmap_scan_read_address=bank ?
+wire display_bank=final_mode ? final_bank : bank;
+assign final_pixel=scan_ok ? full_pixel : 0;
+wire [14:0] bitmap_scan_read_address=display_bank ?
     (scan_second_half ? bitmap_second_offset_hi : bitmap_second_offset_lo) : scan_addr[14:0];
-wire [1:0] bitmap_scan_bank=bank ? (scan_second_half ? 2'd2 : 2'd1) :
+wire [1:0] bitmap_scan_bank=display_bank ? (scan_second_half ? 2'd2 : 2'd1) :
                                       (scan_addr[15] ? 2'd1 : 2'd0);
  wire [16:0] bitmap_render_base=bank?17'd0:17'd43008;
  wire [16:0] bitmap_clear_address=bitmap_render_base+clear_addr;
@@ -238,18 +268,40 @@ wire [1:0] bitmap_scan_bank=bank ? (scan_second_half ? 2'd2 : 2'd1) :
  wire [16:0] bitmap_draw_address=draw_base_q+draw_offset_q;
  // A full-resolution stamp writes just one of the four pixels in a cell.
  wire [2:0] base_color=kind[1] ? 3'd4 : 3'd1;
+ wire [3:0] orb_x=stamp[3:0],orb_y=stamp[7:4];
+ wire orb_rim=orb_x==0 || orb_y==0 || orb_x==15 || orb_y==15 ||
+             !ORB_MASK[stamp[7:0]-8'd1] || !ORB_MASK[stamp[7:0]+8'd1] ||
+             !ORB_MASK[stamp[7:0]-8'd16] || !ORB_MASK[stamp[7:0]+8'd16];
  wire [2:0] spell_palette_index=beam_tip ? (tip_core ? base_color+2'd2 : tip_mid ? base_color+1'b1 : base_color) : beam ?
      (laser_tex_core ? base_color+2'd2 : laser_tex_mid ? base_color+1'b1 : base_color) :
-     (highlight ? base_color+2'd2 : base_color+1'b1);
- wire [2:0] palette_index=external_mode ? (external_highlight ? 3'd7 : 3'd1) : spell_palette_index;
- wire [11:0] bitmap_write_data={4{palette_index}};
+     (highlight ? base_color+2'd2 : !birth && orb_rim ? base_color : base_color+1'b1);
+ wire [2:0] palette_index=external_mode ? external_shade : spell_palette_index;
+ // Individual samples for the four pixels of an enlarged birth/tip cell.
+ wire [11:0] bitmap_write_data;
+ wire [3:0] enlarged_coverage;
+ genvar sub;
+ generate for(sub=0;sub<4;sub=sub+1)begin: sprite_samples
+   localparam [1:0] L=sub;
+   wire [19:0] u= birth_ux_num + (L[0] ? (birth_recip>>1) : 0);
+   wire [19:0] v= birth_uy_num + (L[1] ? (birth_recip>>1) : 0);
+   wire [7:0] uv={v[15:12],u[15:12]};
+   wire [7:0] tip_h=stamp[7:0]+(L[0]?8'd1:8'hff);
+   wire [7:0] tip_v=stamp[7:0]+(L[1]?8'd16:8'hf0);
+   wire tip_edge=TIP_RED_VISIBLE[tip_h] || TIP_RED_VISIBLE[tip_v];
+   wire [255:0] tip_hot=kind[1] ? TIP_RED_CORE : TIP_BLUE_CORE;
+   wire hot=tip_core && (tip_hot[tip_h] || tip_hot[tip_v]);
+   wire mid=tip_mid && (TIP_RED_MID[tip_h] || TIP_RED_MID[tip_v]);
+   wire [2:0] tip_tone=hot ? base_color+2'd2 : mid ? base_color+1'b1 : base_color;
+   assign enlarged_coverage[sub]=beam_tip ? tip_edge : birth_mask[uv];
+   assign bitmap_write_data[3*sub+:3]=(!external_mode && beam_tip) ? tip_tone : palette_index;
+ end endgenerate
  // Beam samples are one logical pixel apart. Include the two orthogonal
  // neighbours within the same 2x2 cell to close diagonal raster gaps.
  wire [1:0] lane={py[0],px[0]};
  wire [3:0] beam_lanes=(4'b0001<<lane) | (4'b0001<<(lane^2'd1)) | (4'b0001<<(lane^2'd2));
  wire [3:0] bitmap_write_lanes=external_mode ?
      (4'b0001 << {external_y[0],external_x[0]}) :
-     (birth || beam_tip ? 4'b1111 : beam ? beam_lanes : (4'b0001 << lane));
+     (birth || beam_tip ? enlarged_coverage : beam ? beam_lanes : (4'b0001 << lane));
  wire bitmap_draw_valid=layer_active&&same_mode&&
    (external_mode ? (state==EXTERNAL_DRAW&&external_pixel_valid) :
                     (state==DRAW&&active[ptr]&&visible&&pixel_ok));
@@ -278,9 +330,12 @@ end
   wire draw_bank=bitmap_draw_valid_q&&(state!=CLEAR)&&
                  (bitmap_draw_bank_q==BANK_ID);
   for(bitmap_lane=0;bitmap_lane<4;bitmap_lane=bitmap_lane+1)begin: g_pixel_lane
-  wire bank_write=clear_bank||(draw_bank&&bitmap_write_lanes_q[bitmap_lane]);
-  wire [2:0] bank_write_data=clear_bank?3'b0:bitmap_write_data_q[3*bitmap_lane +: 3];
-  wire [16:0] bank_write_address=clear_bank?bitmap_clear_address:bitmap_draw_address_q;
+  wire [16:0] faddr=final_addr[17*bitmap_lane+:17];
+  wire bank_write=final_mode ? (final_we[bitmap_lane] && faddr[16:15]==BANK_ID) :
+                   clear_bank||(draw_bank&&bitmap_write_lanes_q[bitmap_lane]);
+  wire [2:0] bank_write_data=final_mode ? final_data[3*bitmap_lane+:3] :
+                   clear_bank?3'b0:bitmap_write_data_q[3*bitmap_lane +: 3];
+  wire [16:0] bank_write_address=final_mode ? faddr : clear_bank?bitmap_clear_address:bitmap_draw_address_q;
   xpm_memory_sdpram #(
    .ADDR_WIDTH_A(15),.ADDR_WIDTH_B(15),.AUTO_SLEEP_TIME(0),
    .BYTE_WRITE_WIDTH_A(3),.CASCADE_HEIGHT(0),.CLOCKING_MODE("common_clock"),
@@ -318,7 +373,9 @@ end
  always @(posedge clk)begin
   previous_external_mode<=reset_n&&external_mode;
   if(!reset_n || !layer_active || !same_mode)begin state<=IDLE;bank<=0;valid<=0;complete<=0;clear_addr<=0;active<=0;ptr<=0;alloc<=0;scanned<=0;stamp<=0;wait_frames<=154;scheduler<=0;small_index<=0;second_cycle<=0;pending_count<=0;spawn_total<=0;spawn_index<=0;base_angle<=0;small_base<=0;rng_upper_draws<=0;random_seed<=reset_n ? rng_seed : 16'h1;spawn_small<=0;beam_tip<=0;hit<=0;graze<=0;overflow<=0;missed_frame<=0;end
-  else begin
+  else if(miss_clear)begin
+   state<=IDLE;active<=0;valid<=0;complete<=0;pending_count<=0;hit<=0;graze<=0;
+  end else begin
    graze<=0;
    if(frame_pulse&&state!=IDLE)missed_frame<=1;
    case(state)
@@ -350,7 +407,7 @@ end
     end
     CLEAR:if(clear_addr==43007)begin clear_addr<=0;state<=external_mode?EXTERNAL_WAIT:(pending_count!=0?SPAWN_PREP:FETCH);end else clear_addr<=clear_addr+1'b1;
     EXTERNAL_WAIT:if(external_start)state<=EXTERNAL_DRAW;
-    EXTERNAL_DRAW:if(external_idle)begin state<=IDLE;complete<=1;end
+    EXTERNAL_DRAW:if(external_idle)state<=DRAW_DRAIN;
     SPAWN_PREP:state<=SPAWN_WAIT;
     SPAWN_WAIT:if(cordic_done)begin spawn_ux<=cordic_cos;spawn_uy<=cordic_sin;state<=SPAWN;end
     SPAWN:if(!active[alloc])begin active[alloc]<=1;graze_clock[alloc]<=0;graze_duration[alloc]<=0;laser_graze_age[alloc]<=0;alloc<=alloc+1'b1;scanned<=0;spawn_index<=spawn_index+1'b1;pending_count<=pending_count-1'b1;if(pending_count==1)state<=FETCH;else state<=SPAWN_PREP;end

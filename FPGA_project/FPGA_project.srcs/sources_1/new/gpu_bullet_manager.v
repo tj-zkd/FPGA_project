@@ -38,49 +38,20 @@ module gpu_bullet_manager #(
     output           o_stamp_valid,
     output     [8:0] o_stamp_x, o_stamp_y,
     output           o_stamp_highlight,
+    output [2:0]     o_stamp_shade,
     output reg       o_graze_event
 );
 
     // ==========================================
-    // 1. 显存分配 (VRAM: 像素级 384 x 448 = 172032 bits)
-    //    子弹可落在任意像素上，实现平滑连贯移动。
-    //    地址 = 相对Y * 384 + 相对X。
-    // ==========================================
-    // 每帧依次生成子弹、擦除旧像素、更新位置和碰撞、绘制新像素。
-    // 复位或阶段切换时先逐地址清空显存，再等待下一帧。
-    localparam S_IDLE=0, S_SPAWN=1, S_ERASE=2, S_UPDATE=3, S_DRAW=4, S_CLEAR=5,
+    // The shared renderer clears its back buffer before requesting a frame.
+    // No erase pass or writes to the live scan buffer.
+    localparam S_IDLE=0, S_SPAWN=1, S_UPDATE=3, S_DRAW=4,
                S_FETCH=6, S_READ=7, S_CHECK=8, S_MOVE_POS=9, S_MOVE_DIR=10, S_CARD2_PREP=11;
     reg [3:0] state;
-    localparam VRAM_W = 384;
-    localparam VRAM_H = 448;
-    localparam VRAM_DEPTH = VRAM_W * VRAM_H; // 172032
+    // Retain the legacy pins for standalone simulation clients.
+    assign o_bullet_draw=1'b0;
+    assign o_bullet_frozen=1'b0;
 
-    // VRAM 每像素 2bit: bit0 = 有子弹, bit1 = 是否冻结态 (阶段3 MODE_FREEZE)。
-    // 顶层据 bit1 选冻结色(白)/普通色(黄)。
-    (* ram_style = "block" *) reg[1:0] vram [0:VRAM_DEPTH-1];
-    reg vram_we;
-    reg[17:0] vram_waddr;
-    reg[1:0] vram_wdata;
-
-    always @(posedge i_clk_25M) begin
-        if (vram_we) vram[vram_waddr] <= vram_wdata;
-    end
-
-    wire signed [15:0] vga_rel_x = i_cur_x - 32;
-    wire signed [15:0] vga_rel_y = i_cur_y - 16;
-    wire [17:0] vga_vram_addr = vga_rel_y[8:0] * 10'd384 + vga_rel_x[8:0];
-
-    reg[1:0] vram_pixel;
-    always @(posedge i_clk_25M) begin
-        if (vga_rel_x >= 0 && vga_rel_x < 384 && vga_rel_y >= 0 && vga_rel_y < 448)
-            vram_pixel <= vram[vga_vram_addr];
-        else
-            vram_pixel <= 0;
-    end
-    assign o_bullet_draw   = (state == S_CLEAR) ? 1'b0 : vram_pixel[0];
-    assign o_bullet_frozen = (state == S_CLEAR) ? 1'b0 : vram_pixel[1];
-
-    // ==========================================
     // 2. 物理引擎与数据结构
     // ==========================================
     wire [146:0] bullet_q;
@@ -97,19 +68,22 @@ module gpu_bullet_manager #(
     reg [N_BULLETS-1:0] b_act;
     localparam PTR_WIDTH = (N_BULLETS <= 2) ? 1 : $clog2(N_BULLETS);
     reg [N_BULLETS-1:0] b_grazed;
-    reg [6:0] graze_clock [0:N_BULLETS-1];
-    reg [5:0] graze_duration [0:N_BULLETS-1];
+    (* ram_style = "distributed" *) reg [6:0] graze_clock [0:N_BULLETS-1];
+    (* ram_style = "distributed" *) reg [5:0] graze_duration [0:N_BULLETS-1];
+    reg graze_pending;
+    reg [$clog2(N_BULLETS)-1:0] graze_index_q;
+    wire [6:0] graze_count=graze_clock[graze_index_q];
+    wire [5:0] graze_time=graze_duration[graze_index_q];
+    wire graze_award=graze_count==0 || graze_count>=60 ||
+                     (graze_time>=45 && graze_count==30);
     task record_bullet_graze;
-        input [PTR_WIDTH-1:0] index;
+        input [$clog2(N_BULLETS)-1:0] index;
         begin
-            if (graze_clock[index]==0 || graze_clock[index]>=60 ||
-                (graze_duration[index]>=45 && graze_clock[index]==30)) begin
-                o_graze_event <= 1;
-                graze_clock[index] <= 1;
-            end else graze_clock[index] <= graze_clock[index]+1'b1;
-            if (graze_duration[index]<45) graze_duration[index] <= graze_duration[index]+1'b1;
+            graze_pending <= 1'b1;
+            graze_index_q <= index;
         end
     endtask
+
     reg [N_BULLETS-1:0] b_freezable;
     reg [N_BULLETS-1:0] b_bounced;
 
@@ -152,7 +126,7 @@ module gpu_bullet_manager #(
     reg [8:0] pattern_timer, spawn_timer;
     reg [2:0] r_phase, qed_point_idx, spawn_qed_point;
     reg [7:0] px_cnt;
-    reg [17:0] clr_addr;
+
 
     wire [7:0] spawn_idx = spawn_total - spawn_cnt;
     integer card2_i, card2_rank;
@@ -170,8 +144,8 @@ module gpu_bullet_manager #(
 
 
     // 坐标映射与边界计算
-    wire signed [15:0] int_x = b_x[19:6];
-    wire signed [15:0] int_y = b_y[19:6];
+    wire signed [15:0] int_x = $signed(b_x) >>> 6;
+    wire signed [15:0] int_y = $signed(b_y) >>> 6;
     wire signed [15:0] rel_x = int_x - 32;
     wire signed [15:0] rel_y = int_y - 16;
 
@@ -190,13 +164,41 @@ module gpu_bullet_manager #(
     wire signed [15:0] px_y = rel_y + $signed({12'b0,stamp_dy}) - stamp_origin;
     wire stamp_visible = i_pattern_phase == 3'd1 ? BOSS1_SPRITE_MASK[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_MASK[px_cnt] : (i_pattern_phase == 3'd3 || i_pattern_phase == 3'd5) ? BLUE_ORB_MASK[px_cnt] : 1'b1;
     wire px_valid = (px_x >= 0 && px_x < 384 && px_y >= 0 && px_y < 448);
-    // Phase 1 sends its existing stamp pixels to the shared renderer.
+    // Coverage is clipped to the original masks. Preserve per-phase highlights.
     assign o_render_idle = state == S_IDLE && i_pattern_phase == r_phase && !i_clear;
-    assign o_stamp_valid = state == S_DRAW && i_pattern_phase == 3'd1 &&
-                           b_act[ptr] && px_valid && stamp_visible;
-    assign o_stamp_x = px_x[8:0];
-    assign o_stamp_y = px_y[8:0];
-    assign o_stamp_highlight = BOSS1_SPRITE_HIGHLIGHT[px_cnt];
+    assign o_stamp_valid = state == S_DRAW && large_stamp && b_act[ptr] && px_valid && stamp_visible;
+    assign o_stamp_x=px_x[8:0];
+    assign o_stamp_y=px_y[8:0];
+    assign o_stamp_highlight=i_pattern_phase==1 ? BOSS1_SPRITE_HIGHLIGHT[px_cnt] :
+                             i_pattern_phase==4 ? CARD2_SPRITE_HIGHLIGHT[px_cnt] : BLUE_ORB_HIGHLIGHT[px_cnt];
+    // Seven tones within a 16x16 sprite. A precomputed distance map keeps
+    // multipliers off the stamp path. Index zero is reserved for transparency.
+    function [2:0] radial_tone(input [7:0] pos);
+      reg [47:0] row;
+      begin
+       case(pos[7:4])
+        4'd0: row=48'h249249249249;
+        4'd1: row=48'h249292491249;
+        4'd2: row=48'h24a4dc8da449;
+        4'd3: row=48'h253724923689;
+        4'd4: row=48'h25396db6c689;
+        4'd5: row=48'h29cb76dad8d1;
+        4'd6: row=48'h29cbbfff58d1;
+        4'd7: row=48'h2a4bbfff5911;
+        4'd8: row=48'h2a4bbfff5911;
+        4'd9: row=48'h29cbbfff58d1;
+        4'd10: row=48'h29cb76dad8d1;
+        4'd11: row=48'h25396db6c689;
+        4'd12: row=48'h253724923689;
+        4'd13: row=48'h24a4dc8da449;
+        4'd14: row=48'h249292491249;
+        4'd15: row=48'h249249249249;
+       endcase
+       radial_tone=row[3*pos[3:0]+:3];
+      end
+    endfunction
+    wire [2:0] tone=radial_tone(px_cnt);
+    assign o_stamp_shade=o_stamp_highlight ? (tone<5 ? 3'd5 : tone) : (tone>4 ? 3'd4 : tone);
     wire [17:0] px_addr = px_y[8:0] * 10'd384 + px_x[8:0];
 
     wire signed [15:0] px = {6'b0, i_player_x};
@@ -1337,10 +1339,21 @@ module gpu_bullet_manager #(
         (state == S_MOVE_POS ?
          {boss1_move_next_x,boss1_move_next_y,{11'd0,boss1_step_x_q[6:0]},{11'd0,boss1_step_y_q[6:0]},b_mode,b_accel_left,b_dir_x,b_dir_y,next_speed,next_age} :
          {next_x,next_y,next_vx,next_vy,next_mode,next_accel,next_dir_x,next_dir_y,next_speed,next_age});
+    wire accept_store = i_rst_n && !i_clear && i_pattern_phase == r_phase;
+    wire graze_store_spawn=accept_store && store_spawn;
+    wire graze_store_tick=accept_store && graze_pending;
+    wire [PTR_WIDTH-1:0] graze_store_addr=graze_store_spawn ? spawn_ptr : graze_index_q;
+    always @(posedge i_clk_25M) begin
+        if (graze_store_spawn || graze_store_tick) begin
+            graze_clock[graze_store_addr] <= graze_store_spawn ? 7'd0 :
+                (graze_award ? 7'd1 : graze_count+1'b1);
+            graze_duration[graze_store_addr] <= graze_store_spawn ? 6'd0 :
+                (graze_time<45 ? graze_time+1'b1 : graze_time);
+        end
+    end
     reg store_pending;
     reg [PTR_WIDTH-1:0] store_addr_q;
     reg [146:0] store_data_q;
-    wire accept_store = i_rst_n && !i_clear && i_pattern_phase == r_phase;
     always @(posedge i_clk_25M) begin
         store_pending <= accept_store && (store_spawn || store_update);
         if (store_spawn || store_update) begin
@@ -1366,7 +1379,7 @@ module gpu_bullet_manager #(
     end endgenerate
     always @(posedge i_clk_25M) begin
         if (!i_rst_n) begin
-            state <= S_CLEAR; clr_addr <= 0;
+            state <= S_IDLE;
             ptr <= 0; spawn_ptr <= 0; spawn_scan_cnt <= 0;
             spawn_cnt <= 0; spawn_total <= 0; spawn_timer <= 0;
             pattern_timer <= 0; r_phase <= 0; qed_point_idx <= 0; spawn_qed_point <= 0;
@@ -1375,13 +1388,14 @@ module gpu_bullet_manager #(
             boss3_delay <= 8'd143; boss3_ring <= 0; boss3_ring_count <= 5;
             boss3_angle <= 37; boss3_spawn_angle <= 0; boss3_rng <= 37;
             b_act <= 0; b_grazed <= 0; b_freezable <= 0; b_bounced <= 0;
-            vram_we <= 0; o_hit_event <= 0; o_graze_event <= 0;
+            graze_pending <= 0;
+            o_hit_event <= 0; o_graze_event <= 0;
         end else begin
-            vram_we <= 0; o_graze_event <= 0;
+            o_graze_event <= 0;
 
             // 清屏和阶段切换同时取消活动子弹及待处理的发弹批次。
             if (i_clear || i_pattern_phase != r_phase) begin
-                state <= S_CLEAR; clr_addr <= 0;
+                state <= S_IDLE;
                 ptr <= 0; spawn_ptr <= 0; spawn_scan_cnt <= 0;
                 spawn_cnt <= 0; spawn_total <= 0; spawn_timer <= 0;
                 pattern_timer <= 0; r_phase <= i_pattern_phase; qed_point_idx <= 0; spawn_qed_point <= 0;
@@ -1393,15 +1407,6 @@ module gpu_bullet_manager #(
                 o_hit_event <= 0; o_graze_event <= 0;
             end else begin
                 case(state)
-                S_CLEAR: begin
-                    vram_we <= 1; vram_waddr <= clr_addr; vram_wdata <= 0;
-                    if (clr_addr == VRAM_DEPTH-1) begin
-                        state <= S_IDLE; clr_addr <= 0;
-                    end else begin
-                        clr_addr <= clr_addr + 1'b1;
-                    end
-                end
-
                 S_IDLE: begin
                     if (i_frame_pulse) begin
                         state <= (i_pattern_phase==3'd4)?S_CARD2_PREP:S_SPAWN; ptr <= 0;
@@ -1466,7 +1471,7 @@ module gpu_bullet_manager #(
                     if (spawn_cnt > 0) begin
                         if (!b_act[spawn_ptr]) begin
                             b_act[spawn_ptr] <= 1'b1;
-                            b_grazed[spawn_ptr] <= 1'b0; graze_clock[spawn_ptr]<=0; graze_duration[spawn_ptr]<=0;
+                            b_grazed[spawn_ptr] <= 1'b0;
                             b_freezable[spawn_ptr] <= w_spawn_freezable;
                             b_bounced[spawn_ptr] <= 1'b0;
                             if(i_pattern_phase == 3'd4) card2_rng <= card2_next_rng;
@@ -1484,26 +1489,12 @@ module gpu_bullet_manager #(
                             spawn_scan_cnt <= spawn_scan_cnt + 1'b1;
                         end
                     end else begin
-                        state <= S_FETCH; fetch_pass <= i_pattern_phase == 3'd1 ? S_UPDATE : S_ERASE; ptr <= 0; px_cnt <= 0; spawn_scan_cnt <= 0;
+                        state <= S_FETCH; fetch_pass <= S_UPDATE; ptr <= 0; px_cnt <= 0; spawn_scan_cnt <= 0;
                     end
                 end
 
                 S_FETCH: state <= S_READ;
                 S_READ: state <= fetch_pass;
-                S_ERASE: begin
-                    if (b_act[ptr]) begin
-                        if (px_valid && stamp_visible) begin vram_we <= 1; vram_waddr <= px_addr; vram_wdata <= 0; end
-                        if (px_cnt == (large_stamp ? 8'd255 : 8'd15)) begin
-                            px_cnt <= 0;
-                            if (ptr == N_BULLETS-1) begin state <= S_FETCH; fetch_pass <= S_UPDATE; ptr <= 0; end
-                            else begin ptr <= ptr + 1'b1; fetch_pass <= state; state <= S_FETCH; end
-                        end else px_cnt <= px_cnt + 1'b1;
-                    end else begin
-                        if (ptr == N_BULLETS-1) begin state <= S_FETCH; fetch_pass <= S_UPDATE; ptr <= 0; end
-                        else begin ptr <= ptr + 1'b1; fetch_pass <= state; state <= S_FETCH; end
-                    end
-                end
-
                 S_UPDATE: begin
                     // Separate the vector/velocity multiply from coordinate addition.
                     if (b_act[ptr] && i_pattern_phase == 3'd1) begin
@@ -1585,11 +1576,6 @@ module gpu_bullet_manager #(
 
                 S_DRAW: begin
                     if (b_act[ptr]) begin
-                        // bit0=有子弹; bit1=冻结态(MODE_FREEZE), 顶层据此上白色
-                        if (i_pattern_phase != 3'd1 && px_valid && stamp_visible) begin
-                            vram_we <= 1; vram_waddr <= px_addr;
-                            vram_wdata <= {i_pattern_phase == 3'd1 ? BOSS1_SPRITE_HIGHLIGHT[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_HIGHLIGHT[px_cnt] : (i_pattern_phase == 3'd3 || i_pattern_phase == 3'd5) ? BLUE_ORB_HIGHLIGHT[px_cnt] : (b_mode == MODE_FREEZE), 1'b1};
-                        end
                         if (px_cnt == (large_stamp ? 8'd255 : 8'd15)) begin
                             px_cnt <= 0;
                             if (ptr == N_BULLETS-1) begin state <= S_IDLE; ptr <= 0; end

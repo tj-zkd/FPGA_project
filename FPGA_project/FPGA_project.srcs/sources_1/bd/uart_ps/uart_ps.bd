@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xEF452AEE2111AF04",
+      "boundary_crc": "0xD68200E9DD3D7DB3",
       "device": "xc7z020clg400-2",
       "name": "uart_ps",
       "synth_flow_mode": "None",
@@ -10,7 +10,16 @@
     },
     "design_tree": {
       "ps7": "",
-      "zero": ""
+      "zero": "",
+      "clocks": "",
+      "rst": "",
+      "low": "",
+      "high": "",
+      "timing": "",
+      "trig": "",
+      "mac_x": "",
+      "mac_y": "",
+      "encoder": ""
     },
     "interface_ports": {
       "FIXED_IO_0": {
@@ -76,6 +85,109 @@
             "value_src": "default"
           }
         }
+      },
+      "S_AXI_HP0_0": {
+        "mode": "Slave",
+        "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+        "parameters": {
+          "ADDR_WIDTH": {
+            "value": "32"
+          },
+          "ARUSER_WIDTH": {
+            "value": "0"
+          },
+          "AWUSER_WIDTH": {
+            "value": "0"
+          },
+          "BUSER_WIDTH": {
+            "value": "0"
+          },
+          "CLK_DOMAIN": {
+            "value": "/clocks_clk_out1",
+            "value_src": "ip_prop"
+          },
+          "DATA_WIDTH": {
+            "value": "64"
+          },
+          "FREQ_HZ": {
+            "value": "25200000",
+            "value_src": "ip_prop"
+          },
+          "HAS_BRESP": {
+            "value": "1"
+          },
+          "HAS_BURST": {
+            "value": "1"
+          },
+          "HAS_CACHE": {
+            "value": "1"
+          },
+          "HAS_LOCK": {
+            "value": "1"
+          },
+          "HAS_PROT": {
+            "value": "1"
+          },
+          "HAS_QOS": {
+            "value": "1"
+          },
+          "HAS_REGION": {
+            "value": "0"
+          },
+          "HAS_RRESP": {
+            "value": "1"
+          },
+          "HAS_WSTRB": {
+            "value": "1"
+          },
+          "ID_WIDTH": {
+            "value": "6"
+          },
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "MAX_BURST_LENGTH": {
+            "value": "16"
+          },
+          "NUM_READ_OUTSTANDING": {
+            "value": "8"
+          },
+          "NUM_READ_THREADS": {
+            "value": "1"
+          },
+          "NUM_WRITE_OUTSTANDING": {
+            "value": "8"
+          },
+          "NUM_WRITE_THREADS": {
+            "value": "1"
+          },
+          "PHASE": {
+            "value": "0.0",
+            "value_src": "ip_prop"
+          },
+          "PROTOCOL": {
+            "value": "AXI3"
+          },
+          "READ_WRITE_MODE": {
+            "value": "READ_WRITE"
+          },
+          "RUSER_BITS_PER_BYTE": {
+            "value": "0"
+          },
+          "RUSER_WIDTH": {
+            "value": "0"
+          },
+          "SUPPORTS_NARROW_BURST": {
+            "value": "1"
+          },
+          "WUSER_BITS_PER_BYTE": {
+            "value": "0"
+          },
+          "WUSER_WIDTH": {
+            "value": "0"
+          }
+        }
       }
     },
     "ports": {
@@ -83,6 +195,186 @@
         "direction": "O",
         "left": "7",
         "right": "0"
+      },
+      "sys_clk": {
+        "type": "clk",
+        "direction": "I",
+        "parameters": {
+          "CLK_DOMAIN": {
+            "value": "uart_ps_sys_clk",
+            "value_src": "default"
+          },
+          "FREQ_HZ": {
+            "value": "50000000"
+          },
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "PHASE": {
+            "value": "0.000",
+            "value_src": "default"
+          }
+        }
+      },
+      "pclk": {
+        "type": "clk",
+        "direction": "O",
+        "parameters": {
+          "ASSOCIATED_BUSIF": {
+            "value": "S_AXI_HP0_0"
+          },
+          "CLK_DOMAIN": {
+            "value": "/clocks_clk_out1",
+            "value_src": "ip_prop"
+          },
+          "FREQ_HZ": {
+            "value": "25200000",
+            "value_src": "ip_prop"
+          },
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "PHASE": {
+            "value": "0.0",
+            "value_src": "ip_prop"
+          }
+        }
+      },
+      "reset_n": {
+        "type": "rst",
+        "direction": "O",
+        "left": "0",
+        "right": "0",
+        "parameters": {
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "POLARITY": {
+            "value": "ACTIVE_LOW",
+            "value_src": "const_prop"
+          }
+        }
+      },
+      "hs": {
+        "direction": "O"
+      },
+      "vs": {
+        "direction": "O"
+      },
+      "de": {
+        "direction": "O"
+      },
+      "hdmi_oen": {
+        "direction": "O"
+      },
+      "TMDS_clk_p": {
+        "direction": "O"
+      },
+      "TMDS_clk_n": {
+        "direction": "O"
+      },
+      "TMDS_data_p": {
+        "direction": "O",
+        "left": "2",
+        "right": "0"
+      },
+      "TMDS_data_n": {
+        "direction": "O",
+        "left": "2",
+        "right": "0"
+      },
+      "hs_pipe": {
+        "direction": "I"
+      },
+      "vs_pipe": {
+        "direction": "I"
+      },
+      "de_pipe": {
+        "direction": "I"
+      },
+      "rgb": {
+        "direction": "I",
+        "left": "23",
+        "right": "0"
+      },
+      "rot_start": {
+        "direction": "I"
+      },
+      "rot_angle": {
+        "direction": "I",
+        "left": "15",
+        "right": "0"
+      },
+      "rot_done": {
+        "direction": "O"
+      },
+      "rot_result": {
+        "direction": "O",
+        "left": "31",
+        "right": "0"
+      },
+      "mac_x_A": {
+        "direction": "I",
+        "left": "17",
+        "right": "0"
+      },
+      "mac_x_B": {
+        "direction": "I",
+        "left": "17",
+        "right": "0"
+      },
+      "mac_x_C": {
+        "direction": "I",
+        "left": "47",
+        "right": "0"
+      },
+      "mac_x_P": {
+        "direction": "O",
+        "left": "47",
+        "right": "0",
+        "parameters": {
+          "LAYERED_METADATA": {
+            "value": "xilinx.com:interface:datatypes:1.0 {DATA {datatype {name {attribs {resolve_type immediate dependency {} format string minimum {} maximum {}} value {}} bitwidth {attribs {resolve_type generated dependency width format long minimum {} maximum {}} value 48} bitoffset {attribs {resolve_type immediate dependency {} format long minimum {} maximum {}} value 0} real {fixed {fractwidth {attribs {resolve_type generated dependency fractwidth format long minimum {} maximum {}} value 0} signed {attribs {resolve_type immediate dependency {} format bool minimum {} maximum {}} value true}}}}} DATA_WIDTH 48}",
+            "value_src": "ip_prop"
+          }
+        }
+      },
+      "mac_y_A": {
+        "direction": "I",
+        "left": "17",
+        "right": "0"
+      },
+      "mac_y_B": {
+        "direction": "I",
+        "left": "17",
+        "right": "0"
+      },
+      "mac_y_C": {
+        "direction": "I",
+        "left": "47",
+        "right": "0"
+      },
+      "mac_y_P": {
+        "direction": "O",
+        "left": "47",
+        "right": "0",
+        "parameters": {
+          "LAYERED_METADATA": {
+            "value": "xilinx.com:interface:datatypes:1.0 {DATA {datatype {name {attribs {resolve_type immediate dependency {} format string minimum {} maximum {}} value {}} bitwidth {attribs {resolve_type generated dependency width format long minimum {} maximum {}} value 48} bitoffset {attribs {resolve_type immediate dependency {} format long minimum {} maximum {}} value 0} real {fixed {fractwidth {attribs {resolve_type generated dependency fractwidth format long minimum {} maximum {}} value 0} signed {attribs {resolve_type immediate dependency {} format bool minimum {} maximum {}} value true}}}}} DATA_WIDTH 48}",
+            "value_src": "ip_prop"
+          }
+        }
+      },
+      "pcm_in": {
+        "direction": "I",
+        "left": "31",
+        "right": "0"
+      },
+      "sample_ce": {
+        "direction": "O"
       }
     },
     "components": {
@@ -926,6 +1218,9 @@
           },
           "PCW_USE_M_AXI_GP0": {
             "value": "0"
+          },
+          "PCW_USE_S_AXI_HP0": {
+            "value": "1"
           }
         }
       },
@@ -940,19 +1235,174 @@
             "value": "8"
           }
         }
+      },
+      "clocks": {
+        "vlnv": "xilinx.com:ip:clk_wiz:6.0",
+        "xci_name": "uart_ps_clocks_0",
+        "parameters": {
+          "CLKOUT1_REQUESTED_OUT_FREQ": {
+            "value": "25.2"
+          },
+          "CLKOUT2_REQUESTED_OUT_FREQ": {
+            "value": "126"
+          },
+          "CLKOUT2_USED": {
+            "value": "true"
+          },
+          "NUM_OUT_CLKS": {
+            "value": "2"
+          },
+          "PRIM_IN_FREQ": {
+            "value": "50"
+          },
+          "USE_RESET": {
+            "value": "false"
+          }
+        }
+      },
+      "rst": {
+        "vlnv": "xilinx.com:ip:proc_sys_reset:5.0",
+        "xci_name": "uart_ps_rst_0"
+      },
+      "low": {
+        "vlnv": "xilinx.com:ip:xlconstant:1.1",
+        "xci_name": "uart_ps_low_0",
+        "parameters": {
+          "CONST_VAL": {
+            "value": "0"
+          }
+        }
+      },
+      "high": {
+        "vlnv": "xilinx.com:ip:xlconstant:1.1",
+        "xci_name": "uart_ps_high_0",
+        "parameters": {
+          "CONST_VAL": {
+            "value": "1"
+          }
+        }
+      },
+      "timing": {
+        "vlnv": "xilinx.com:ip:v_tc:6.1",
+        "xci_name": "uart_ps_timing_0",
+        "parameters": {
+          "GEN_F0_VBLANK_HEND": {
+            "value": "640"
+          },
+          "GEN_F0_VBLANK_HSTART": {
+            "value": "640"
+          },
+          "GEN_F0_VFRAME_SIZE": {
+            "value": "525"
+          },
+          "GEN_F0_VSYNC_HEND": {
+            "value": "640"
+          },
+          "GEN_F0_VSYNC_HSTART": {
+            "value": "640"
+          },
+          "GEN_F0_VSYNC_VEND": {
+            "value": "492"
+          },
+          "GEN_F0_VSYNC_VSTART": {
+            "value": "490"
+          },
+          "GEN_HACTIVE_SIZE": {
+            "value": "640"
+          },
+          "GEN_HFRAME_SIZE": {
+            "value": "800"
+          },
+          "GEN_HSYNC_END": {
+            "value": "752"
+          },
+          "GEN_HSYNC_POLARITY": {
+            "value": "Low"
+          },
+          "GEN_HSYNC_START": {
+            "value": "656"
+          },
+          "GEN_VACTIVE_SIZE": {
+            "value": "480"
+          },
+          "GEN_VSYNC_POLARITY": {
+            "value": "Low"
+          },
+          "HAS_AXI4_LITE": {
+            "value": "false"
+          },
+          "VIDEO_MODE": {
+            "value": "Custom"
+          },
+          "enable_detection": {
+            "value": "false"
+          }
+        }
+      },
+      "trig": {
+        "vlnv": "xilinx.com:ip:cordic:6.0",
+        "xci_name": "uart_ps_trig_0",
+        "parameters": {
+          "ARESETN": {
+            "value": "true"
+          },
+          "Functional_Selection": {
+            "value": "Sin_and_Cos"
+          },
+          "Input_Width": {
+            "value": "16"
+          },
+          "Output_Width": {
+            "value": "16"
+          },
+          "Phase_Format": {
+            "value": "Scaled_Radians"
+          },
+          "Round_Mode": {
+            "value": "Nearest_Even"
+          }
+        }
+      },
+      "mac_x": {
+        "vlnv": "xilinx.com:ip:xbip_dsp48_macro:3.0",
+        "xci_name": "uart_ps_mac_x_0",
+        "parameters": {
+          "instruction1": {
+            "value": "A*B+C"
+          }
+        }
+      },
+      "mac_y": {
+        "vlnv": "xilinx.com:ip:xbip_dsp48_macro:3.0",
+        "xci_name": "uart_ps_mac_y_0",
+        "parameters": {
+          "instruction1": {
+            "value": "A*B+C"
+          }
+        }
+      },
+      "encoder": {
+        "vlnv": "local.org:user:junko_pcm:1.0",
+        "xci_name": "uart_ps_encoder_2"
       }
     },
     "interface_nets": {
+      "ps7_DDR": {
+        "interface_ports": [
+          "DDR",
+          "ps7/DDR"
+        ]
+      },
       "ps7_FIXED_IO": {
         "interface_ports": [
           "FIXED_IO_0",
           "ps7/FIXED_IO"
         ]
       },
-      "ps7_DDR": {
+      "S_AXI_HP0_0_1": {
         "interface_ports": [
-          "DDR",
-          "ps7/DDR"
+          "S_AXI_HP0_0",
+          "ps7/S_AXI_HP0"
         ]
       }
     },
@@ -968,6 +1418,234 @@
           "zero/dout",
           "ps7/GPIO_I"
         ]
+      },
+      "sys_clk_1": {
+        "ports": [
+          "sys_clk",
+          "clocks/clk_in1"
+        ]
+      },
+      "clocks_clk_out1": {
+        "ports": [
+          "clocks/clk_out1",
+          "pclk",
+          "timing/clk",
+          "rst/slowest_sync_clk",
+          "ps7/S_AXI_HP0_ACLK",
+          "trig/aclk",
+          "mac_x/CLK",
+          "mac_y/CLK",
+          "encoder/PixelClk"
+        ]
+      },
+      "clocks_clk_out2": {
+        "ports": [
+          "clocks/clk_out2",
+          "encoder/SerialClk"
+        ]
+      },
+      "clocks_locked": {
+        "ports": [
+          "clocks/locked",
+          "rst/dcm_locked"
+        ]
+      },
+      "low_dout": {
+        "ports": [
+          "low/dout",
+          "rst/mb_debug_sys_rst"
+        ]
+      },
+      "high_dout": {
+        "ports": [
+          "high/dout",
+          "timing/clken",
+          "timing/gen_clken",
+          "rst/ext_reset_in",
+          "rst/aux_reset_in"
+        ]
+      },
+      "rst_peripheral_aresetn": {
+        "ports": [
+          "rst/peripheral_aresetn",
+          "reset_n",
+          "timing/resetn",
+          "trig/aresetn",
+          "encoder/aRst_n"
+        ]
+      },
+      "timing_hsync_out": {
+        "ports": [
+          "timing/hsync_out",
+          "hs"
+        ]
+      },
+      "timing_vsync_out": {
+        "ports": [
+          "timing/vsync_out",
+          "vs"
+        ]
+      },
+      "timing_active_video_out": {
+        "ports": [
+          "timing/active_video_out",
+          "de"
+        ]
+      },
+      "encoder_oen": {
+        "ports": [
+          "encoder/oen",
+          "hdmi_oen"
+        ]
+      },
+      "encoder_TMDS_Clk_p": {
+        "ports": [
+          "encoder/TMDS_Clk_p",
+          "TMDS_clk_p"
+        ]
+      },
+      "encoder_TMDS_Clk_n": {
+        "ports": [
+          "encoder/TMDS_Clk_n",
+          "TMDS_clk_n"
+        ]
+      },
+      "encoder_TMDS_Data_p": {
+        "ports": [
+          "encoder/TMDS_Data_p",
+          "TMDS_data_p"
+        ]
+      },
+      "encoder_TMDS_Data_n": {
+        "ports": [
+          "encoder/TMDS_Data_n",
+          "TMDS_data_n"
+        ]
+      },
+      "rgb_1": {
+        "ports": [
+          "rgb",
+          "encoder/vid_pData"
+        ]
+      },
+      "hs_pipe_1": {
+        "ports": [
+          "hs_pipe",
+          "encoder/vid_pHSync"
+        ]
+      },
+      "vs_pipe_1": {
+        "ports": [
+          "vs_pipe",
+          "encoder/vid_pVSync"
+        ]
+      },
+      "de_pipe_1": {
+        "ports": [
+          "de_pipe",
+          "encoder/vid_pVDE"
+        ]
+      },
+      "rot_start_1": {
+        "ports": [
+          "rot_start",
+          "trig/s_axis_phase_tvalid"
+        ]
+      },
+      "rot_angle_1": {
+        "ports": [
+          "rot_angle",
+          "trig/s_axis_phase_tdata"
+        ]
+      },
+      "trig_m_axis_dout_tvalid": {
+        "ports": [
+          "trig/m_axis_dout_tvalid",
+          "rot_done"
+        ]
+      },
+      "trig_m_axis_dout_tdata": {
+        "ports": [
+          "trig/m_axis_dout_tdata",
+          "rot_result"
+        ]
+      },
+      "mac_x_A_1": {
+        "ports": [
+          "mac_x_A",
+          "mac_x/A"
+        ]
+      },
+      "mac_x_B_1": {
+        "ports": [
+          "mac_x_B",
+          "mac_x/B"
+        ]
+      },
+      "mac_x_C_1": {
+        "ports": [
+          "mac_x_C",
+          "mac_x/C"
+        ]
+      },
+      "mac_x_P1": {
+        "ports": [
+          "mac_x/P",
+          "mac_x_P"
+        ]
+      },
+      "mac_y_A_1": {
+        "ports": [
+          "mac_y_A",
+          "mac_y/A"
+        ]
+      },
+      "mac_y_B_1": {
+        "ports": [
+          "mac_y_B",
+          "mac_y/B"
+        ]
+      },
+      "mac_y_C_1": {
+        "ports": [
+          "mac_y_C",
+          "mac_y/C"
+        ]
+      },
+      "mac_y_P1": {
+        "ports": [
+          "mac_y/P",
+          "mac_y_P"
+        ]
+      },
+      "pcm_in_1": {
+        "ports": [
+          "pcm_in",
+          "encoder/pcm_in"
+        ]
+      },
+      "encoder_sample_ce": {
+        "ports": [
+          "encoder/sample_ce",
+          "sample_ce"
+        ]
+      }
+    },
+    "addressing": {
+      "/": {
+        "address_spaces": {
+          "S_AXI_HP0_0": {
+            "range": "4G",
+            "width": "32",
+            "segments": {
+              "SEG_ps7_HP0_DDR_LOWOCM": {
+                "address_block": "/ps7/S_AXI_HP0/HP0_DDR_LOWOCM",
+                "offset": "0x00000000",
+                "range": "1G"
+              }
+            }
+          }
+        }
       }
     }
   }
