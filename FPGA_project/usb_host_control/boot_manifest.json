@@ -4,8 +4,9 @@
   "kernel": "Linux 6.1.5, supplied ALINX AX7020 PetaLinux 2023.1 image",
   "load_addresses": {
     "zImage": 67108864,
-    "system.dtb": 134217728,
-    "keyboard_initramfs.cpio.gz": 150994944
+    "keyboard_initramfs.cpio.gz": 150994944,
+    "junko.dtb": 134217728,
+    "junko_textures.bin": 535822336
   },
   "files": {
     "zImage": {
@@ -14,32 +15,44 @@
     },
     "system.dtb": {
       "size": 17981,
-      "sha256": "42e2d97a7506e9298a615d7b0d428bb936ec062726b6c0ef1a5250e0200e8dbe"
+      "sha256": "b5bbab26f88cab41999a3744c9e815b5af6afcd351d0da3ba13846151cff0117"
     },
     "keyboard_initramfs.cpio.gz": {
-      "size": 261620,
-      "sha256": "556e9767a2f6171b381ab2bd2836f295bb6bab9e82b181db5d99cbc7477da407"
+      "size": 261639,
+      "sha256": "8aa7c1cbaaed27ae46d1bbef2176e093be5bdc793ca1886f663661b8871402d2"
     },
     "touhou-usb-keyboard": {
       "size": 557844,
-      "sha256": "d06f7e2c063e97b039d7b122be792cb796ef2aacbfb9f938d14db3b6a6ecbe6a"
+      "sha256": "e38cbeb9804a9efd5d919be08c46e0aaa347ea6bb968fc787a97f9686bbec75d"
     },
     "../touhou_usb_keyboard.bit": {
       "size": 4045671,
-      "sha256": "e31dfc2b137cbb0013324179d74abe1a68e94fc8261fc148e4e0f9df580e191b"
+      "sha256": "e50a917089f82bf2a50a2c707156929fedb38bb0f0fe633e99f8f182658429a7"
     },
     "ps7_init.tcl": {
-      "size": 35039,
-      "sha256": "e94b0952f6750559dc7874e1e000cd20682b990f9b32af33cd122b189c8f4d3d"
+      "size": 34222,
+      "sha256": "4e636414a145106a8c88d185520aa611ef2998430796a05dea1533b88555bd15"
     },
     "boot_linux.elf": {
       "size": 66092,
       "sha256": "0dae5ad86000bb18fd96edfdc6e8a865bb5eeee14f3fbf01c692d4adf81d6956"
     },
     "start_usb_keyboard.tcl": {
-      "size": 2564,
-      "sha256": "3a1a03209dc25ec002357670b9a64dd4df3e15cec3fac586c1e1befd54b2f64b"
+      "size": 3302,
+      "sha256": "066240111888d63f97bac52f79e2696b84f4034d84bc571c661b8ae11998d8b6"
+    },
+    "../junko_usb_bd.bit": {
+      "size": 4045671,
+      "sha256": "e50a917089f82bf2a50a2c707156929fedb38bb0f0fe633e99f8f182658429a7"
+    },
+    "junko.dtb": {
+      "size": 17981,
+      "sha256": "69eaada4f9dde5d4f66ce3db5fb7547e0fb0558fb99e9b30760e5b9f1ad13431"
+    },
+    "junko_textures.bin": {
+      "size": 327680,
+      "sha256": "d30f4904e17db99fd59dd2344616bb4aaca8592aa9f3064299636e36e0928833"
     }
   },
-  "validation": "offline validated; physical USB/DDR/Linux boot requires board test"
+  "validation": "Release files checked against Junko SD boot partitions (local music excluded)."
 }

@@ -67,6 +67,7 @@ if {[get_property SLACK [get_timing_paths -delay_type max -max_paths 1]] < 0} {e
 if {[get_property SLACK [get_timing_paths -delay_type min -max_paths 1]] < 0} {error "Hold timing not met; bitstream not released"}
 write_checkpoint -force $base/usb_routed.dcp
 write_bitstream -force $base/junko_usb_bd.bit
+file copy -force $base/junko_usb_bd.bit $base/touhou_usb_keyboard.bit
 write_hwdef -force -file $base/usb_host_control/usb.hwdef
 write_sysdef -force -hwdef $base/usb_host_control/usb.hwdef -bitfile $base/junko_usb_bd.bit -file $base/usb_host_control/usb.hdf
 file copy -force $base/FPGA_project.srcs/sources_1/bd/uart_ps/ip/uart_ps_ps7_0/ps7_init.tcl $base/usb_host_control/ps7_init.tcl

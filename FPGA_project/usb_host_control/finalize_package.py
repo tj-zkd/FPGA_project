@@ -44,7 +44,7 @@ def main():
     assert cpio['usr/bin/touhou-usb-keyboard'][1]==(B/'touhou-usb-keyboard').read_bytes()
     elf(B/'touhou-usb-keyboard');elf(B/'boot_linux.elf',0x01000000)
     manifest=json.loads((B/'boot_manifest.json').read_text())
-    for name in ['../touhou_usb_keyboard.bit','ps7_init.tcl','boot_linux.elf','start_usb_keyboard.tcl']:
+    for name in ['../junko_usb_bd.bit','../touhou_usb_keyboard.bit','junko.dtb','junko_textures.bin','zImage','system.dtb','keyboard_initramfs.cpio.gz','touhou-usb-keyboard','ps7_init.tcl','boot_linux.elf','start_usb_keyboard.tcl']:
         p=B/name;manifest['files'][name]={'size':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
     manifest['validation']='offline validated; physical USB/DDR/Linux boot requires board test'
     (B/'boot_manifest.json').write_text(json.dumps(manifest,indent=2))
