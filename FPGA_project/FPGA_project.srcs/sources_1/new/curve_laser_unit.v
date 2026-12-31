@@ -3,6 +3,7 @@
 // One curve-laser trajectory, renderer and collision detector. The caller
 // owns emission timing and can clear the unit when the phase changes.
 module curve_laser_unit (
+    input trig_wr,input [12:0] trig_addr,input [31:0] trig_value,
     input wire clk, reset_n, clear, start, frame_pulse,
     input wire signed [19:0] start_x, start_y,
     input wire signed [15:0] start_angle,
@@ -36,7 +37,7 @@ module curve_laser_unit (
         end
     end
 
-    angle_lut u_lookup (
+    angle_lut u_lookup(.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),
         .aclk(clk), .s_axis_phase_tvalid(1'b1),
         .s_axis_phase_tdata(lookup_angle), .m_axis_dout_tdata({lookup_sin, lookup_cos})
     );

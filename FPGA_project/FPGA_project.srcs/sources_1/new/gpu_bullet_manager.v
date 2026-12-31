@@ -7,7 +7,8 @@ module gpu_bullet_manager #(
     parameter signed [17:0] ACCEL_X = 0,
     parameter signed [17:0] ACCEL_Y = 0,
     parameter [7:0] ACCEL_FRAMES = 0
-)(
+)(output wire shot_written,
+    input trig_wr,input [12:0] trig_addr,input [31:0] trig_value,
     input            i_clk_25M,     // 统一的 25.175MHz 像素时钟
     input            i_rst_n,
     input            i_clear,       // 新一局开始时清空子弹状态与 VRAM
@@ -22,7 +23,7 @@ module gpu_bullet_manager #(
 
     // 弹幕控制输入
     input            i_fire_en,      // 游戏中/Boss 存活时保持为 1，弹幕节奏由本模块内部计时
-    input      [2:0] i_pattern_phase,
+    input [1:0] fairy_alive, input [2:0] i_pattern_phase,
     input      [9:0] i_boss_x, i_boss_y,
     input signed [15:0] i_vx_raw, i_vy_raw,
     input [5:0] i_card2_scatter_valid,
@@ -46,7 +47,7 @@ module gpu_bullet_manager #(
     // The shared renderer clears its back buffer before requesting a frame.
     // No erase pass or writes to the live scan buffer.
     localparam S_IDLE=0, S_SPAWN=1, S_UPDATE=3, S_DRAW=4,
-               S_FETCH=6, S_READ=7, S_CHECK=8, S_MOVE_POS=9, S_MOVE_DIR=10, S_CARD2_PREP=11;
+               S_FETCH=6, S_READ=7, S_CHECK=8, S_MOVE_POS=9, S_MOVE_DIR=10, S_CARD2_PREP=11, S_FAIRY_AIM=12;
     reg [3:0] state;
     // Retain the legacy pins for standalone simulation clients.
     assign o_bullet_draw=1'b0;
@@ -156,20 +157,44 @@ module gpu_bullet_manager #(
     localparam [255:0] BOSS1_SPRITE_HIGHLIGHT=256'h00000000008007e01ff01ff83ff83ffc3ffc3ff83ff81ff00fe001c000000000;
     localparam [255:0] BLUE_ORB_MASK=256'h07e01ff83ffc7ffe7ffeffffffffffffffffffffffff7ffe7ffe3ffc1ff807e0;
     localparam [255:0] BLUE_ORB_HIGHLIGHT=256'h00000000000001c007e00ff01ff81ff81ff81ff01ff007e00380000000000000;
-    wire large_stamp = i_pattern_phase == 3'd1 || i_pattern_phase == 3'd3 || i_pattern_phase == 3'd4 || i_pattern_phase == 3'd5;
+    wire large_stamp = i_pattern_phase==0 || i_pattern_phase == 3'd1 || i_pattern_phase == 3'd3 || i_pattern_phase == 3'd4 || i_pattern_phase == 3'd5;
     wire [3:0] stamp_dx = large_stamp ? px_cnt[3:0] : {2'b0,px_cnt[1:0]};
     wire [3:0] stamp_dy = large_stamp ? px_cnt[7:4] : {2'b0,px_cnt[3:2]};
     wire signed [15:0] stamp_origin = large_stamp ? 16'sd8 : 16'sd0;
     wire signed [15:0] px_x = rel_x + $signed({12'b0,stamp_dx}) - stamp_origin;
     wire signed [15:0] px_y = rel_y + $signed({12'b0,stamp_dy}) - stamp_origin;
-    wire stamp_visible = i_pattern_phase == 3'd1 ? BOSS1_SPRITE_MASK[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_MASK[px_cnt] : (i_pattern_phase == 3'd3 || i_pattern_phase == 3'd5) ? BLUE_ORB_MASK[px_cnt] : 1'b1;
+    // Phase 0 integrates Cartesian velocity directly. Its unused direction word
+    // stores the sprite type and orientation for the lifetime of each shot.
+    function [4:0] rice_sector(input signed [17:0] vx,vy);
+     reg [17:0] ax,ay,minor;
+     reg [4:0] step,octant,quadrant;
+     begin
+      ax=vx<0 ? -vx : vx;ay=vy<0 ? -vy : vy;
+      minor=ax<ay ? ax : ay;
+      // Q13 minor component of 4 px/frame at half-bin boundaries.
+      step=minor<3212 ? 0 : minor<9512 ? 1 : minor<15447 ? 2 : minor<20788 ? 3 : 4;
+      octant=ax>ay ? 8-step : step;
+      quadrant=vy>0 ? 16-octant : octant;
+      rice_sector=vx<0 ? -quadrant : quadrant;
+     end
+    endfunction
+    (* rom_style="block" *) reg [2:0] rice_tex[0:8191];
+    initial $readmemh("game_assets/rice.mem",rice_tex);
+    wire rice=i_pattern_phase==0 && b_dir_x[5];
+    // All 32 rotations have transparent corners. Pre-read the next texel
+    // during the current draw cycle to preserve the original stamp timing.
+    reg [2:0] rice_q;
+    wire [7:0] next_pixel=px_cnt+1'b1;
+    always @(posedge i_clk_25M)rice_q<=rice_tex[{b_dir_x[4:0],next_pixel}];
+    wire [2:0] grain=px_cnt==0 ? 0 : rice_q;
+    wire stamp_visible = rice ? (grain!=0) : i_pattern_phase == 3'd1 ? BOSS1_SPRITE_MASK[px_cnt] : i_pattern_phase == 3'd4 ? CARD2_SPRITE_MASK[px_cnt] : (i_pattern_phase==0 || i_pattern_phase == 3'd3 || i_pattern_phase == 3'd5) ? BLUE_ORB_MASK[px_cnt] : 1'b1;
     wire px_valid = (px_x >= 0 && px_x < 384 && px_y >= 0 && px_y < 448);
     // Coverage is clipped to the original masks. Preserve per-phase highlights.
     assign o_render_idle = state == S_IDLE && i_pattern_phase == r_phase && !i_clear;
     assign o_stamp_valid = state == S_DRAW && large_stamp && b_act[ptr] && px_valid && stamp_visible;
     assign o_stamp_x=px_x[8:0];
     assign o_stamp_y=px_y[8:0];
-    assign o_stamp_highlight=i_pattern_phase==1 ? BOSS1_SPRITE_HIGHLIGHT[px_cnt] :
+    assign o_stamp_highlight=rice ? grain>=5 : i_pattern_phase==1 ? BOSS1_SPRITE_HIGHLIGHT[px_cnt] :
                              i_pattern_phase==4 ? CARD2_SPRITE_HIGHLIGHT[px_cnt] : BLUE_ORB_HIGHLIGHT[px_cnt];
     // Seven tones within a 16x16 sprite. A precomputed distance map keeps
     // multipliers off the stamp path. Index zero is reserved for transparency.
@@ -198,7 +223,7 @@ module gpu_bullet_manager #(
       end
     endfunction
     wire [2:0] tone=radial_tone(px_cnt);
-    assign o_stamp_shade=o_stamp_highlight ? (tone<5 ? 3'd5 : tone) : (tone>4 ? 3'd4 : tone);
+    assign o_stamp_shade=rice ? grain : o_stamp_highlight ? (tone<5 ? 3'd5 : tone) : (tone>4 ? 3'd4 : tone);
     wire [17:0] px_addr = px_y[8:0] * 10'd384 + px_x[8:0];
 
     wire signed [15:0] px = {6'b0, i_player_x};
@@ -206,8 +231,12 @@ module gpu_bullet_manager #(
 
     wire signed [19:0] boss_fx = $signed({1'b0, i_boss_x, 6'b0});
     wire signed [19:0] boss_fy = $signed({1'b0, i_boss_y, 6'b0});
-    wire signed [15:0] aim_dx = ($signed({6'b0, i_player_x}) + 16'sd14) - $signed({6'b0, i_boss_x});
-    wire signed [15:0] aim_dy = ($signed({6'b0, i_player_y}) + 16'sd23) - $signed({6'b0, i_boss_y});
+    // Lock onto the player's focus point on each five-way volley.
+    wire fairy_aim=i_pattern_phase==0 && (pattern_timer==23 || pattern_timer==29 || pattern_timer==53 || pattern_timer==59);
+    wire [9:0] aim_origin_x=fairy_aim ? (pattern_timer<30 ? 128 : 320) : i_boss_x;
+    wire [9:0] aim_origin_y=fairy_aim ? 112 : i_boss_y;
+    wire signed [15:0] aim_dx = ($signed({6'b0, i_player_x}) + 16'sd14) - $signed({6'b0, aim_origin_x});
+    wire signed [15:0] aim_dy = ($signed({6'b0, i_player_y}) + 16'sd23) - $signed({6'b0, aim_origin_y});
 
     // ==========================================
     // 瞄准向量归一化流水线 (后台多周期, 每帧算一次)
@@ -668,6 +697,9 @@ module gpu_bullet_manager #(
         w_spawn_count = 5'd0;
         if (i_fire_en) begin
             case (i_pattern_phase)
+                0: if((pattern_timer==20 && fairy_alive[0]) || (pattern_timer==50 && fairy_alive[1])) w_spawn_count=20;
+                   // Left owns aimed fire until defeated. The two ring timers are independent.
+                   else if(fairy_aim && (pattern_timer<30 ? fairy_alive[0] : (!fairy_alive[0] && fairy_alive[1]))) w_spawn_count=5;
                 // Boss1 Easy: 96 bullets every 180 frames, after 60 frames.
                 3'd1: begin
                     if (pattern_timer == 9'd60) w_spawn_count = 8'd96;
@@ -707,357 +739,26 @@ module gpu_bullet_manager #(
         end
     end
 
-    // Q14 unit directions for the even-count symmetric fan in Boss2_at.
-    function signed [16:0] boss2_dir_x;
-        input [7:0] idx;
-        begin
-            case (idx)
-                8'd0: boss2_dir_x = 17'sd455;
-                8'd1: boss2_dir_x = -17'sd455;
-                8'd2: boss2_dir_x = 17'sd1365;
-                8'd3: boss2_dir_x = -17'sd1365;
-                8'd4: boss2_dir_x = 17'sd2270;
-                8'd5: boss2_dir_x = -17'sd2270;
-                8'd6: boss2_dir_x = 17'sd3168;
-                8'd7: boss2_dir_x = -17'sd3168;
-                8'd8: boss2_dir_x = 17'sd4057;
-                8'd9: boss2_dir_x = -17'sd4057;
-                8'd10: boss2_dir_x = 17'sd4933;
-                8'd11: boss2_dir_x = -17'sd4933;
-                8'd12: boss2_dir_x = 17'sd5793;
-                8'd13: boss2_dir_x = -17'sd5793;
-                8'd14: boss2_dir_x = 17'sd6636;
-                8'd15: boss2_dir_x = -17'sd6636;
-                8'd16: boss2_dir_x = 17'sd7458;
-                8'd17: boss2_dir_x = -17'sd7458;
-                8'd18: boss2_dir_x = 17'sd8258;
-                8'd19: boss2_dir_x = -17'sd8258;
-                8'd20: boss2_dir_x = 17'sd9031;
-                8'd21: boss2_dir_x = -17'sd9031;
-                8'd22: boss2_dir_x = 17'sd9777;
-                8'd23: boss2_dir_x = -17'sd9777;
-                8'd24: boss2_dir_x = 17'sd10493;
-                8'd25: boss2_dir_x = -17'sd10493;
-                8'd26: boss2_dir_x = 17'sd11176;
-                8'd27: boss2_dir_x = -17'sd11176;
-                8'd28: boss2_dir_x = 17'sd11824;
-                8'd29: boss2_dir_x = -17'sd11824;
-                8'd30: boss2_dir_x = 17'sd12436;
-                8'd31: boss2_dir_x = -17'sd12436;
-                8'd32: boss2_dir_x = 17'sd13010;
-                8'd33: boss2_dir_x = -17'sd13010;
-                8'd34: boss2_dir_x = 17'sd13543;
-                8'd35: boss2_dir_x = -17'sd13543;
-                8'd36: boss2_dir_x = 17'sd14035;
-                8'd37: boss2_dir_x = -17'sd14035;
-                8'd38: boss2_dir_x = 17'sd14483;
-                8'd39: boss2_dir_x = -17'sd14483;
-                8'd40: boss2_dir_x = 17'sd14886;
-                8'd41: boss2_dir_x = -17'sd14886;
-                8'd42: boss2_dir_x = 17'sd15243;
-                8'd43: boss2_dir_x = -17'sd15243;
-                8'd44: boss2_dir_x = 17'sd15554;
-                8'd45: boss2_dir_x = -17'sd15554;
-                8'd46: boss2_dir_x = 17'sd15816;
-                8'd47: boss2_dir_x = -17'sd15816;
-                8'd48: boss2_dir_x = 17'sd16029;
-                8'd49: boss2_dir_x = -17'sd16029;
-                8'd50: boss2_dir_x = 17'sd16193;
-                8'd51: boss2_dir_x = -17'sd16193;
-                8'd52: boss2_dir_x = 17'sd16306;
-                8'd53: boss2_dir_x = -17'sd16306;
-                8'd54: boss2_dir_x = 17'sd16370;
-                8'd55: boss2_dir_x = -17'sd16370;
-                8'd56: boss2_dir_x = 17'sd16382;
-                8'd57: boss2_dir_x = -17'sd16382;
-                8'd58: boss2_dir_x = 17'sd16344;
-                8'd59: boss2_dir_x = -17'sd16344;
-                8'd60: boss2_dir_x = 17'sd16256;
-                8'd61: boss2_dir_x = -17'sd16256;
-                8'd62: boss2_dir_x = 17'sd16117;
-                8'd63: boss2_dir_x = -17'sd16117;
-                8'd64: boss2_dir_x = 17'sd15929;
-                8'd65: boss2_dir_x = -17'sd15929;
-                8'd66: boss2_dir_x = 17'sd15691;
-                8'd67: boss2_dir_x = -17'sd15691;
-                8'd68: boss2_dir_x = 17'sd15405;
-                8'd69: boss2_dir_x = -17'sd15405;
-                8'd70: boss2_dir_x = 17'sd15071;
-                8'd71: boss2_dir_x = -17'sd15071;
-                8'd72: boss2_dir_x = 17'sd14690;
-                8'd73: boss2_dir_x = -17'sd14690;
-                8'd74: boss2_dir_x = 17'sd14264;
-                8'd75: boss2_dir_x = -17'sd14264;
-                8'd76: boss2_dir_x = 17'sd13794;
-                8'd77: boss2_dir_x = -17'sd13794;
-                8'd78: boss2_dir_x = 17'sd13282;
-                8'd79: boss2_dir_x = -17'sd13282;
-                8'd80: boss2_dir_x = 17'sd12728;
-                8'd81: boss2_dir_x = -17'sd12728;
-                8'd82: boss2_dir_x = 17'sd12135;
-                8'd83: boss2_dir_x = -17'sd12135;
-                8'd84: boss2_dir_x = 17'sd11504;
-                8'd85: boss2_dir_x = -17'sd11504;
-                8'd86: boss2_dir_x = 17'sd10838;
-                8'd87: boss2_dir_x = -17'sd10838;
-                8'd88: boss2_dir_x = 17'sd10139;
-                8'd89: boss2_dir_x = -17'sd10139;
-                8'd90: boss2_dir_x = 17'sd9408;
-                8'd91: boss2_dir_x = -17'sd9408;
-                8'd92: boss2_dir_x = 17'sd8648;
-                8'd93: boss2_dir_x = -17'sd8648;
-                8'd94: boss2_dir_x = 17'sd7861;
-                8'd95: boss2_dir_x = -17'sd7861;
-                8'd96: boss2_dir_x = 17'sd7050;
-                8'd97: boss2_dir_x = -17'sd7050;
-                8'd98: boss2_dir_x = 17'sd6217;
-                8'd99: boss2_dir_x = -17'sd6217;
-                8'd100: boss2_dir_x = 17'sd5365;
-                8'd101: boss2_dir_x = -17'sd5365;
-                8'd102: boss2_dir_x = 17'sd4497;
-                8'd103: boss2_dir_x = -17'sd4497;
-                8'd104: boss2_dir_x = 17'sd3614;
-                8'd105: boss2_dir_x = -17'sd3614;
-                8'd106: boss2_dir_x = 17'sd2720;
-                8'd107: boss2_dir_x = -17'sd2720;
-                default: boss2_dir_x = 0;
-            endcase
-        end
-    endfunction
-    function signed [16:0] boss2_dir_y;
-        input [7:0] idx;
-        begin
-            case (idx)
-                8'd0: boss2_dir_y = -17'sd16378;
-                8'd1: boss2_dir_y = -17'sd16378;
-                8'd2: boss2_dir_y = -17'sd16327;
-                8'd3: boss2_dir_y = -17'sd16327;
-                8'd4: boss2_dir_y = -17'sd16226;
-                8'd5: boss2_dir_y = -17'sd16226;
-                8'd6: boss2_dir_y = -17'sd16075;
-                8'd7: boss2_dir_y = -17'sd16075;
-                8'd8: boss2_dir_y = -17'sd15874;
-                8'd9: boss2_dir_y = -17'sd15874;
-                8'd10: boss2_dir_y = -17'sd15624;
-                8'd11: boss2_dir_y = -17'sd15624;
-                8'd12: boss2_dir_y = -17'sd15326;
-                8'd13: boss2_dir_y = -17'sd15326;
-                8'd14: boss2_dir_y = -17'sd14980;
-                8'd15: boss2_dir_y = -17'sd14980;
-                8'd16: boss2_dir_y = -17'sd14588;
-                8'd17: boss2_dir_y = -17'sd14588;
-                8'd18: boss2_dir_y = -17'sd14151;
-                8'd19: boss2_dir_y = -17'sd14151;
-                8'd20: boss2_dir_y = -17'sd13670;
-                8'd21: boss2_dir_y = -17'sd13670;
-                8'd22: boss2_dir_y = -17'sd13147;
-                8'd23: boss2_dir_y = -17'sd13147;
-                8'd24: boss2_dir_y = -17'sd12583;
-                8'd25: boss2_dir_y = -17'sd12583;
-                8'd26: boss2_dir_y = -17'sd11981;
-                8'd27: boss2_dir_y = -17'sd11981;
-                8'd28: boss2_dir_y = -17'sd11341;
-                8'd29: boss2_dir_y = -17'sd11341;
-                8'd30: boss2_dir_y = -17'sd10667;
-                8'd31: boss2_dir_y = -17'sd10667;
-                8'd32: boss2_dir_y = -17'sd9959;
-                8'd33: boss2_dir_y = -17'sd9959;
-                8'd34: boss2_dir_y = -17'sd9220;
-                8'd35: boss2_dir_y = -17'sd9220;
-                8'd36: boss2_dir_y = -17'sd8454;
-                8'd37: boss2_dir_y = -17'sd8454;
-                8'd38: boss2_dir_y = -17'sd7661;
-                8'd39: boss2_dir_y = -17'sd7661;
-                8'd40: boss2_dir_y = -17'sd6844;
-                8'd41: boss2_dir_y = -17'sd6844;
-                8'd42: boss2_dir_y = -17'sd6006;
-                8'd43: boss2_dir_y = -17'sd6006;
-                8'd44: boss2_dir_y = -17'sd5149;
-                8'd45: boss2_dir_y = -17'sd5149;
-                8'd46: boss2_dir_y = -17'sd4277;
-                8'd47: boss2_dir_y = -17'sd4277;
-                8'd48: boss2_dir_y = -17'sd3392;
-                8'd49: boss2_dir_y = -17'sd3392;
-                8'd50: boss2_dir_y = -17'sd2496;
-                8'd51: boss2_dir_y = -17'sd2496;
-                8'd52: boss2_dir_y = -17'sd1592;
-                8'd53: boss2_dir_y = -17'sd1592;
-                8'd54: boss2_dir_y = -17'sd683;
-                8'd55: boss2_dir_y = -17'sd683;
-                8'd56: boss2_dir_y = 17'sd228;
-                8'd57: boss2_dir_y = 17'sd228;
-                8'd58: boss2_dir_y = 17'sd1138;
-                8'd59: boss2_dir_y = 17'sd1138;
-                8'd60: boss2_dir_y = 17'sd2044;
-                8'd61: boss2_dir_y = 17'sd2044;
-                8'd62: boss2_dir_y = 17'sd2945;
-                8'd63: boss2_dir_y = 17'sd2945;
-                8'd64: boss2_dir_y = 17'sd3836;
-                8'd65: boss2_dir_y = 17'sd3836;
-                8'd66: boss2_dir_y = 17'sd4715;
-                8'd67: boss2_dir_y = 17'sd4715;
-                8'd68: boss2_dir_y = 17'sd5580;
-                8'd69: boss2_dir_y = 17'sd5580;
-                8'd70: boss2_dir_y = 17'sd6427;
-                8'd71: boss2_dir_y = 17'sd6427;
-                8'd72: boss2_dir_y = 17'sd7255;
-                8'd73: boss2_dir_y = 17'sd7255;
-                8'd74: boss2_dir_y = 17'sd8060;
-                8'd75: boss2_dir_y = 17'sd8060;
-                8'd76: boss2_dir_y = 17'sd8840;
-                8'd77: boss2_dir_y = 17'sd8840;
-                8'd78: boss2_dir_y = 17'sd9593;
-                8'd79: boss2_dir_y = 17'sd9593;
-                8'd80: boss2_dir_y = 17'sd10317;
-                8'd81: boss2_dir_y = 17'sd10317;
-                8'd82: boss2_dir_y = 17'sd11008;
-                8'd83: boss2_dir_y = 17'sd11008;
-                8'd84: boss2_dir_y = 17'sd11665;
-                8'd85: boss2_dir_y = 17'sd11665;
-                8'd86: boss2_dir_y = 17'sd12287;
-                8'd87: boss2_dir_y = 17'sd12287;
-                8'd88: boss2_dir_y = 17'sd12870;
-                8'd89: boss2_dir_y = 17'sd12870;
-                8'd90: boss2_dir_y = 17'sd13414;
-                8'd91: boss2_dir_y = 17'sd13414;
-                8'd92: boss2_dir_y = 17'sd13916;
-                8'd93: boss2_dir_y = 17'sd13916;
-                8'd94: boss2_dir_y = 17'sd14375;
-                8'd95: boss2_dir_y = 17'sd14375;
-                8'd96: boss2_dir_y = 17'sd14790;
-                8'd97: boss2_dir_y = 17'sd14790;
-                8'd98: boss2_dir_y = 17'sd15159;
-                8'd99: boss2_dir_y = 17'sd15159;
-                8'd100: boss2_dir_y = 17'sd15481;
-                8'd101: boss2_dir_y = 17'sd15481;
-                8'd102: boss2_dir_y = 17'sd15755;
-                8'd103: boss2_dir_y = 17'sd15755;
-                8'd104: boss2_dir_y = 17'sd15980;
-                8'd105: boss2_dir_y = 17'sd15980;
-                8'd106: boss2_dir_y = 17'sd16157;
-                8'd107: boss2_dir_y = 17'sd16157;
-                default: boss2_dir_y = 0;
-            endcase
-        end
-    endfunction
-    wire signed [16:0] boss2_x = boss2_dir_x(spawn_idx);
-    wire signed [16:0] boss2_y = boss2_dir_y(spawn_idx);
-    wire signed [35:0] turn_x_product = $signed(b_dir_x) * 36'sd16382 +
-        (b_turn_reverse[ptr] ? 1 : -1) * $signed(b_dir_y) * 36'sd286;
-    wire signed [35:0] turn_y_product = $signed(b_dir_y) * 36'sd16382 +
-        (b_turn_reverse[ptr] ? -1 : 1) * $signed(b_dir_x) * 36'sd286;
+    // Runtime-generated Q14 direction pairs, loaded only during IP priming.
+    (* ram_style="distributed" *) reg [31:0] ring96[0:95],fan108[0:107],ring100[0:99];
+    reg signed [16:0] turn_cos,turn_sin;
+    always @(posedge i_clk_25M) if(trig_wr)begin
+      if(trig_addr>=5120 && trig_addr<5216) ring96[trig_addr-5120]<=trig_value;
+      if(trig_addr>=5216 && trig_addr<5324) fan108[trig_addr-5216]<=trig_value;
+      if(trig_addr>=5324 && trig_addr<5424) ring100[trig_addr-5324]<=trig_value;
+      if(trig_addr==5424)begin turn_cos<=$signed(trig_value[15:0]);turn_sin<=$signed(trig_value[31:16]);end
+    end
+    wire [31:0] pair2=spawn_idx<108 ? fan108[spawn_idx[6:0]] : 0;
+    wire signed [16:0] boss2_x=$signed(pair2[15:0]),boss2_y=$signed(pair2[31:16]);
+    wire signed [35:0] turn_x_product = $signed(b_dir_x) * $signed(turn_cos) +
+        (b_turn_reverse[ptr] ? 1 : -1) * $signed(b_dir_y) * $signed(turn_sin);
+    wire signed [35:0] turn_y_product = $signed(b_dir_y) * $signed(turn_cos) +
+        (b_turn_reverse[ptr] ? -1 : 1) * $signed(b_dir_x) * $signed(turn_sin);
     wire signed [33:0] boss2_velocity_x = $signed(b_dir_x) * $signed({1'b0, b_speed});
     wire signed [33:0] boss2_velocity_y = $signed(b_dir_y) * $signed({1'b0, b_speed});
     // 100 angles represent half of the spacing of a 50-bullet ring.
-    function signed [17:0] boss3_cos;
-        input [6:0] angle;
-        begin
-            case (angle)
-                7'd0: boss3_cos = 18'sd16384;
-                7'd1: boss3_cos = 18'sd16352;
-                7'd2: boss3_cos = 18'sd16255;
-                7'd3: boss3_cos = 18'sd16094;
-                7'd4: boss3_cos = 18'sd15869;
-                7'd5: boss3_cos = 18'sd15582;
-                7'd6: boss3_cos = 18'sd15233;
-                7'd7: boss3_cos = 18'sd14825;
-                7'd8: boss3_cos = 18'sd14357;
-                7'd9: boss3_cos = 18'sd13833;
-                7'd10: boss3_cos = 18'sd13255;
-                7'd11: boss3_cos = 18'sd12624;
-                7'd12: boss3_cos = 18'sd11943;
-                7'd13: boss3_cos = 18'sd11216;
-                7'd14: boss3_cos = 18'sd10444;
-                7'd15: boss3_cos = 18'sd9630;
-                7'd16: boss3_cos = 18'sd8779;
-                7'd17: boss3_cos = 18'sd7893;
-                7'd18: boss3_cos = 18'sd6976;
-                7'd19: boss3_cos = 18'sd6031;
-                7'd20: boss3_cos = 18'sd5063;
-                7'd21: boss3_cos = 18'sd4075;
-                7'd22: boss3_cos = 18'sd3070;
-                7'd23: boss3_cos = 18'sd2053;
-                7'd24: boss3_cos = 18'sd1029;
-                7'd25: boss3_cos = 18'sd0;
-                7'd26: boss3_cos = -18'sd1029;
-                7'd27: boss3_cos = -18'sd2053;
-                7'd28: boss3_cos = -18'sd3070;
-                7'd29: boss3_cos = -18'sd4075;
-                7'd30: boss3_cos = -18'sd5063;
-                7'd31: boss3_cos = -18'sd6031;
-                7'd32: boss3_cos = -18'sd6976;
-                7'd33: boss3_cos = -18'sd7893;
-                7'd34: boss3_cos = -18'sd8779;
-                7'd35: boss3_cos = -18'sd9630;
-                7'd36: boss3_cos = -18'sd10444;
-                7'd37: boss3_cos = -18'sd11216;
-                7'd38: boss3_cos = -18'sd11943;
-                7'd39: boss3_cos = -18'sd12624;
-                7'd40: boss3_cos = -18'sd13255;
-                7'd41: boss3_cos = -18'sd13833;
-                7'd42: boss3_cos = -18'sd14357;
-                7'd43: boss3_cos = -18'sd14825;
-                7'd44: boss3_cos = -18'sd15233;
-                7'd45: boss3_cos = -18'sd15582;
-                7'd46: boss3_cos = -18'sd15869;
-                7'd47: boss3_cos = -18'sd16094;
-                7'd48: boss3_cos = -18'sd16255;
-                7'd49: boss3_cos = -18'sd16352;
-                7'd50: boss3_cos = -18'sd16384;
-                7'd51: boss3_cos = -18'sd16352;
-                7'd52: boss3_cos = -18'sd16255;
-                7'd53: boss3_cos = -18'sd16094;
-                7'd54: boss3_cos = -18'sd15869;
-                7'd55: boss3_cos = -18'sd15582;
-                7'd56: boss3_cos = -18'sd15233;
-                7'd57: boss3_cos = -18'sd14825;
-                7'd58: boss3_cos = -18'sd14357;
-                7'd59: boss3_cos = -18'sd13833;
-                7'd60: boss3_cos = -18'sd13255;
-                7'd61: boss3_cos = -18'sd12624;
-                7'd62: boss3_cos = -18'sd11943;
-                7'd63: boss3_cos = -18'sd11216;
-                7'd64: boss3_cos = -18'sd10444;
-                7'd65: boss3_cos = -18'sd9630;
-                7'd66: boss3_cos = -18'sd8779;
-                7'd67: boss3_cos = -18'sd7893;
-                7'd68: boss3_cos = -18'sd6976;
-                7'd69: boss3_cos = -18'sd6031;
-                7'd70: boss3_cos = -18'sd5063;
-                7'd71: boss3_cos = -18'sd4075;
-                7'd72: boss3_cos = -18'sd3070;
-                7'd73: boss3_cos = -18'sd2053;
-                7'd74: boss3_cos = -18'sd1029;
-                7'd75: boss3_cos = 18'sd0;
-                7'd76: boss3_cos = 18'sd1029;
-                7'd77: boss3_cos = 18'sd2053;
-                7'd78: boss3_cos = 18'sd3070;
-                7'd79: boss3_cos = 18'sd4075;
-                7'd80: boss3_cos = 18'sd5063;
-                7'd81: boss3_cos = 18'sd6031;
-                7'd82: boss3_cos = 18'sd6976;
-                7'd83: boss3_cos = 18'sd7893;
-                7'd84: boss3_cos = 18'sd8779;
-                7'd85: boss3_cos = 18'sd9630;
-                7'd86: boss3_cos = 18'sd10444;
-                7'd87: boss3_cos = 18'sd11216;
-                7'd88: boss3_cos = 18'sd11943;
-                7'd89: boss3_cos = 18'sd12624;
-                7'd90: boss3_cos = 18'sd13255;
-                7'd91: boss3_cos = 18'sd13833;
-                7'd92: boss3_cos = 18'sd14357;
-                7'd93: boss3_cos = 18'sd14825;
-                7'd94: boss3_cos = 18'sd15233;
-                7'd95: boss3_cos = 18'sd15582;
-                7'd96: boss3_cos = 18'sd15869;
-                7'd97: boss3_cos = 18'sd16094;
-                7'd98: boss3_cos = 18'sd16255;
-                7'd99: boss3_cos = 18'sd16352;
-                default: boss3_cos = 0;
-            endcase
-        end
-    endfunction
-    wire [8:0] boss3_sum = boss3_spawn_angle + {spawn_idx, 1'b0};
+    wire [8:0] fairy_angle=spawn_idx*5+{spawn_wave[3:0],1'b0};
+    wire [8:0] boss3_sum = i_pattern_phase==0 ? fairy_angle : boss3_spawn_angle + {spawn_idx, 1'b0};
     wire [6:0] boss3_index = boss3_sum >= 200 ? boss3_sum - 200 :
                              boss3_sum >= 100 ? boss3_sum - 100 : boss3_sum;
     wire [7:0] boss3_y_index_sum = boss3_index + 8'd75;
@@ -1068,119 +769,16 @@ module gpu_bullet_manager #(
     wire signed [9:0] card2_angle_raw = $signed({1'b0,card2_base}) + $signed({1'b0,card2_rand_scaled[37:32]}) - 10'sd25;
     wire [6:0] card2_angle = card2_angle_raw < 0 ? card2_angle_raw + 100 :
                               card2_angle_raw >= 100 ? card2_angle_raw - 100 : card2_angle_raw;
-    wire [7:0] card2_sin_raw = card2_angle + 8'd75;
-    wire [6:0] card2_sin_index = card2_sin_raw >= 100 ? card2_sin_raw - 100 : card2_sin_raw;
-    // Exact 96-way Easy ring, Q14; phase starts pointing down.
-    function signed [16:0] boss1_cos;
-        input [6:0] idx;
-        begin
-            case (idx)
-                7'd0: boss1_cos=17'sd16384;
-                7'd1: boss1_cos=17'sd16349;
-                7'd2: boss1_cos=17'sd16244;
-                7'd3: boss1_cos=17'sd16069;
-                7'd4: boss1_cos=17'sd15826;
-                7'd5: boss1_cos=17'sd15515;
-                7'd6: boss1_cos=17'sd15137;
-                7'd7: boss1_cos=17'sd14694;
-                7'd8: boss1_cos=17'sd14189;
-                7'd9: boss1_cos=17'sd13623;
-                7'd10: boss1_cos=17'sd12998;
-                7'd11: boss1_cos=17'sd12318;
-                7'd12: boss1_cos=17'sd11585;
-                7'd13: boss1_cos=17'sd10803;
-                7'd14: boss1_cos=17'sd9974;
-                7'd15: boss1_cos=17'sd9102;
-                7'd16: boss1_cos=17'sd8192;
-                7'd17: boss1_cos=17'sd7246;
-                7'd18: boss1_cos=17'sd6270;
-                7'd19: boss1_cos=17'sd5266;
-                7'd20: boss1_cos=17'sd4240;
-                7'd21: boss1_cos=17'sd3196;
-                7'd22: boss1_cos=17'sd2139;
-                7'd23: boss1_cos=17'sd1072;
-                7'd24: boss1_cos=17'sd0;
-                7'd25: boss1_cos=-17'sd1072;
-                7'd26: boss1_cos=-17'sd2139;
-                7'd27: boss1_cos=-17'sd3196;
-                7'd28: boss1_cos=-17'sd4240;
-                7'd29: boss1_cos=-17'sd5266;
-                7'd30: boss1_cos=-17'sd6270;
-                7'd31: boss1_cos=-17'sd7246;
-                7'd32: boss1_cos=-17'sd8192;
-                7'd33: boss1_cos=-17'sd9102;
-                7'd34: boss1_cos=-17'sd9974;
-                7'd35: boss1_cos=-17'sd10803;
-                7'd36: boss1_cos=-17'sd11585;
-                7'd37: boss1_cos=-17'sd12318;
-                7'd38: boss1_cos=-17'sd12998;
-                7'd39: boss1_cos=-17'sd13623;
-                7'd40: boss1_cos=-17'sd14189;
-                7'd41: boss1_cos=-17'sd14694;
-                7'd42: boss1_cos=-17'sd15137;
-                7'd43: boss1_cos=-17'sd15515;
-                7'd44: boss1_cos=-17'sd15826;
-                7'd45: boss1_cos=-17'sd16069;
-                7'd46: boss1_cos=-17'sd16244;
-                7'd47: boss1_cos=-17'sd16349;
-                7'd48: boss1_cos=-17'sd16384;
-                7'd49: boss1_cos=-17'sd16349;
-                7'd50: boss1_cos=-17'sd16244;
-                7'd51: boss1_cos=-17'sd16069;
-                7'd52: boss1_cos=-17'sd15826;
-                7'd53: boss1_cos=-17'sd15515;
-                7'd54: boss1_cos=-17'sd15137;
-                7'd55: boss1_cos=-17'sd14694;
-                7'd56: boss1_cos=-17'sd14189;
-                7'd57: boss1_cos=-17'sd13623;
-                7'd58: boss1_cos=-17'sd12998;
-                7'd59: boss1_cos=-17'sd12318;
-                7'd60: boss1_cos=-17'sd11585;
-                7'd61: boss1_cos=-17'sd10803;
-                7'd62: boss1_cos=-17'sd9974;
-                7'd63: boss1_cos=-17'sd9102;
-                7'd64: boss1_cos=-17'sd8192;
-                7'd65: boss1_cos=-17'sd7246;
-                7'd66: boss1_cos=-17'sd6270;
-                7'd67: boss1_cos=-17'sd5266;
-                7'd68: boss1_cos=-17'sd4240;
-                7'd69: boss1_cos=-17'sd3196;
-                7'd70: boss1_cos=-17'sd2139;
-                7'd71: boss1_cos=-17'sd1072;
-                7'd72: boss1_cos=-17'sd0;
-                7'd73: boss1_cos=17'sd1072;
-                7'd74: boss1_cos=17'sd2139;
-                7'd75: boss1_cos=17'sd3196;
-                7'd76: boss1_cos=17'sd4240;
-                7'd77: boss1_cos=17'sd5266;
-                7'd78: boss1_cos=17'sd6270;
-                7'd79: boss1_cos=17'sd7246;
-                7'd80: boss1_cos=17'sd8192;
-                7'd81: boss1_cos=17'sd9102;
-                7'd82: boss1_cos=17'sd9974;
-                7'd83: boss1_cos=17'sd10803;
-                7'd84: boss1_cos=17'sd11585;
-                7'd85: boss1_cos=17'sd12318;
-                7'd86: boss1_cos=17'sd12998;
-                7'd87: boss1_cos=17'sd13623;
-                7'd88: boss1_cos=17'sd14189;
-                7'd89: boss1_cos=17'sd14694;
-                7'd90: boss1_cos=17'sd15137;
-                7'd91: boss1_cos=17'sd15515;
-                7'd92: boss1_cos=17'sd15826;
-                7'd93: boss1_cos=17'sd16069;
-                7'd94: boss1_cos=17'sd16244;
-                7'd95: boss1_cos=17'sd16349;
-                default: boss1_cos=0;
-            endcase
-        end
-    endfunction
-    wire [7:0] boss1_x_index_sum=spawn_idx+24;
-    wire [6:0] boss1_x_index=boss1_x_index_sum>=96?boss1_x_index_sum-96:boss1_x_index_sum;
-    wire signed [16:0] boss1_ux=boss1_cos(boss1_x_index);
-    wire signed [16:0] boss1_uy=boss1_cos(spawn_idx[6:0]);
-    wire signed [17:0] card2_ux = boss3_cos(card2_angle);
-    wire signed [17:0] card2_uy = boss3_cos(card2_sin_index);
+    wire [31:0] pair1=spawn_idx[6:0]<96 ? ring96[spawn_idx[6:0]] : 0;
+    wire [31:0] pair3=ring100[boss3_index], pair4=ring100[card2_angle];
+    wire signed [16:0] boss1_ux=$signed(pair1[15:0]),boss1_uy=$signed(pair1[31:16]);
+    wire signed [17:0] card2_ux=$signed(pair4[15:0]),card2_uy=$signed(pair4[31:16]);
+    // Signed Q10 coefficients for -12, -6, 0, +6, +12 degrees.
+    wire signed [11:0] fan_c=(spawn_idx==0 || spawn_idx==4) ? 1002 : spawn_idx==2 ? 1024 : 1018;
+    wire signed [11:0] fan_s=spawn_idx==0 ? -213 : spawn_idx==1 ? -107 : spawn_idx==2 ? 0 : spawn_idx==3 ? 107 : 213;
+    wire signed [16:0] fan_uy=(n_adx==0 && n_ady==0) ? 17'sd16384 : r_aim_uy;
+    wire signed [29:0] fan_x=r_aim_ux*fan_c-fan_uy*fan_s;
+    wire signed [29:0] fan_y=fan_uy*fan_c+r_aim_ux*fan_s;
     reg signed [19:0] w_spawn_x, w_spawn_y;
     reg signed [17:0] w_spawn_vx, w_spawn_vy;
     reg [1:0] w_spawn_mode;
@@ -1239,9 +837,20 @@ module gpu_bullet_manager #(
             w_spawn_vy = card2_uy;
         end
 
+        0: begin
+            w_spawn_x=(spawn_timer<30) ? 20'sd8192 : 20'sd20480;
+            w_spawn_y=20'sd7168;
+            if(spawn_total==5)begin
+                w_spawn_vx=fan_x>>>9;
+                w_spawn_vy=fan_y>>>9;
+            end else begin
+                w_spawn_vx = $signed(pair3[15:0]);
+                w_spawn_vy = $signed(pair3[31:16]);
+            end
+        end
         3'd5: begin
-            w_spawn_vx = boss3_cos(boss3_index);
-            w_spawn_vy = boss3_cos(boss3_y_index);
+            w_spawn_vx = $signed(pair3[15:0]);
+            w_spawn_vy = $signed(pair3[31:16]);
         end
 
         3'd6: begin
@@ -1332,7 +941,8 @@ module gpu_bullet_manager #(
     wire signed [19:0] spawn_y_data=(i_pattern_phase==3'd4)?card2_spawn_y_q:w_spawn_y;
     wire signed [17:0] spawn_vx_data=(i_pattern_phase==3'd4)?card2_spawn_vx_q:w_spawn_vx;
     wire signed [17:0] spawn_vy_data=(i_pattern_phase==3'd4)?card2_spawn_vy_q:w_spawn_vy;
-    wire signed [16:0] spawn_dir_x_data=(i_pattern_phase==3'd4)?card2_spawn_dir_x_q:store_dir_x;
+    wire [16:0] intro_sprite={11'b0,spawn_total==5,rice_sector(spawn_vx_data,spawn_vy_data)};
+    wire signed [16:0] spawn_dir_x_data=i_pattern_phase==0 ? intro_sprite : (i_pattern_phase==3'd4)?card2_spawn_dir_x_q:store_dir_x;
     wire signed [16:0] spawn_dir_y_data=(i_pattern_phase==3'd4)?card2_spawn_dir_y_q:store_dir_y;
     wire [146:0] store_data = store_spawn ?
         {spawn_x_data,spawn_y_data,spawn_vx_data,spawn_vy_data,w_spawn_mode,ACCEL_FRAMES,spawn_dir_x_data,spawn_dir_y_data,17'd16384,10'd0} :
@@ -1409,7 +1019,7 @@ module gpu_bullet_manager #(
                 case(state)
                 S_IDLE: begin
                     if (i_frame_pulse) begin
-                        state <= (i_pattern_phase==3'd4)?S_CARD2_PREP:S_SPAWN; ptr <= 0;
+                        state <= fairy_aim ? S_FAIRY_AIM : (i_pattern_phase==3'd4)?S_CARD2_PREP:S_SPAWN; ptr <= 0;
                         spawn_scan_cnt <= 0;
                         spawn_cnt <= w_spawn_count;
                         spawn_total <= w_spawn_count;
@@ -1441,7 +1051,7 @@ module gpu_bullet_manager #(
                             end
                         end
 
-                        if (w_spawn_count != 0) begin
+                        if (w_spawn_count != 0 && !fairy_aim) begin
                             spawn_wave <= fire_wave;
                             fire_wave <= fire_wave + 1'b1;
                             if (i_pattern_phase == 3'd6)
@@ -1467,6 +1077,7 @@ module gpu_bullet_manager #(
                     state <= S_SPAWN;
                 end
 
+                S_FAIRY_AIM: if(norm_state==NS_IDLE)state<=S_SPAWN;
                 S_SPAWN: begin
                     if (spawn_cnt > 0) begin
                         if (!b_act[spawn_ptr]) begin
@@ -1590,4 +1201,5 @@ module gpu_bullet_manager #(
             end
         end
     end
+ assign shot_written=state==S_SPAWN && spawn_cnt!=0 && !b_act[spawn_ptr] && i_fire_en && !i_clear;
 endmodule

@@ -2,6 +2,7 @@
 // Easy Boss1 movement: ECL 412(60,4,1.9), once every 180 frames.
 // Position is stored as Q13 to preserve subpixel deceleration.
 module boss1_motion(
+ output [11:0] steer_index,input [31:0] steer_value,
  input wire clk,reset_n,enable,frame_pulse,
  input wire [9:0] initial_x,initial_y,player_x,
  output wire [9:0] x,y,output reg moving,output reg direction_right,
@@ -57,7 +58,7 @@ module boss1_motion(
   else if(candidate>=-1056 && candidate<=-992)candidate=candidate< -1024?-1057:-991;
  end
  wire cordic_done;wire signed [17:0] cos_v,sin_v;
- card7_spawn_cordic u_trig(.clk(clk),.start(enable && frame_pulse && initialized && elapsed==179),
+ steering_client u_trig(.clk(clk),.reset_n(reset_n),.index(steer_index),.cached(steer_value),.start(enable && frame_pulse && initialized && elapsed==179),
   .angle(candidate_angle_q),.done(cordic_done),.cos_out(cos_v),.sin_out(sin_v));
  function [23:0] speed_for_remaining;input [6:0] rem;begin
   case(rem)
@@ -160,6 +161,7 @@ endmodule
 // Second spell ECL 412(30,4,2.0): bounded random steering.
 // Position is stored as Q13 to preserve subpixel deceleration.
 module boss2_spell_motion(
+ output [11:0] steer_index,input [31:0] steer_value,
  input wire clk,reset_n,enable,frame_pulse,start_move,
  input wire [15:0] seed,
  input wire [9:0] initial_x,initial_y,player_x,
@@ -216,7 +218,7 @@ module boss2_spell_motion(
   else if(candidate>=-1056 && candidate<=-992)candidate=candidate< -1024?-1057:-991;
  end
  wire cordic_done;wire signed [17:0] cos_v,sin_v;
- card7_spawn_cordic u_trig(.clk(clk),.start(enable && frame_pulse && initialized && start_move),
+ steering_client u_trig(.clk(clk),.reset_n(reset_n),.index(steer_index),.cached(steer_value),.start(enable && frame_pulse && initialized && start_move),
   .angle(candidate_angle_q),.done(cordic_done),.cos_out(cos_v),.sin_out(sin_v));
  // Compute the displacement ahead of the next video frame.
  reg [23:0] speed_q13;

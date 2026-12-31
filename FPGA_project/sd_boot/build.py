@@ -9,15 +9,19 @@ usb = project / "usb_host_control"
 parser = argparse.ArgumentParser()
 parser.add_argument("--bootgen", default=shutil.which("bootgen") or "D:/Xilinx/SDK/2019.1/bin/bootgen.bat")
 parser.add_argument("--music", type=Path, help="Optional local DDR PCM file from render_music.py")
+parser.add_argument("--output-dir",type=Path,help="Separate staging directory for experimental images")
 args = parser.parse_args()
 music = args.music.read_bytes() if args.music else bytes(128)
-if len(music) < 128 or len(music) > 79*1024*1024 or (struct.unpack_from("<I", music)[0]+1)*128 != len(music):
+if len(music) < 128 or len(music) > 0x1FE80000-0x1B000000 or (struct.unpack_from("<I", music)[0]+1)*128 != len(music):
     parser.error("Invalid PCM header or size")
 subprocess.run([sys.executable, str(usb / "pack_textures.py")], check=True)
+sfx=(usb/"junko_sfx.bin").read_bytes()
+if len(sfx)!=131072: parser.error("Invalid SFX size")
 parts = [(0x04000000, (usb / "zImage").read_bytes()),
          (0x08000000, (usb / "junko.dtb").read_bytes()),
          (0x09000000, (usb / "keyboard_initramfs.cpio.gz").read_bytes()),
          (0x1B000000, music),
+         (0x1FEE0000, sfx),
          (0x1FF00000, (usb / "junko_textures.bin").read_bytes())]
 with tempfile.TemporaryDirectory(dir=here) as work:
     root = Path(work)
@@ -38,7 +42,7 @@ with tempfile.TemporaryDirectory(dir=here) as work:
             raise ValueError(f"Bad boot partition {i}")
         if data is not None and image[h[5]*4:h[5]*4+len(data)] != data:
             raise ValueError(f"Payload mismatch {i}")
-    output = here / ("local" if args.music else "effects") / "BOOT.BIN"
-    output.parent.mkdir(exist_ok=True)
+    output = (args.output_dir or here) / ("local" if args.music else "effects") / "BOOT.BIN"
+    output.parent.mkdir(parents=True,exist_ok=True)
     output.write_bytes(image)
     print(output, len(image))

@@ -4,7 +4,7 @@ Run start_junko.cmd with JTAG connected. The loader uses junko_usb_bd.bit
 and boots the PS keyboard service. HDMI output is 640x480 at 60 Hz.
 The old touhou_ax7020.bit is a different game build. Do not select it.
 Rebuild from the existing FPGA_project.xpr using Vivado 2019.1 batch mode
-with -source setup_usb_host.tcl. The script checks all seven ROMs and timing.
+with -source setup_usb_host.tcl. The script checks the ROMs and timing.
 
 ## Standalone boot and HDMI
 
@@ -21,8 +21,16 @@ run the keyboard service. This is a volatile load.
 
 The xpr keeps uart_ps.bd, the CORDIC Sin/Cos core, two A*B+C DSP48 macros
 and the 64-bit PS HP0 interface. The final spell reuses the first spell's
-384x448 framebuffer. The original low-rate steering RTL remains in
-steering_cordic.v for the independent earlier-phase clients.
+384x448 framebuffer. The single uart_ps.bd trig IP generates 5425 Q14 vector pairs at reset.
+junko_trig_service applies signed per-axis rounding corrections, then enables
+gameplay. Steering, lasers and fixed rings read these caches at their original
+latencies. The final spell uses the same IP directly during gameplay.
+
+To recalibrate after changing the IP, run tests/probe_trig.cmd, then
+python tests/generate_cordic_calibration.py. Keep the legacy reference
+modules in tests/compare_ip out of synthesis. Run tests/run_integration.cmd,
+tests/compare_ip/run.cmd and tests/junko_four.cmd sequentially to check
+vectors, event timing, projectile state writes and final spell frames.
 
 The loader reserves 0x1ff00000..0x1fffffff by reducing Linux memory from
 512 to 511 MiB in junko.dtb. The original system.dtb is left unchanged.

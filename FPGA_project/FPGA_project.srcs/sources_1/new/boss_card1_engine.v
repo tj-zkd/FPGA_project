@@ -1,13 +1,14 @@
 `timescale 1ns/1ps
 // Easy BossCard1. Each radial seed owns its own trace; moving laser seeds
 // convert to a 14-pixel-wide, up-to-128-pixel-long beam.
-module boss_card1_engine #(parameter N=512)(
+module boss_card1_engine #(parameter N=512,parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [19:0] hp_pixel,output [11:0] bullet_copy,output wire shot_written,
  input wire final_mode,miss_clear,
  input wire final_bank,
  input wire [3:0] final_we,
  input wire [67:0] final_addr,
  input wire [11:0] final_data,
  output wire [2:0] final_pixel,
+ output [11:0] steer_index,input [31:0] steer_value,
  input wire clk,reset_n,enable,frame_pulse,
  input wire [2:0] external_phase,external_shade,
  input wire external_mode,external_idle,external_pixel_valid,external_highlight,
@@ -37,7 +38,7 @@ module boss_card1_engine #(parameter N=512)(
  wire signed [15:0] sx=$signed({1'b0,scan_x})-16'sd32,sy=$signed({1'b0,scan_y})-16'sd16;
  wire scan_in_bounds=sx>=0&&sx<384&&sy>=0&&sy<448;
  wire [15:0] scan_addr=sy[8:1]*9'd192+sx[8:1];
- wire [11:0] cell_data=bitmap_read_q[scan_bank_q];
+ wire [11:0] cell_data=DDR_VIDEO ? hp_pixel[11:0] : bitmap_read_q[scan_bank_q];
  wire [2:0] full_pixel=cell_data[3*scan_lane_q +: 3];
  // Zero is transparent. Other indices select an outline, fill, or highlight.
  assign draw=layer_active&&same_mode&&valid&&scan_ok&&(full_pixel!=0);
@@ -120,7 +121,7 @@ module boss_card1_engine #(parameter N=512)(
  wire [11:0] angle=base_angle+(spawn_small ? angle_numerator/15 : angle_numerator/48);
  wire cordic_done;wire signed [17:0] cordic_cos,cordic_sin;
  reg signed [16:0] spawn_ux,spawn_uy;
- card7_spawn_cordic u_card1_cordic(.clk(clk),.start(state==SPAWN_PREP),.angle(angle),
+ steering_client u_card1_cordic(.clk(clk),.reset_n(reset_n),.index(steer_index),.cached(steer_value),.start(state==SPAWN_PREP),.angle(angle),
       .done(cordic_done),.cos_out(cordic_cos),.sin_out(cordic_sin));
  wire signed [19:0] spawn_ox=$signed({1'b0,boss_x,6'b0}),spawn_oy=$signed({1'b0,boss_y,6'b0});
  wire [1:0] spawn_kind={spawn_small,spawn_index[0]};
@@ -324,7 +325,22 @@ always @(posedge clk)begin
  bitmap_draw_bank_q<=bitmap_draw_address[16:15];
 end
  genvar bitmap_bank,bitmap_lane;
- generate for(bitmap_bank=0;bitmap_bank<3;bitmap_bank=bitmap_bank+1)begin: g_card1_bitmap_bank
+ generate if(DDR_VIDEO)begin: single_render
+  for(bitmap_lane=0;bitmap_lane<4;bitmap_lane=bitmap_lane+1)begin: lane
+   wire [16:0] fa=final_addr[17*bitmap_lane+:17];
+   wire [16:0] wa=final_mode ? fa : state==CLEAR ? bitmap_clear_address : bitmap_draw_address_q;
+   wire [15:0] local_addr=wa>=43008 ? wa-43008 : wa;
+   wire we=final_mode ? final_we[bitmap_lane] : state==CLEAR || (bitmap_draw_valid_q && bitmap_write_lanes_q[bitmap_lane]);
+   wire [2:0] wd=final_mode ? final_data[3*bitmap_lane+:3] : state==CLEAR ? 0 : bitmap_write_data_q[3*bitmap_lane+:3];
+   (* ram_style="block" *) reg [2:0] scratch[0:43007];
+   reg [2:0] out_q;
+   always @(posedge clk)begin
+    if(we)scratch[local_addr]<=wd;
+    out_q<=scratch[copy_addr];
+   end
+   assign bullet_copy[3*bitmap_lane+:3]=out_q;
+  end
+ end else for(bitmap_bank=0;bitmap_bank<3;bitmap_bank=bitmap_bank+1)begin: g_card1_bitmap_bank
   localparam [1:0] BANK_ID=bitmap_bank;
   wire clear_bank=(state==CLEAR)&&(bitmap_clear_address[16:15]==BANK_ID);
   wire draw_bank=bitmap_draw_valid_q&&(state!=CLEAR)&&
@@ -455,4 +471,5 @@ end
    endcase
   end
  end
+ assign shot_written=object_spawn_write && enable && !miss_clear;
 endmodule

@@ -4,12 +4,13 @@ proc start_usb_keyboard {} {
  foreach name {ps7_init.tcl junko_textures.bin zImage junko.dtb keyboard_initramfs.cpio.gz boot_linux.elf boot_addresses.tcl} {
   if {![file exists $base/$name]} {error "Missing boot asset: $name"}
  }
+ if {[file size $base/junko_sfx.bin]!=131072} {error "Invalid SFX payload"}
  set music [file normalize $base/../../audio_tools/music.bin]
  if {[file exists $music]} {
   set f [open $music rb]
   set ok [binary scan [read $f 4] i count]
   close $f
-  if {!$ok || $count<1 || $count>=647168 || [file size $music]!=128*($count+1)} {error "Invalid PCM length"}
+  if {!$ok || $count<1 || $count>=643072 || [file size $music]!=128*($count+1)} {error "Invalid PCM length"}
  }
  set ps_only [expr {[info exists ::argv] && $::argv eq "--ps-only"}]
  if {!$ps_only && ![file exists $base/../junko_usb_bd.bit]} {error "Missing USB game bitstream"}
@@ -48,6 +49,7 @@ proc start_usb_keyboard {} {
   mwr 0x1B000000 0
   puts "No local music file, playing sound effects only"
  }
+ dow -data $base/junko_sfx.bin 0x1FEE0000
  dow -data $base/junko_textures.bin 0x1FF00000
  if {!$ps_only} {
  puts "Loading Junko BD: [file normalize $base/../junko_usb_bd.bit]"

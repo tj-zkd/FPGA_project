@@ -18,7 +18,7 @@ module design_file(
  output wire [2:0] TMDS_data_p, TMDS_data_n
 );
  wire [7:0] ps_word;
- wire sample_ce,paused; wire [31:0] pcm; wire [3:0] sound_events; wire pclk, reset_n, hs, vs, de;
+ wire sample_ce,paused; wire [31:0] pcm; wire [5:0] sound_events; wire pclk, reset_n, hs, vs, de;
  wire game_clk = pclk;
  wire [23:0] rgb;
  reg [3:0] hs_d=0,vs_d=0,de_d=0;
@@ -50,6 +50,10 @@ module design_file(
   if(!reset_n) textures_ready<=0;
   else if(heartbeat_sync[1]) textures_ready<=1;
  end
+ wire [31:0] h_araddr,h_awaddr;
+ wire h_arvalid,h_arready,h_rvalid,h_rlast,h_awvalid,h_awready,h_wvalid,h_wready,h_wlast,h_bvalid;
+ wire [1:0] h_rresp,h_bresp;
+ wire [63:0] h_rdata,h_wdata;
  uart_ps_wrapper ps(.rot_start(rot_start),
  .rot_angle(rot_angle),
  .rot_done(rot_done),
@@ -78,6 +82,26 @@ module design_file(
  .S_AXI_HP0_0_awprot(3'd0),.S_AXI_HP0_0_awqos(4'd0),.S_AXI_HP0_0_awsize(3'd0),
  .S_AXI_HP0_0_awvalid(1'b0),.S_AXI_HP0_0_wvalid(1'b0),.S_AXI_HP0_0_wdata(64'd0),
  .S_AXI_HP0_0_wid(6'd0),.S_AXI_HP0_0_wlast(1'b0),.S_AXI_HP0_0_wstrb(8'd0),.S_AXI_HP0_0_bready(1'b1),
+ .S_AXI_HP1_0_araddr(h_araddr),
+ .S_AXI_HP1_0_arvalid(h_arvalid),
+ .S_AXI_HP1_0_arready(h_arready),
+ .S_AXI_HP1_0_rdata(h_rdata),
+ .S_AXI_HP1_0_rvalid(h_rvalid),
+ .S_AXI_HP1_0_rlast(h_rlast),
+ .S_AXI_HP1_0_rresp(h_rresp),
+ .S_AXI_HP1_0_rready(1'b1),
+ .S_AXI_HP1_0_arlen(4'd15),.S_AXI_HP1_0_arsize(3'd3),.S_AXI_HP1_0_arburst(2'b01),
+ .S_AXI_HP1_0_arlock(2'd0),.S_AXI_HP1_0_arcache(4'd3),.S_AXI_HP1_0_arid(6'd0),
+ .S_AXI_HP1_0_arprot(3'd0),.S_AXI_HP1_0_arqos(4'd0),
+ .S_AXI_HP1_0_awaddr(h_awaddr),.S_AXI_HP1_0_awburst(2'd1),.S_AXI_HP1_0_awcache(4'd0),
+ .S_AXI_HP1_0_awid(6'd0),.S_AXI_HP1_0_awlen(4'd15),.S_AXI_HP1_0_awlock(2'd0),
+ .S_AXI_HP1_0_awprot(3'd0),.S_AXI_HP1_0_awqos(4'd0),.S_AXI_HP1_0_awsize(3'd3),
+ .S_AXI_HP1_0_awvalid(h_awvalid),.S_AXI_HP1_0_wvalid(h_wvalid),.S_AXI_HP1_0_wdata(h_wdata),
+ .S_AXI_HP1_0_wid(6'd0),.S_AXI_HP1_0_wlast(h_wlast),.S_AXI_HP1_0_wstrb(8'hff),.S_AXI_HP1_0_bready(1'b1),
+ .S_AXI_HP1_0_awready(h_awready),
+ .S_AXI_HP1_0_wready(h_wready),
+ .S_AXI_HP1_0_bvalid(h_bvalid),
+ .S_AXI_HP1_0_bresp(h_bresp),
  .FIXED_IO_0_mio(FIXED_IO_mio),
  .FIXED_IO_0_ps_clk(FIXED_IO_ps_clk),.FIXED_IO_0_ps_porb(FIXED_IO_ps_porb),
  .FIXED_IO_0_ps_srstb(FIXED_IO_ps_srstb),
@@ -134,7 +158,16 @@ module design_file(
  junko_sound mixer(pclk,reset_n,textures_ready,sample_ce,paused,sound_events,pcm,
    t_araddr,t_arvalid,t_arready,t_rvalid,t_rready,
    araddr,arvalid,arready,rdata,rvalid,rlast,rresp,rready);
- touhou_core game(.paused(paused),.sound_events(sound_events),.textures_ready(textures_ready),
+ wire [19:0] hp_pixel;
+ wire [15:0] copy_addr;
+ wire [11:0] bullet_copy;
+ wire [7:0] laser_copy;
+ wire video_capture;
+ (* mark_debug="true" *) wire video_fault;
+ hp_video video(pclk,reset_n,textures_ready,video_capture,de,gx,gy,copy_addr,{laser_copy,bullet_copy},hp_pixel,
+  h_awaddr,h_awvalid,h_awready,h_wdata,h_wvalid,h_wlast,h_wready,h_bvalid,h_bresp,
+  h_araddr,h_arvalid,h_arready,h_rdata,h_rvalid,h_rlast,h_rresp,video_fault);
+ touhou_core #(.DDR_VIDEO(1)) game(.hp_pixel(hp_pixel),.copy_addr(copy_addr),.bullet_copy(bullet_copy),.laser_copy(laser_copy),.video_capture(video_capture),.paused(paused),.sound_events(sound_events),.textures_ready(textures_ready),
  .rot_start(rot_start),
  .rot_angle(rot_angle),
  .rot_done(rot_done),

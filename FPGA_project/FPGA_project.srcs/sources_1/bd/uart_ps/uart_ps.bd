@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xD68200E9DD3D7DB3",
+      "boundary_crc": "0x57306BAF5A909E45",
       "device": "xc7z020clg400-2",
       "name": "uart_ps",
       "synth_flow_mode": "None",
@@ -188,6 +188,109 @@
             "value": "0"
           }
         }
+      },
+      "S_AXI_HP1_0": {
+        "mode": "Slave",
+        "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+        "parameters": {
+          "ADDR_WIDTH": {
+            "value": "32"
+          },
+          "ARUSER_WIDTH": {
+            "value": "0"
+          },
+          "AWUSER_WIDTH": {
+            "value": "0"
+          },
+          "BUSER_WIDTH": {
+            "value": "0"
+          },
+          "CLK_DOMAIN": {
+            "value": "/clocks_clk_out1",
+            "value_src": "ip_prop"
+          },
+          "DATA_WIDTH": {
+            "value": "64"
+          },
+          "FREQ_HZ": {
+            "value": "25200000",
+            "value_src": "ip_prop"
+          },
+          "HAS_BRESP": {
+            "value": "1"
+          },
+          "HAS_BURST": {
+            "value": "1"
+          },
+          "HAS_CACHE": {
+            "value": "1"
+          },
+          "HAS_LOCK": {
+            "value": "1"
+          },
+          "HAS_PROT": {
+            "value": "1"
+          },
+          "HAS_QOS": {
+            "value": "1"
+          },
+          "HAS_REGION": {
+            "value": "0"
+          },
+          "HAS_RRESP": {
+            "value": "1"
+          },
+          "HAS_WSTRB": {
+            "value": "1"
+          },
+          "ID_WIDTH": {
+            "value": "6"
+          },
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "MAX_BURST_LENGTH": {
+            "value": "16"
+          },
+          "NUM_READ_OUTSTANDING": {
+            "value": "8"
+          },
+          "NUM_READ_THREADS": {
+            "value": "1"
+          },
+          "NUM_WRITE_OUTSTANDING": {
+            "value": "8"
+          },
+          "NUM_WRITE_THREADS": {
+            "value": "1"
+          },
+          "PHASE": {
+            "value": "0.0",
+            "value_src": "ip_prop"
+          },
+          "PROTOCOL": {
+            "value": "AXI3"
+          },
+          "READ_WRITE_MODE": {
+            "value": "READ_WRITE"
+          },
+          "RUSER_BITS_PER_BYTE": {
+            "value": "0"
+          },
+          "RUSER_WIDTH": {
+            "value": "0"
+          },
+          "SUPPORTS_NARROW_BURST": {
+            "value": "1"
+          },
+          "WUSER_BITS_PER_BYTE": {
+            "value": "0"
+          },
+          "WUSER_WIDTH": {
+            "value": "0"
+          }
+        }
       }
     },
     "ports": {
@@ -222,7 +325,7 @@
         "direction": "O",
         "parameters": {
           "ASSOCIATED_BUSIF": {
-            "value": "S_AXI_HP0_0"
+            "value": "S_AXI_HP0_0:S_AXI_HP1_0"
           },
           "CLK_DOMAIN": {
             "value": "/clocks_clk_out1",
@@ -1221,6 +1324,9 @@
           },
           "PCW_USE_S_AXI_HP0": {
             "value": "1"
+          },
+          "PCW_USE_S_AXI_HP1": {
+            "value": "1"
           }
         }
       },
@@ -1387,10 +1493,16 @@
       }
     },
     "interface_nets": {
-      "ps7_DDR": {
+      "S_AXI_HP1_0_1": {
         "interface_ports": [
-          "DDR",
-          "ps7/DDR"
+          "S_AXI_HP1_0",
+          "ps7/S_AXI_HP1"
+        ]
+      },
+      "S_AXI_HP0_0_1": {
+        "interface_ports": [
+          "S_AXI_HP0_0",
+          "ps7/S_AXI_HP0"
         ]
       },
       "ps7_FIXED_IO": {
@@ -1399,10 +1511,10 @@
           "ps7/FIXED_IO"
         ]
       },
-      "S_AXI_HP0_0_1": {
+      "ps7_DDR": {
         "interface_ports": [
-          "S_AXI_HP0_0",
-          "ps7/S_AXI_HP0"
+          "DDR",
+          "ps7/DDR"
         ]
       }
     },
@@ -1435,7 +1547,8 @@
           "trig/aclk",
           "mac_x/CLK",
           "mac_y/CLK",
-          "encoder/PixelClk"
+          "encoder/PixelClk",
+          "ps7/S_AXI_HP1_ACLK"
         ]
       },
       "clocks_clk_out2": {
@@ -1640,6 +1753,17 @@
             "segments": {
               "SEG_ps7_HP0_DDR_LOWOCM": {
                 "address_block": "/ps7/S_AXI_HP0/HP0_DDR_LOWOCM",
+                "offset": "0x00000000",
+                "range": "1G"
+              }
+            }
+          },
+          "S_AXI_HP1_0": {
+            "range": "4G",
+            "width": "32",
+            "segments": {
+              "SEG_ps7_HP1_DDR_LOWOCM": {
+                "address_block": "/ps7/S_AXI_HP1/HP1_DDR_LOWOCM",
                 "offset": "0x00000000",
                 "range": "1G"
               }

@@ -3,7 +3,7 @@ set asset_root [file dirname [file normalize [info script]]]
 set stage [file normalize [file join [pwd] game_assets]]
 set source_dir [file join $asset_root game_assets]
 file mkdir $stage
-foreach {rom count} {angle 1024 background_rom 65536 boss_rom 20720 card1_trace 2048 card2_seed_rom 4096 player_rom 10304 ui_rom 32768} {
+foreach {rom count} {rice 8192 fairy 16384 trig_phase 1329 trig_trim 5425 background_rom 65536 boss_rom 20720 card1_trace 2048 card2_seed_rom 4096 player_rom 10304 ui_rom 32768} {
  set path [file join $source_dir $rom.mem]
  set fd [open $path r]
  set words [split [string trim [read $fd]] "\n"]

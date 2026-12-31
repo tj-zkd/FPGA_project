@@ -4,7 +4,7 @@
 // The 28-pixel geometry includes dark texture margins; draw its 14-pixel core.
 // Interleave midpoint stamps so adjacent 12-pixel samples form a continuous band.
 // Collision uses half the 28-unit geometry width, plus the player hitbox.
-module curve_laser_shared_render (
+module curve_laser_shared_render #(parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [19:0] hp_pixel,output [7:0] laser_copy,
     input wire clk, reset_n, clear, frame_pulse,
     output reg [4:0] laser_index,
     output reg [5:0] read_offset,
@@ -87,6 +87,17 @@ module curve_laser_shared_render (
         wire in_bounds=px>=0 && px<384 && py>=0 && py<448;
         wire paint=state==DRAW && selected_active && read_valid && in_bounds;
         wire [15:0] addr=state==CLEAR ? clear_address : py[8:1]*16'd192+px[8:1];
+        if(DDR_VIDEO)begin: single_render
+            (* ram_style="block" *) reg body[0:43007],bright[0:43007];
+            reg bq,cq;
+            always @(posedge clk)begin
+              if(state==CLEAR || (paint && radius2<=49))body[addr]<=state!=CLEAR;
+              if(state==CLEAR || (paint && radius2<=9))bright[addr]<=state!=CLEAR;
+              bq<=body[copy_addr];cq<=bright[copy_addr];
+            end
+            assign laser_copy[l]=bq;assign laser_copy[l+4]=cq;
+            assign body_pixels[l]=hp_pixel[12+l];assign core_pixels[l]=hp_pixel[16+l];
+        end else begin: legacy
         (* ram_style="block" *) reg body0[0:43007],body1[0:43007];
         (* ram_style="block" *) reg core0[0:43007],core1[0:43007];
         reg b0,b1,c0,c1;
@@ -105,6 +116,7 @@ module curve_laser_shared_render (
         end
         assign body_pixels[l]=scan_bank_q ? b1 : b0;
         assign core_pixels[l]=scan_bank_q ? c1 : c0;
+        end
     end endgenerate
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin

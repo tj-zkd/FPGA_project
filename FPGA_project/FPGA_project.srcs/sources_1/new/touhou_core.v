@@ -2,9 +2,10 @@
 // Adapted from local FPGA-Touhou technical document, section 5.2.
 module touhou_core #(
     // Zero leaves the laser unassigned; 1..6 selects its firing phase.
-    parameter [2:0] LASER_PHASE = 3'd0
+    parameter DDR_VIDEO=0,parameter [2:0] LASER_PHASE = 3'd0
 )(
- input wire textures_ready,output wire [3:0] sound_events,output wire paused,
+ input [15:0] copy_addr,input [19:0] hp_pixel,output [7:0] laser_copy,output [11:0] bullet_copy,output video_capture,
+ input wire textures_ready,output wire [5:0] sound_events,output wire paused,
  output wire rot_start,
  output wire [15:0] rot_angle,
  input wire rot_done,
@@ -32,7 +33,17 @@ module touhou_core #(
  output wire [11:0] vga_data_pin
 );
  wire w_clk_25M=pixel_clk;
- wire w_rst_n=reset_n;
+ wire trig_ready,trig_wr,final_req;
+ wire [15:0] final_angle;
+ wire [12:0] trig_addr;
+ wire [31:0] trig_value,steer_value;
+ wire [11:0] steer1,steer2,steer3;
+ // Phase 1 movement, phase 2 launches and phase 4 movement are exclusive.
+ junko_trig_service trig_service(.clk(pixel_clk),.reset_n(reset_n),
+  .final_req(final_req),.final_angle(final_angle),.rot_start(rot_start),.rot_angle(rot_angle),
+  .rot_done(rot_done),.rot_result(rot_result),.ready(trig_ready),.wr(trig_wr),
+  .addr(trig_addr),.value(trig_value),.steer_index(steer1|steer2|steer3),.steer_value(steer_value));
+ wire w_rst_n=reset_n && trig_ready;
  wire [9:0] w_cur_x=scan_x, w_cur_y=scan_y;
  wire w_video_en=scan_en;
  wire vga_vs_pin=scan_vs;
@@ -241,7 +252,7 @@ module touhou_core #(
         card1_entry_position_y_q <= 28'sd107 + card1_entry_quotient_y_q;
     end
     reg [15:0] r_phase1_rng;
-    boss2_spell_motion u_card2_boss_motion(
+    boss2_spell_motion u_card2_boss_motion(.steer_index(steer3),.steer_value(steer_value),
         .clk(w_clk_25M), .reset_n(w_rst_n),
         .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd4 && r_card1_entry_age >= 60),
         .frame_pulse(w_frame_pulse), .start_move(w_card2_steer_start), .seed(r_phase1_rng),
@@ -258,7 +269,7 @@ module touhou_core #(
         else if (game_state == ST_PLAY && r_boss_phase == 3'd1)
             r_phase1_rng <= w_boss1_rng;
     end
-    boss1_motion u_boss1_motion(.clk(w_clk_25M),.reset_n(w_rst_n),
+    boss1_motion u_boss1_motion(.steer_index(steer1),.steer_value(steer_value),.clk(w_clk_25M),.reset_n(w_rst_n),
         .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd1),
         .frame_pulse(w_frame_pulse),.initial_x(BOSS_X_INIT),.initial_y(BOSS_Y_INIT),
         .player_x(r_player_x+10'd14),.x(w_boss1_x),.y(w_boss1_y),
@@ -274,9 +285,21 @@ module touhou_core #(
     reg [9:0] p_bul_y[0:P_BULLET_NUM-1];
     reg [P_BULLET_NUM-1:0] p_bul_act;
     wire [P_BULLET_NUM-1:0] w_boss_hit_slots;
+    reg [6:0] fairy_l,fairy_r;
+    wire intro=r_boss_phase==0;
+    wire [7:0] hit_l,hit_r;
+    function [3:0] hits8(input [7:0] bits);
+      integer h;begin hits8=0;for(h=0;h<8;h=h+1)hits8=hits8+bits[h];end
+    endfunction
+    wire [3:0] dmg_l=hits8(hit_l),dmg_r=hits8(hit_r);
+    wire [6:0] next_l=fairy_l>dmg_l ? fairy_l-dmg_l : 0;
+    wire [6:0] next_r=fairy_r>dmg_r ? fairy_r-dmg_r : 0;
     genvar hit_slot;
     generate for (hit_slot = 0; hit_slot < P_BULLET_NUM; hit_slot = hit_slot + 1) begin : g_boss_hit
-        assign w_boss_hit_slots[hit_slot] = p_bul_act[hit_slot] &&
+        wire in_row=intro && p_bul_act[hit_slot] && p_bul_y[hit_slot]>84 && p_bul_y[hit_slot]<132;
+        assign hit_l[hit_slot]=in_row && fairy_l!=0 && p_bul_x[hit_slot]>104 && p_bul_x[hit_slot]<148;
+        assign hit_r[hit_slot]=in_row && fairy_r!=0 && p_bul_x[hit_slot]>296 && p_bul_x[hit_slot]<340;
+        assign w_boss_hit_slots[hit_slot] = intro ? hit_l[hit_slot] | hit_r[hit_slot] : p_bul_act[hit_slot] &&
             p_bul_y[hit_slot] > 16 + P_BULLET_SPEED &&
             p_bul_x[hit_slot] + 10'd4 > r_boss_x && p_bul_x[hit_slot] < r_boss_x + BOSS_W &&
             p_bul_y[hit_slot] + 10'd8 > r_boss_y + 10'd17 && p_bul_y[hit_slot] < r_boss_y + BOSS_H;
@@ -303,20 +326,20 @@ module touhou_core #(
     always @(posedge w_clk_25M) begin
         if (!w_rst_n) begin
             r_player_x <= 208; r_player_y <= 400; r_player_fx <= 0; r_player_fy <= 0; r_inv_cnt <= 0;
-            r_boss_hp <= PHASE_HP_1; r_phase_seconds <= PHASE_TIME_1; r_phase_frame <= 0; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
+            r_boss_hp <= 0; r_phase_seconds <= PHASE_TIME_1; r_phase_frame <= 0; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
             r_boss_x <= BOSS_X_INIT; r_boss_y <= BOSS_Y_INIT;
             r_boss_dir_right <= 1'b1; r_boss_dir_down <= 1'b1;
             r_boss_move_active <= 1'b0; r_boss_move_timer <= BOSS_WAIT_FRAMES;
-            r_boss_phase <= 3'd1; r_angle_step <= 16'sd1500;
+            fairy_l<=40;fairy_r<=40;r_boss_phase <= 0; r_angle_step <= 16'sd1500;
             r_motion_phase <= 0; r_card2_move_wait <= 0; r_card2_move_pending <= 0; r_card1_entry_age <= 0; r_card1_start_x <= BOSS_X_INIT; r_card1_start_y <= BOSS_Y_INIT;
             game_state <= ST_START; r_lives <= 4'd8;
         end else if (w_start_edge && game_state != ST_PLAY) begin
             r_player_x <= 208; r_player_y <= 400; r_player_fx <= 0; r_player_fy <= 0; r_inv_cnt <= 0;
-            r_boss_hp <= PHASE_HP_1; r_phase_seconds <= PHASE_TIME_1; r_phase_frame <= 0; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
+            r_boss_hp <= 0; r_phase_seconds <= PHASE_TIME_1; r_phase_frame <= 0; p_bul_act <= 0; p_ptr <= 0; r_p_fire_cd <= 0;
             r_boss_x <= BOSS_X_INIT; r_boss_y <= BOSS_Y_INIT;
             r_boss_dir_right <= 1'b1; r_boss_dir_down <= 1'b1;
             r_boss_move_active <= 1'b0; r_boss_move_timer <= BOSS_WAIT_FRAMES;
-            r_boss_phase <= 3'd1; r_angle_step <= 16'sd1500;
+            fairy_l<=40;fairy_r<=40;r_boss_phase <= 0; r_angle_step <= 16'sd1500;
             r_motion_phase <= 0; r_card2_move_wait <= 0; r_card2_move_pending <= 0; r_card1_entry_age <= 0; r_card1_start_x <= BOSS_X_INIT; r_card1_start_y <= BOSS_Y_INIT;
             game_state <= ST_PLAY; r_lives <= 4'd8;
         end else if (w_frame_pulse) begin
@@ -467,6 +490,7 @@ module touhou_core #(
                     if (p_bul_act[j]) begin
                         if (p_bul_y[j] <= 16 + P_BULLET_SPEED)
                             p_bul_act[j] <= 0;
+                        else if (hit_l[j] || hit_r[j]) p_bul_act[j]<=0;
                         else if (r_boss_hp > 0 &&
                                  p_bul_x[j] + 10'd4 > r_boss_x && p_bul_x[j] < r_boss_x + BOSS_W &&
                                  p_bul_y[j] + 10'd8 > r_boss_y + 10'd17 && p_bul_y[j] < r_boss_y + BOSS_H) begin
@@ -480,7 +504,13 @@ module touhou_core #(
 
                 // HP depletion or timeout advances exactly one phase. Reloads
                 // take priority over any projectile hit on the transition frame.
-                if (r_boss_hp == 0 || (r_boss_hp == 1 && |w_boss_hit_slots) ||
+                if(intro)begin
+                    fairy_l<=next_l;fairy_r<=next_r;
+                    if(next_l==0 && next_r==0)begin
+                     r_boss_phase<=1;r_boss_hp<=PHASE_HP_1;r_phase_seconds<=PHASE_TIME_1;
+                     r_phase_frame<=0;p_bul_act<=0;r_boss_x<=BOSS_X_INIT;r_boss_y<=BOSS_Y_INIT;
+                    end
+                end else if (r_boss_hp == 0 || (r_boss_hp == 1 && |w_boss_hit_slots) ||
                     (r_phase_seconds == 1 && r_phase_frame == 59)) begin
                     if (r_boss_phase == 6) begin
                         r_boss_hp <= 0;
@@ -637,13 +667,13 @@ module touhou_core #(
             r_fire_angle <= w_angle_wrap[15:0];
     end
 
-    angle_lut u_math (.aclk(w_clk_25M), .s_axis_phase_tvalid(1'b1), .s_axis_phase_tdata(r_fire_angle), .m_axis_dout_tdata({w_sin, w_cos}));
+    angle_lut u_math(.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),.aclk(w_clk_25M), .s_axis_phase_tvalid(1'b1), .s_axis_phase_tdata(r_fire_angle), .m_axis_dout_tdata({w_sin, w_cos}));
 
     // 弹幕节奏已移入 gpu_bullet_manager：这里保持游戏中持续使能，
     // 模块内部按 60Hz pattern_timer 发射。
     // Every implemented boss phase has its own GPU pattern.  Restricting this
     // to phases 3..5 silently disabled the existing phase-1 and phase-2 cases.
-    wire w_fire_en = (game_state == ST_PLAY) && (r_boss_hp != 0) &&
+    wire w_fire_en = (game_state==ST_PLAY && intro) || (game_state == ST_PLAY) && (r_boss_hp != 0) &&
                      (r_boss_phase >= 3'd1) && (r_boss_phase <= 3'd6) && (r_boss_phase != 3'd2) && (r_boss_phase != 3'd6);
     wire w_ebul_draw, w_ebul_frozen;
     wire signed [16:0] w_card2_aim_x, w_card2_aim_y;
@@ -652,7 +682,8 @@ module touhou_core #(
     wire [11:0] w_card2_scatter_side;
     wire w_card2_draw, w_card2_hit, w_card2_render_busy;
     wire [11:0] w_card2_color;
-    boss_card2_engine u_card2 (.miss_clear(miss_clear),
+    wire u_gpu_ebul_shot,u_card1_shot,u_card7_shot;
+    boss_card2_engine #(.DDR_VIDEO(DDR_VIDEO)) u_card2(.hp_pixel(hp_pixel),.copy_addr(copy_addr),.laser_copy(laser_copy),.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),.miss_clear(miss_clear),
         .clk(w_clk_25M), .reset_n(w_rst_n),
         .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd4),
         .frame_pulse(w_frame_pulse), .boss_x(w_boss_center_x), .boss_y(w_boss_center_y),
@@ -677,7 +708,7 @@ module touhou_core #(
  wire [67:0] final_addr;
  wire [11:0] final_data;
  wire [2:0] final_pixel;
-    boss_card1_engine u_card1(.final_mode(r_boss_phase==6),.miss_clear(miss_clear),
+    boss_card1_engine #(.DDR_VIDEO(DDR_VIDEO)) u_card1(.hp_pixel(hp_pixel),.copy_addr(copy_addr),.bullet_copy(bullet_copy),.shot_written(u_card1_shot),.steer_index(steer2),.steer_value(steer_value),.final_mode(r_boss_phase==6),.miss_clear(miss_clear),
  .final_bank(final_bank),
  .final_we(final_we),
  .final_addr(final_addr),
@@ -762,10 +793,10 @@ module touhou_core #(
                        laser_player_y >= {1'b0, r_laser_y} && laser_player_y < laser_end_y;
     wire w_card7_hit, w_card7_draw, w_card7_busy, w_card7_overflow, w_card7_missed;
     wire [11:0] w_card7_color;
-    boss_card7_engine u_card7(.miss_clear(miss_clear),
- .rot_start(rot_start),
- .rot_angle(rot_angle),
- .rot_done(rot_done),
+    boss_card7_engine u_card7(.shot_written(u_card7_shot),.miss_clear(miss_clear),
+ .rot_start(final_req),
+ .rot_angle(final_angle),
+ .rot_done(rot_done && trig_ready),
  .rot_result(rot_result),
  .mac_x_A(mac_x_A),
  .mac_x_B(mac_x_B),
@@ -792,7 +823,7 @@ module touhou_core #(
     reg r_laser_draw_d0;
     always @(posedge w_clk_25M) r_laser_draw_d0 <= w_laser_draw;
 
-    gpu_bullet_manager #(.N_BULLETS(512)) u_gpu_ebul (
+    gpu_bullet_manager #(.N_BULLETS(512)) u_gpu_ebul(.fairy_alive({fairy_r!=0,fairy_l!=0}),.shot_written(u_gpu_ebul_shot),.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),
         .i_clk_25M(w_clk_25M),
         .i_rst_n(w_rst_n),
         .i_clear(miss_clear || (w_start_edge && game_state != ST_PLAY)),
@@ -1051,8 +1082,8 @@ module touhou_core #(
         font_window_d1[1] <= w_in_life_area && life_pixel_x < 7 && life_pixel_y < 9;
         font_window_d1[2] <= w_in_msg_area && (game_state != ST_PLAY || r_pause) && msg_pixel_x < 7 && msg_pixel_y < 9;
         font_window_d1[3] <= 0;
-        font_window_d1[4] <= w_in_boss_area && boss_pixel_x < 7 && boss_pixel_y < 9;
-        font_window_d1[5] <= game_state == ST_PLAY && w_cur_x >= 376 && w_cur_x < 408 &&
+        font_window_d1[4] <= !intro && w_in_boss_area && boss_pixel_x < 7 && boss_pixel_y < 9;
+        font_window_d1[5] <= !intro && game_state == ST_PLAY && w_cur_x >= 376 && w_cur_x < 408 &&
                              w_cur_y >= 28 && w_cur_y < 46 && timer_x[3:1] < 7;
         message_tint_d1 <= {game_state==ST_GAME_OVER,game_state==ST_VICTORY,r_pause};
         boss_zero_d1 <= r_boss_hp==0;
@@ -1258,6 +1289,18 @@ module touhou_core #(
         card1_blend_channel(r_card1_color_d3[3:0],w_bg_final_pixel[3:0],r_card1_opacity_d3)};
 
     // 优先级混色输出
+    wire [12:0] fairy_pixel;
+    fairy_pair pair_display(pixel_clk,game_state==ST_PLAY && intro,w_cur_x,w_cur_y,
+                            r_anim_timer[4:3],fairy_l,fairy_r,fairy_pixel);
+    wire shard_draw;
+    wire [11:0] shard_color;
+    junko_shatter shards(.clk(pixel_clk),.rstn(w_rst_n),.tick(w_frame_pulse),
+      .miss(miss_clear),.restart(w_start_edge && game_state!=ST_PLAY),
+      .de(scan_en),.x(w_cur_x),.y(w_cur_y),
+      .enemy(r_card1_draw_d3 || r_card2_draw_d3 || r_card7_draw_d3 || r_ebul_draw_d3),
+      .tint(r_card1_draw_d3 ? w_card1_blended : r_card2_draw_d3 ? r_card2_color_d3 :
+            r_card7_draw_d3 ? r_card7_color_d3 : 12'hcff),
+      .draw(shard_draw),.color(shard_color));
     assign vga_data_pin =
         (!r_v_en_d4) ? 12'h000 :
         (r_border_d4) ? 12'hFFF :
@@ -1273,6 +1316,8 @@ module touhou_core #(
         (r_card7_draw_d3) ? r_card7_color_d3 :
         (r_p_area_d4 && w_player_pixel != 12'hf0f && r_player_visible_d4) ? w_player_pixel :
         (r_pbul_draw_d4) ? 12'h0FF :
+        shard_draw && !r_ebul_draw_d3 ? shard_color :
+        fairy_pixel[12] ? fairy_pixel[11:0] :
         (r_is_boss_bd_d4 && w_boss_pixel != 12'hf0f) ? w_boss_pixel : // Boss 本体应用原始 ROM 纹理色
         (r_ebul_draw_d3) ? (r_boss_phase == 3'd1 ? (r_ebul_frozen_d3 ? 12'hbbf : 12'h33f) : r_boss_phase == 3'd4 ? (r_ebul_frozen_d3 ? 12'hFFF : 12'hF22) : (r_boss_phase == 3'd3 || r_boss_phase == 3'd5) ? (r_ebul_frozen_d3 ? 12'hFFF : 12'h36F) : (r_ebul_frozen_d3 ? 12'hFFF : 12'hFF0)) : // 冻结态白色, 其余黄色
         w_bg_final_pixel;
@@ -1281,6 +1326,116 @@ module touhou_core #(
 
 assign paused=r_pause;
  wire play_tick=w_frame_pulse && game_state==ST_PLAY;
- assign sound_events={play_tick && r_motion_phase!=r_boss_phase, miss_clear,
+ reg [2:0] last_audio_phase;
+ reg [1:0] last_audio_state;
+ always @(posedge pixel_clk)begin
+  last_audio_phase<=w_rst_n ? r_boss_phase : 3'd1;
+  last_audio_state<=w_rst_n ? game_state : ST_START;
+ end
+ wire boss_down=last_audio_state==ST_PLAY && game_state==ST_VICTORY;
+ wire cast_spell=game_state==ST_PLAY && last_audio_phase!=r_boss_phase &&
+                 (r_boss_phase==2 || r_boss_phase==4 || r_boss_phase==6);
+ // Coalesce a volley into one trigger. Limit rapid streams to 20 Hz.
+ reg [1:0] shot_hold;
+ wire boss_shot=game_state==ST_PLAY && !r_pause && !miss_clear && !shot_hold &&
+  (u_gpu_ebul_shot || u_card1_shot || u_card7_shot ||
+   (r_boss_phase==4 && (w_card2_emit_aimed || w_card2_emit_cross)));
+ always @(posedge pixel_clk)begin
+  if(!w_rst_n || game_state!=ST_PLAY || last_audio_phase!=r_boss_phase)shot_hold<=0;
+  else if(boss_shot)shot_hold<=3;
+  else if(w_frame_pulse && shot_hold!=0)shot_hold<=shot_hold-1'b1;
+ end
+ assign video_capture=w_frame_pulse && game_state==ST_PLAY && !miss_clear &&
+    (r_boss_phase==6 ? !w_card7_busy : !w_card1_busy) &&
+    (r_boss_phase!=4 || !w_card2_render_busy);
+ assign sound_events={boss_shot,boss_down,cast_spell, miss_clear,
  play_tick && (|w_boss_hit_slots),play_tick && i_sw_shoot && r_p_fire_cd==0 && w_p_fire_slot_valid};
+endmodule
+
+// Visual-only snapshot. One sampled enemy pixel per 4x4 quadrant.
+// Capture uses the compositor coordinates; inverse mapping spans four stages.
+module junko_shatter(input clk,rstn,tick,miss,restart,de,input [9:0] x,y,
+ input enemy,input [11:0] tint,output draw,output [11:0] color);
+ reg [4:0] left;
+ reg captured;
+ reg [9:0] cx[0:3],cy[0:3];
+ reg [3:0] vis;
+ integer i;
+ always @(posedge clk)begin
+  cx[0]<=x;cy[0]<=y;vis<={vis[2:0],de};
+  for(i=1;i<4;i=i+1)begin cx[i]<=cx[i-1];cy[i]<=cy[i-1];end
+  if(!rstn || restart)begin left<=0;captured<=0;end
+  else if(miss)begin left<=captured ? 18 : 0;captured<=0;end
+  else if(left!=0)begin if(tick)left<=left-1'b1;end
+  else if(vis[3] && cx[3]==415 && cy[3]==463)captured<=1;
+ end
+ wire [4:0] age=18-left;
+ wire [9:0] wx=cx[3]-32,wy=cy[3]-16;
+ wire write_en=vis[3] && left==0 && wx<384 && wy<448;
+ wire [11:0] wa=wy[8:3]*48+wx[8:3];
+ wire [1:0] hue=!enemy ? 0 : tint[11:8]>tint[3:0] ? 2 : tint[7:4]>=13 ? 3 : 1;
+ wire [11:0] layers[0:3];
+ genvar g;
+ generate for(g=0;g<4;g=g+1)begin: shard
+  localparam integer OX=(g%2)*4+2, OY=(g/2)*4+2;
+  localparam integer FAST=(g==0 || g==3);
+  // A ballistic arc plus a row-dependent sideways kick.
+  wire [9:0] fall=(age*age)>>4;
+  wire [9:0] vy=FAST ? age : age+(age>>1);
+  reg [9:0] u1,v1;
+  wire [9:0] vx=age+(v1[3] ? age : age>>1);
+  wire [9:0] u=u1+((g%2) ? -vx : vx);
+  wire [3:0] hash=u[6:3]^v1[7:4]^g;
+  reg [11:0] ra;
+  reg inside2,inside3;
+  reg [2:0] dx,dy;
+  reg [3:0] seed;
+  (* ram_style="block" *) reg [1:0] mask[0:2687];
+  reg [1:0] sample_q;
+  reg [11:0] rgb;
+  wire [3:0] ax=dx>3 ? dx-4'd3 : 4'd3-dx;
+  wire [3:0] ay=dy>3 ? dy-4'd3 : 4'd3-dy;
+  wire slant=seed[0]^age[1];
+  wire facet=age<3 ? ax+ay<=3 :
+             age<10 ? (slant ? ax+2*ay<=2 : ay+2*ax<=2) :
+             ax+ay<=(age<14 ? 1 : 0);
+  wire [11:0] base=sample_q==2 ? 12'hf86 : sample_q==3 ? 12'h9ff : 12'h6af;
+  always @(posedge clk)begin
+   if(write_en && wx[2:0]==OX && wy[2:0]==OY)mask[wa]<=hue;
+   u1<=x-32-OX+3;
+   v1<=y-16-OY+3-fall+((g/2) ? -vy : vy);
+   ra<=v1[8:3]*48+u[8:3];
+   inside2<=u<384 && v1<448 && age<11+hash[2:0];
+   dx<=u[2:0];dy<=v1[2:0];seed<=hash;
+   sample_q<=mask[ra];
+   inside3<=inside2 && facet;
+   rgb<=(!inside3 || sample_q==0 || !left) ? 0 :
+        age<2 ? 12'hfff : age<9 ? base :
+        age<14 ? ((base>>1)&12'h777) : ((base>>2)&12'h333);
+  end
+  assign layers[g]=rgb;
+ end endgenerate
+ assign color=layers[0]|layers[1]|layers[2]|layers[3];
+ assign draw=left!=0 && |color;
+endmodule
+
+module fairy_pair(input clk,active,input [9:0] x,y,input [1:0] anim,
+ input [6:0] left_hp,right_hp,output reg [12:0] pixel);
+ (* rom_style="block" *) reg [12:0] sprite[0:16383];
+ initial $readmemh("game_assets/fairy.mem",sprite);
+ wire right=x>=224;
+ wire [9:0] u=x-(right ? 288 : 96),v=y-80;
+ wire [6:0] hp=right ? right_hp : left_hp;
+ wire [9:0] bar_x=x-(right ? 300 : 108);
+ reg [13:0] addr;
+ reg [12:0] tex,tex3;
+ reg [2:0] valid,bar,filled;
+ always @(posedge clk)begin
+  addr<={anim^{1'b0,right},v[5:0],right ? ~u[5:0] : u[5:0]};
+  tex<=sprite[addr];tex3<=tex;
+  valid<={valid[1:0],active && hp!=0 && u<64 && v<64};
+  bar<={bar[1:0],active && hp!=0 && y>=74 && y<77 && bar_x<40};
+  filled<={filled[1:0],bar_x<hp};
+  pixel<=bar[2] ? (filled[2] ? 13'h1fbd : 13'h1436) : valid[2] ? tex3 : 0;
+ end
 endmodule

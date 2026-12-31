@@ -2,7 +2,8 @@
 
 // Easy second spell. Six boundary projectiles each own one impact emitter.
 // The 24 curve histories share a half-resolution playfield bitmap.
-module boss_card2_engine (
+module boss_card2_engine #(parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [19:0] hp_pixel,output [7:0] laser_copy,
+    input trig_wr,input [12:0] trig_addr,input [31:0] trig_value,
     input wire clk, reset_n, enable, frame_pulse, miss_clear,
     input wire [9:0] boss_x, boss_y, player_x, player_y, scan_x, scan_y,
  input wire [6:0] player_fx,player_fy,
@@ -89,7 +90,7 @@ module boss_card2_engine (
             wire start_curve = enable && frame_pulse && emitter_active[e] && emitter_age[e] == c*10;
             wire signed [15:0] lookup_angle, lookup_cos, lookup_sin;
             wire motion_busy;
-            angle_lut u_lookup(.aclk(clk),.s_axis_phase_tvalid(enable && emitter_active[e]),.s_axis_phase_tdata(lookup_angle),
+            angle_lut u_lookup(.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),.aclk(clk),.s_axis_phase_tvalid(enable && emitter_active[e]),.s_axis_phase_tdata(lookup_angle),
                 .m_axis_dout_tdata({lookup_sin,lookup_cos}));
             curve_laser_motion #(.SYNC_HISTORY(1)) u_curve(.clk(clk),.reset_n(reset_n),.clear(!enable || miss_clear || !emitter_active[e]),
                 .start(start_curve),.frame_pulse(frame_pulse),.start_x(emitter_x[e]),.start_y(emitter_y[e]),
@@ -108,7 +109,7 @@ module boss_card2_engine (
         else frame_delay <= {frame_delay[1:0],frame_pulse};
     end
     wire curve_draw, curve_core, curve_hit, curve_graze;
-    curve_laser_shared_render u_render(.clk(clk),.reset_n(reset_n),.clear(!enable || miss_clear),
+    curve_laser_shared_render #(.DDR_VIDEO(DDR_VIDEO)) u_render(.hp_pixel(hp_pixel),.copy_addr(copy_addr),.laser_copy(laser_copy),.clk(clk),.reset_n(reset_n),.clear(!enable || miss_clear),
         .frame_pulse(frame_delay[2]),.laser_index(laser_index),.read_offset(read_offset),
         .selected_active(laser_index < 24 ? curve_active[laser_index] : 1'b0),
         .selected_count(laser_index < 24 ? curve_count[laser_index] : 7'd0),

@@ -6,7 +6,8 @@
     "zImage": 67108864,
     "keyboard_initramfs.cpio.gz": 150994944,
     "junko.dtb": 134217728,
-    "junko_textures.bin": 535822336
+    "junko_textures.bin": 535822336,
+    "junko_sfx.bin": 535691264
   },
   "files": {
     "zImage": {
@@ -27,23 +28,23 @@
     },
     "../touhou_usb_keyboard.bit": {
       "size": 4045671,
-      "sha256": "e50a917089f82bf2a50a2c707156929fedb38bb0f0fe633e99f8f182658429a7"
+      "sha256": "32f403c4c9892aa08b78cd0b0552db0bf971df89360836904afa101b16e93892"
     },
     "ps7_init.tcl": {
-      "size": 34222,
-      "sha256": "4e636414a145106a8c88d185520aa611ef2998430796a05dea1533b88555bd15"
+      "size": 35039,
+      "sha256": "e94b0952f6750559dc7874e1e000cd20682b990f9b32af33cd122b189c8f4d3d"
     },
     "boot_linux.elf": {
       "size": 66092,
       "sha256": "0dae5ad86000bb18fd96edfdc6e8a865bb5eeee14f3fbf01c692d4adf81d6956"
     },
     "start_usb_keyboard.tcl": {
-      "size": 3302,
-      "sha256": "066240111888d63f97bac52f79e2696b84f4034d84bc571c661b8ae11998d8b6"
+      "size": 3422,
+      "sha256": "b47f9d5fb011f13392e5c60facf0ef8426999b8b842db2f863617a58f1fdcae9"
     },
     "../junko_usb_bd.bit": {
       "size": 4045671,
-      "sha256": "e50a917089f82bf2a50a2c707156929fedb38bb0f0fe633e99f8f182658429a7"
+      "sha256": "32f403c4c9892aa08b78cd0b0552db0bf971df89360836904afa101b16e93892"
     },
     "junko.dtb": {
       "size": 17981,
@@ -52,6 +53,10 @@
     "junko_textures.bin": {
       "size": 327680,
       "sha256": "d30f4904e17db99fd59dd2344616bb4aaca8592aa9f3064299636e36e0928833"
+    },
+    "junko_sfx.bin": {
+      "size": 131072,
+      "sha256": "b0ba03ec10844edf31f02fd06862fb680204604b74a1985e76bc7f21a2bd7f4a"
     }
   },
   "validation": "Release files checked against Junko SD boot partitions (local music excluded)."

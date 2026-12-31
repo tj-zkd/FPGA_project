@@ -24,3 +24,11 @@ validate_bd_design
 regenerate_bd_layout
 save_bd_design
 }
+
+if {![llength [get_bd_intf_ports -quiet S_AXI_HP1_0]]} {
+ set_property CONFIG.PCW_USE_S_AXI_HP1 1 [get_bd_cells ps7]
+ connect_bd_net [get_bd_pins clocks/clk_out1] [get_bd_pins ps7/S_AXI_HP1_ACLK]
+ make_bd_intf_pins_external [get_bd_intf_pins ps7/S_AXI_HP1]
+}
+set_property CONFIG.ASSOCIATED_BUSIF S_AXI_HP0_0:S_AXI_HP1_0 [get_bd_ports pclk]
+assign_bd_address

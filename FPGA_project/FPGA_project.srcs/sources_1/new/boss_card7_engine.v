@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 // Final spell shares the 384x448 four-lane double buffer with spell one.
-module boss_card7_engine #(parameter BULLETS=1024)(
+module boss_card7_engine #(parameter BULLETS=1024)(output wire shot_written,
  input wire miss_clear,
  output wire rot_start,
  output wire [15:0] rot_angle,
@@ -307,5 +307,6 @@ module boss_card7_engine #(parameter BULLETS=1024)(
    endcase
   end
  end
+ assign shot_written=spawn_write && enable && !miss_clear;
 endmodule
 
