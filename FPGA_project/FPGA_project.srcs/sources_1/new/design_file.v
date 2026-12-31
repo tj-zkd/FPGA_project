@@ -54,7 +54,13 @@ module design_file(
  wire h_arvalid,h_arready,h_rvalid,h_rlast,h_awvalid,h_awready,h_wvalid,h_wready,h_wlast,h_bvalid;
  wire [1:0] h_rresp,h_bresp;
  wire [63:0] h_rdata,h_wdata;
- uart_ps_wrapper ps(.rot_start(rot_start),
+ wire [15:0] rv_addr;
+ wire [31:0] rv_wr,rv_rd;
+ wire [3:0] rv_we;
+ wire rv_en,rv_ready,rv_consume;
+ wire [7:0] rv_count;
+ wire [10:0] rv_snapshot;
+ uart_ps_wrapper ps(.loader_addr(rv_addr),.loader_din(rv_wr),.loader_dout(rv_rd),.loader_en(rv_en),.loader_we(rv_we),.loader_rst(),.loader_clk(),.rot_start(rot_start),
  .rot_angle(rot_angle),
  .rot_done(rot_done),
  .rot_result(rot_result),
@@ -167,7 +173,9 @@ module design_file(
  hp_video video(pclk,reset_n,textures_ready,video_capture,de,gx,gy,copy_addr,{laser_copy,bullet_copy},hp_pixel,
   h_awaddr,h_awvalid,h_awready,h_wdata,h_wvalid,h_wlast,h_wready,h_bvalid,h_bresp,
   h_araddr,h_arvalid,h_arready,h_rdata,h_rvalid,h_rlast,h_rresp,video_fault);
- touhou_core #(.DDR_VIDEO(1)) game(.hp_pixel(hp_pixel),.copy_addr(copy_addr),.bullet_copy(bullet_copy),.laser_copy(laser_copy),.video_capture(video_capture),.paused(paused),.sound_events(sound_events),.textures_ready(textures_ready),
+ rv_rules schedule(.clk(pclk),.rst_n(reset_n),.snapshot(rv_snapshot),.consume(rv_consume),.video_fault(video_fault),
+ .ha(rv_addr),.hw(rv_wr),.he(rv_en),.hwe(rv_we),.hr(rv_rd),.count(rv_count),.ready(rv_ready));
+ touhou_core #(.DDR_VIDEO(1)) game(.rv_ready(rv_ready),.rv_count(rv_count),.rv_snapshot(rv_snapshot),.rv_consume(rv_consume),.hp_pixel(hp_pixel),.copy_addr(copy_addr),.bullet_copy(bullet_copy),.laser_copy(laser_copy),.video_capture(video_capture),.paused(paused),.sound_events(sound_events),.textures_ready(textures_ready),
  .rot_start(rot_start),
  .rot_angle(rot_angle),
  .rot_done(rot_done),

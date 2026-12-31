@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x57306BAF5A909E45",
+      "boundary_crc": "0x7CD31D221740EB8C",
       "device": "xc7z020clg400-2",
       "name": "uart_ps",
       "synth_flow_mode": "None",
@@ -19,7 +19,9 @@
       "trig": "",
       "mac_x": "",
       "mac_y": "",
-      "encoder": ""
+      "encoder": "",
+      "rv_mem": "",
+      "rv_axi": ""
     },
     "interface_ports": {
       "FIXED_IO_0": {
@@ -289,6 +291,34 @@
           },
           "WUSER_WIDTH": {
             "value": "0"
+          }
+        }
+      },
+      "loader": {
+        "mode": "Master",
+        "vlnv": "xilinx.com:interface:bram_rtl:1.0",
+        "parameters": {
+          "MASTER_TYPE": {
+            "value": "BRAM_CTRL"
+          },
+          "MEM_ECC": {
+            "value": "NONE",
+            "value_src": "user_prop"
+          },
+          "MEM_SIZE": {
+            "value": "65536",
+            "value_src": "ip_prop"
+          },
+          "MEM_WIDTH": {
+            "value": "32",
+            "value_src": "ip_prop"
+          },
+          "READ_LATENCY": {
+            "value": "1",
+            "value_src": "user_prop"
+          },
+          "READ_WRITE_MODE": {
+            "value": "READ_WRITE"
           }
         }
       }
@@ -1320,7 +1350,7 @@
             "value": "Share reset pin"
           },
           "PCW_USE_M_AXI_GP0": {
-            "value": "0"
+            "value": "1"
           },
           "PCW_USE_S_AXI_HP0": {
             "value": "1"
@@ -1490,6 +1520,30 @@
       "encoder": {
         "vlnv": "local.org:user:junko_pcm:1.0",
         "xci_name": "uart_ps_encoder_2"
+      },
+      "rv_mem": {
+        "vlnv": "xilinx.com:ip:axi_bram_ctrl:4.1",
+        "xci_name": "uart_ps_rv_mem_0",
+        "parameters": {
+          "PROTOCOL": {
+            "value": "AXI4LITE"
+          },
+          "SINGLE_PORT_BRAM": {
+            "value": "1"
+          }
+        }
+      },
+      "rv_axi": {
+        "vlnv": "xilinx.com:ip:axi_protocol_converter:2.1",
+        "xci_name": "uart_ps_rv_axi_0",
+        "parameters": {
+          "MI_PROTOCOL": {
+            "value": "AXI4LITE"
+          },
+          "SI_PROTOCOL": {
+            "value": "AXI3"
+          }
+        }
       }
     },
     "interface_nets": {
@@ -1505,10 +1559,28 @@
           "ps7/S_AXI_HP0"
         ]
       },
+      "ps7_M_AXI_GP0": {
+        "interface_ports": [
+          "ps7/M_AXI_GP0",
+          "rv_axi/S_AXI"
+        ]
+      },
       "ps7_FIXED_IO": {
         "interface_ports": [
           "FIXED_IO_0",
           "ps7/FIXED_IO"
+        ]
+      },
+      "rv_axi_M_AXI": {
+        "interface_ports": [
+          "rv_axi/M_AXI",
+          "rv_mem/S_AXI"
+        ]
+      },
+      "rv_mem_BRAM_PORTA": {
+        "interface_ports": [
+          "loader",
+          "rv_mem/BRAM_PORTA"
         ]
       },
       "ps7_DDR": {
@@ -1548,7 +1620,10 @@
           "mac_x/CLK",
           "mac_y/CLK",
           "encoder/PixelClk",
-          "ps7/S_AXI_HP1_ACLK"
+          "ps7/S_AXI_HP1_ACLK",
+          "ps7/M_AXI_GP0_ACLK",
+          "rv_axi/aclk",
+          "rv_mem/s_axi_aclk"
         ]
       },
       "clocks_clk_out2": {
@@ -1584,7 +1659,9 @@
           "reset_n",
           "timing/resetn",
           "trig/aresetn",
-          "encoder/aRst_n"
+          "encoder/aRst_n",
+          "rv_axi/aresetn",
+          "rv_mem/s_axi_aresetn"
         ]
       },
       "timing_hsync_out": {
@@ -1766,6 +1843,21 @@
                 "address_block": "/ps7/S_AXI_HP1/HP1_DDR_LOWOCM",
                 "offset": "0x00000000",
                 "range": "1G"
+              }
+            }
+          }
+        }
+      },
+      "/ps7": {
+        "address_spaces": {
+          "Data": {
+            "range": "4G",
+            "width": "32",
+            "segments": {
+              "SEG_rv_mem_Mem0": {
+                "address_block": "/rv_mem/S_AXI/Mem0",
+                "offset": "0x42000000",
+                "range": "64K"
               }
             }
           }

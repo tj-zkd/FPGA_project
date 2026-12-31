@@ -1,0 +1,136 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Thu Dec 31 22:41:43 2026
+| Host         : LAPTOP-V5CU08Q1 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file rv/out/hier.txt
+| Design       : design_file
+| Device       : 7z020clg400-2
+| Design State : Routed
+----------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------------------------------------+-----------------------------+------------+------------+---------+------+-------+--------+--------+--------------+
+|                   Instance                   |            Module           | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP48 Blocks |
++----------------------------------------------+-----------------------------+------------+------------+---------+------+-------+--------+--------+--------------+
+| design_file                                  |                       (top) |      37119 |      33041 |    3964 |  114 | 14206 |     94 |     12 |          128 |
+|   (design_file)                              |                       (top) |       1559 |       1556 |       0 |    3 |   115 |      2 |      0 |            0 |
+|   game                                       |                 touhou_core |      30383 |      27440 |    2896 |   47 | 10212 |     80 |     10 |          126 |
+|     (game)                                   |                 touhou_core |       2958 |       2929 |       0 |   29 |   961 |      0 |      0 |           14 |
+|     lines                                    |                 junko_lines |        141 |        141 |       0 |    0 |   111 |      3 |      0 |            0 |
+|     pair_display                             |                  fairy_pair |         83 |         81 |       0 |    2 |    29 |      6 |      1 |            0 |
+|     shards                                   |               junko_shatter |        361 |        345 |       0 |   16 |   216 |      0 |      4 |            0 |
+|     trig_service                             |          junko_trig_service |        171 |        171 |       0 |    0 |   140 |      7 |      0 |            0 |
+|     u_boss1_motion                           |                boss1_motion |        425 |        425 |       0 |    0 |   188 |      0 |      1 |            3 |
+|       (u_boss1_motion)                       |                boss1_motion |        421 |        421 |       0 |    0 |   155 |      0 |      1 |            3 |
+|       u_trig                                 |         steering_client_324 |         11 |         11 |       0 |    0 |    33 |      0 |      0 |            0 |
+|     u_card1                                  |           boss_card1_engine |       3744 |       3248 |     496 |    0 |   961 |     25 |      0 |           18 |
+|       (u_card1)                              |           boss_card1_engine |       3693 |       3197 |     496 |    0 |   910 |     25 |      0 |           16 |
+|       u_bullet_collision                     | player_bullet_collision_322 |         45 |         45 |       0 |    0 |     0 |      0 |      0 |            2 |
+|       u_card1_cordic                         |         steering_client_323 |          6 |          6 |       0 |    0 |    51 |      0 |      0 |            0 |
+|     u_card2                                  |           boss_card2_engine |      10476 |       9132 |    1344 |    0 |  3389 |     34 |      1 |           62 |
+|       (u_card2)                              |           boss_card2_engine |       1900 |       1900 |       0 |    0 |   560 |      0 |      0 |            0 |
+|       g_curve_emitter[0].g_curve[0].u_curve  |          curve_laser_motion |        352 |        296 |      56 |    0 |   133 |      0 |      0 |            2 |
+|       g_curve_emitter[0].g_curve[0].u_lookup |               angle_lut_274 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[0].g_curve[1].u_curve  |      curve_laser_motion_275 |        378 |        322 |      56 |    0 |   133 |      0 |      0 |            2 |
+|       g_curve_emitter[0].g_curve[1].u_lookup |               angle_lut_276 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[0].g_curve[2].u_curve  |      curve_laser_motion_277 |        365 |        309 |      56 |    0 |   132 |      0 |      0 |            2 |
+|       g_curve_emitter[0].g_curve[2].u_lookup |               angle_lut_278 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[0].g_curve[3].u_curve  |      curve_laser_motion_279 |        323 |        267 |      56 |    0 |   132 |      0 |      0 |            2 |
+|       g_curve_emitter[0].g_curve[3].u_lookup |               angle_lut_280 |          1 |          1 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[1].g_curve[0].u_curve  |      curve_laser_motion_281 |        328 |        272 |      56 |    0 |   133 |      0 |      0 |            2 |
+|       g_curve_emitter[1].g_curve[0].u_lookup |               angle_lut_282 |          1 |          1 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[1].g_curve[1].u_curve  |      curve_laser_motion_283 |        351 |        295 |      56 |    0 |   133 |      0 |      0 |            2 |
+|       g_curve_emitter[1].g_curve[1].u_lookup |               angle_lut_284 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[1].g_curve[2].u_curve  |      curve_laser_motion_285 |        337 |        281 |      56 |    0 |   132 |      0 |      0 |            2 |
+|       g_curve_emitter[1].g_curve[2].u_lookup |               angle_lut_286 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[1].g_curve[3].u_curve  |      curve_laser_motion_287 |        323 |        267 |      56 |    0 |   132 |      0 |      0 |            2 |
+|       g_curve_emitter[1].g_curve[3].u_lookup |               angle_lut_288 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[2].g_curve[0].u_curve  |      curve_laser_motion_289 |        326 |        270 |      56 |    0 |   133 |      0 |      0 |            2 |
+|       g_curve_emitter[2].g_curve[0].u_lookup |               angle_lut_290 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[2].g_curve[1].u_curve  |      curve_laser_motion_291 |        352 |        296 |      56 |    0 |   133 |      0 |      0 |            2 |
+|       g_curve_emitter[2].g_curve[1].u_lookup |               angle_lut_292 |          2 |          2 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[2].g_curve[2].u_curve  |      curve_laser_motion_293 |        339 |        283 |      56 |    0 |   132 |      0 |      0 |            2 |
+|       g_curve_emitter[2].g_curve[2].u_lookup |               angle_lut_294 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[2].g_curve[3].u_curve  |      curve_laser_motion_295 |        323 |        267 |      56 |    0 |   132 |      0 |      0 |            2 |
+|       g_curve_emitter[2].g_curve[3].u_lookup |               angle_lut_296 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[3].g_curve[0].u_curve  |      curve_laser_motion_297 |        325 |        269 |      56 |    0 |   133 |      0 |      0 |            2 |
+|       g_curve_emitter[3].g_curve[0].u_lookup |               angle_lut_298 |          1 |          1 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[3].g_curve[1].u_curve  |      curve_laser_motion_299 |        350 |        294 |      56 |    0 |   133 |      0 |      0 |            2 |
+|       g_curve_emitter[3].g_curve[1].u_lookup |               angle_lut_300 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[3].g_curve[2].u_curve  |      curve_laser_motion_301 |        339 |        283 |      56 |    0 |   132 |      0 |      0 |            2 |
+|       g_curve_emitter[3].g_curve[2].u_lookup |               angle_lut_302 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[3].g_curve[3].u_curve  |      curve_laser_motion_303 |        326 |        270 |      56 |    0 |   132 |      0 |      0 |            2 |
+|       g_curve_emitter[3].g_curve[3].u_lookup |               angle_lut_304 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[4].g_curve[0].u_curve  |      curve_laser_motion_305 |         58 |          2 |      56 |    0 |    40 |      0 |      0 |            2 |
+|       g_curve_emitter[4].g_curve[1].u_curve  |      curve_laser_motion_306 |         58 |          2 |      56 |    0 |    40 |      0 |      0 |            2 |
+|       g_curve_emitter[4].g_curve[1].u_lookup |               angle_lut_307 |          0 |          0 |       0 |    0 |     0 |      1 |      0 |            0 |
+|       g_curve_emitter[4].g_curve[2].u_curve  |      curve_laser_motion_308 |         58 |          2 |      56 |    0 |    40 |      0 |      0 |            2 |
+|       g_curve_emitter[4].g_curve[3].u_curve  |      curve_laser_motion_309 |         58 |          2 |      56 |    0 |    40 |      0 |      0 |            2 |
+|       g_curve_emitter[4].g_curve[3].u_lookup |               angle_lut_310 |         16 |         16 |       0 |    0 |     0 |      0 |      0 |            0 |
+|       g_curve_emitter[5].g_curve[0].u_curve  |      curve_laser_motion_311 |         58 |          2 |      56 |    0 |    40 |      0 |      0 |            2 |
+|       g_curve_emitter[5].g_curve[1].u_curve  |      curve_laser_motion_312 |         58 |          2 |      56 |    0 |    40 |      0 |      0 |            2 |
+|       g_curve_emitter[5].g_curve[2].u_curve  |      curve_laser_motion_313 |         58 |          2 |      56 |    0 |    40 |      0 |      0 |            2 |
+|       g_curve_emitter[5].g_curve[3].u_curve  |      curve_laser_motion_314 |         58 |          2 |      56 |    0 |    40 |      0 |      0 |            2 |
+|       g_emitters[0].u_seed                   |         boss_card2_boundary |        256 |        256 |       0 |    0 |    74 |      0 |      0 |            0 |
+|       g_emitters[0].u_seed_collision         | player_bullet_collision_315 |         12 |         12 |       0 |    0 |     0 |      0 |      0 |            2 |
+|       g_emitters[1].u_seed                   |     boss_card2_boundary_316 |        238 |        238 |       0 |    0 |    74 |      0 |      0 |            0 |
+|       g_emitters[1].u_seed_collision         | player_bullet_collision_317 |         12 |         12 |       0 |    0 |     0 |      0 |      0 |            2 |
+|       g_emitters[2].u_seed                   |     boss_card2_boundary_318 |        220 |        220 |       0 |    0 |    53 |      0 |      0 |            0 |
+|       g_emitters[2].u_seed_collision         | player_bullet_collision_319 |         16 |         16 |       0 |    0 |     0 |      0 |      0 |            2 |
+|       g_emitters[3].u_seed                   |     boss_card2_boundary_320 |        206 |        206 |       0 |    0 |    53 |      0 |      0 |            0 |
+|       g_emitters[3].u_seed_collision         | player_bullet_collision_321 |         12 |         12 |       0 |    0 |     0 |      0 |      0 |            2 |
+|       u_render                               |   curve_laser_shared_render |       1474 |       1474 |       0 |    0 |   122 |     16 |      0 |            6 |
+|       u_schedule                             |        boss_card2_scheduler |         77 |         77 |       0 |    0 |    13 |      0 |      0 |            0 |
+|       u_seed_rom                             |              card2_seed_rom |        146 |        146 |       0 |    0 |     0 |      1 |      1 |            0 |
+|     u_card2_boss_motion                      |          boss2_spell_motion |        538 |        538 |       0 |    0 |   164 |      0 |      0 |            3 |
+|       (u_card2_boss_motion)                  |          boss2_spell_motion |        530 |        530 |       0 |    0 |   131 |      0 |      0 |            3 |
+|       u_trig                                 |             steering_client |         15 |         15 |       0 |    0 |    33 |      0 |      0 |            0 |
+|     u_card7                                  |           boss_card7_engine |       4454 |       4454 |       0 |    0 |  1543 |      3 |      0 |            2 |
+|       (u_card7)                              |           boss_card7_engine |       4443 |       4443 |       0 |    0 |  1543 |      3 |      0 |            0 |
+|       u_bullet_collision                     | player_bullet_collision_273 |         11 |         11 |       0 |    0 |     0 |      0 |      0 |            2 |
+|     u_gpu_ebul                               |          gpu_bullet_manager |       6972 |       5916 |    1056 |    0 |  2500 |      1 |      3 |           24 |
+|       (u_gpu_ebul)                           |          gpu_bullet_manager |       5806 |       4750 |    1056 |    0 |  2500 |      1 |      3 |           20 |
+|       u_boss1_collision                      |     player_bullet_collision |         81 |         81 |       0 |    0 |     0 |      0 |      0 |            2 |
+|       u_projectile_collision                 | player_bullet_collision_272 |       1085 |       1085 |       0 |    0 |     0 |      0 |      0 |            2 |
+|     u_math                                   |                   angle_lut |         66 |         66 |       0 |    0 |    10 |      1 |      0 |            0 |
+|   keyboard                                   |                 ps_keyboard |         69 |         69 |       0 |    0 |    45 |      0 |      0 |            0 |
+|   mixer                                      |                 junko_sound |        691 |        471 |     220 |    0 |   303 |      0 |      0 |            0 |
+|     (mixer)                                  |                 junko_sound |        245 |        201 |      44 |    0 |   175 |      0 |      0 |            0 |
+|     voice0                                   |                  th11_voice |        122 |         78 |      44 |    0 |    32 |      0 |      0 |            0 |
+|     voice1                                   |  th11_voice__parameterized0 |        106 |         62 |      44 |    0 |    32 |      0 |      0 |            0 |
+|     voice2                                   |  th11_voice__parameterized1 |        110 |         66 |      44 |    0 |    32 |      0 |      0 |            0 |
+|     voice3                                   |  th11_voice__parameterized2 |        110 |         66 |      44 |    0 |    32 |      0 |      0 |            0 |
+|   ps                                         |             uart_ps_wrapper |       2214 |       2150 |       0 |   64 |  2444 |      0 |      0 |            2 |
+|     (ps)                                     |             uart_ps_wrapper |        121 |        121 |       0 |    0 |     0 |      0 |      0 |            0 |
+|     uart_ps_i                                |                     uart_ps |       2093 |       2029 |       0 |   64 |  2444 |      0 |      0 |            2 |
+|       (uart_ps_i)                            |                     uart_ps |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|       clocks                                 |            uart_ps_clocks_0 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|       encoder                                |           uart_ps_encoder_2 |        609 |        609 |       0 |    0 |   601 |      0 |      0 |            0 |
+|       mac_x                                  |             uart_ps_mac_x_0 |          0 |          0 |       0 |    0 |    94 |      0 |      0 |            1 |
+|       mac_y                                  |             uart_ps_mac_y_0 |          0 |          0 |       0 |    0 |    94 |      0 |      0 |            1 |
+|       ps7                                    |               uart_ps_ps7_0 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|       rst                                    |               uart_ps_rst_0 |         15 |         14 |       0 |    1 |    33 |      0 |      0 |            0 |
+|       rv_axi                                 |            uart_ps_rv_axi_0 |        389 |        330 |       0 |   59 |   484 |      0 |      0 |            0 |
+|       rv_mem                                 |            uart_ps_rv_mem_0 |         29 |         29 |       0 |    0 |    12 |      0 |      0 |            0 |
+|       timing                                 |            uart_ps_timing_0 |         68 |         68 |       0 |    0 |    89 |      0 |      0 |            0 |
+|       trig                                   |              uart_ps_trig_0 |        983 |        979 |       0 |    4 |  1037 |      0 |      0 |            0 |
+|       zero                                   |              uart_ps_zero_0 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|   schedule                                   |                    rv_rules |        994 |        994 |       0 |    0 |   913 |     12 |      2 |            0 |
+|     (schedule)                               |                    rv_rules |        102 |        102 |       0 |    0 |   185 |     12 |      0 |            0 |
+|     cpu                                      |                    VexRiscv |        892 |        892 |       0 |    0 |   728 |      0 |      2 |            0 |
+|       (cpu)                                  |                    VexRiscv |        753 |        753 |       0 |    0 |   695 |      0 |      2 |            0 |
+|       IBusSimplePlugin_rspJoin_rspBuffer_c   |        StreamFifoLowLatency |        139 |        139 |       0 |    0 |    33 |      0 |      0 |            0 |
+|   video                                      |                    hp_video |       1224 |        376 |     848 |    0 |   174 |      0 |      0 |            0 |
++----------------------------------------------+-----------------------------+------------+------------+---------+------+-------+--------+--------+--------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

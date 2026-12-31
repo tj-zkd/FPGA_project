@@ -7,7 +7,7 @@ module gpu_bullet_manager #(
     parameter signed [17:0] ACCEL_X = 0,
     parameter signed [17:0] ACCEL_Y = 0,
     parameter [7:0] ACCEL_FRAMES = 0
-)(output wire shot_written,
+)(input rv_ready,input [7:0] rv_count,output [10:0] rv_snapshot,output rv_consume,output wire shot_written,
     input trig_wr,input [12:0] trig_addr,input [31:0] trig_value,
     input            i_clk_25M,     // 统一的 25.175MHz 像素时钟
     input            i_rst_n,
@@ -232,7 +232,15 @@ module gpu_bullet_manager #(
     wire signed [19:0] boss_fx = $signed({1'b0, i_boss_x, 6'b0});
     wire signed [19:0] boss_fy = $signed({1'b0, i_boss_y, 6'b0});
     // Lock onto the player's focus point on each five-way volley.
-    wire fairy_aim=i_pattern_phase==0 && (pattern_timer==23 || pattern_timer==29 || pattern_timer==53 || pattern_timer==59);
+    assign rv_snapshot={fairy_alive,pattern_timer};
+    assign rv_consume=i_frame_pulse && state==S_IDLE && i_fire_en && !i_clear && i_pattern_phase==0 && r_phase==0;
+    wire old_aim=pattern_timer==23 || pattern_timer==29 || pattern_timer==53 || pattern_timer==59;
+    reg use_rv;
+    always @(*) case(rv_ready)
+       1'b1:use_rv=1;
+       default:use_rv=0;
+    endcase
+    wire fairy_aim=i_pattern_phase==0 && (use_rv ? rv_count==5 : old_aim);
     wire [9:0] aim_origin_x=fairy_aim ? (pattern_timer<30 ? 128 : 320) : i_boss_x;
     wire [9:0] aim_origin_y=fairy_aim ? 112 : i_boss_y;
     wire signed [15:0] aim_dx = ($signed({6'b0, i_player_x}) + 16'sd14) - $signed({6'b0, aim_origin_x});
@@ -697,7 +705,8 @@ module gpu_bullet_manager #(
         w_spawn_count = 5'd0;
         if (i_fire_en) begin
             case (i_pattern_phase)
-                0: if((pattern_timer==20 && fairy_alive[0]) || (pattern_timer==50 && fairy_alive[1])) w_spawn_count=20;
+                0: if(use_rv) w_spawn_count=rv_count;
+                   else if((pattern_timer==20 && fairy_alive[0]) || (pattern_timer==50 && fairy_alive[1])) w_spawn_count=20;
                    // Left owns aimed fire until defeated. The two ring timers are independent.
                    else if(fairy_aim && (pattern_timer<30 ? fairy_alive[0] : (!fairy_alive[0] && fairy_alive[1]))) w_spawn_count=5;
                 // Boss1 Easy: 96 bullets every 180 frames, after 60 frames.

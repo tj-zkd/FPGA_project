@@ -4,6 +4,7 @@ module touhou_core #(
     // Zero leaves the laser unassigned; 1..6 selects its firing phase.
     parameter DDR_VIDEO=0,parameter [2:0] LASER_PHASE = 3'd0
 )(
+ input rv_ready,input [7:0] rv_count,output [10:0] rv_snapshot,output rv_consume,
  input [15:0] copy_addr,input [19:0] hp_pixel,output [7:0] laser_copy,output [11:0] bullet_copy,output video_capture,
  input wire textures_ready,output wire [5:0] sound_events,output wire paused,
  output wire rot_start,
@@ -823,7 +824,7 @@ module touhou_core #(
     reg r_laser_draw_d0;
     always @(posedge w_clk_25M) r_laser_draw_d0 <= w_laser_draw;
 
-    gpu_bullet_manager #(.N_BULLETS(512)) u_gpu_ebul(.fairy_alive({fairy_r!=0,fairy_l!=0}),.shot_written(u_gpu_ebul_shot),.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),
+    gpu_bullet_manager #(.N_BULLETS(512)) u_gpu_ebul(.rv_ready(rv_ready),.rv_count(rv_count),.rv_snapshot(rv_snapshot),.rv_consume(rv_consume),.fairy_alive({fairy_r!=0,fairy_l!=0}),.shot_written(u_gpu_ebul_shot),.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),
         .i_clk_25M(w_clk_25M),
         .i_rst_n(w_rst_n),
         .i_clear(miss_clear || (w_start_edge && game_state != ST_PLAY)),

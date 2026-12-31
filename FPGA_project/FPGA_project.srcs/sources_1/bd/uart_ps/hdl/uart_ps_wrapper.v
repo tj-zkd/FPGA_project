@@ -1,7 +1,7 @@
 //Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-//Date        : Thu Dec 31 14:19:45 2026
+//Date        : Thu Dec 31 23:14:00 2026
 //Host        : LAPTOP-V5CU08Q1 running 64-bit major release  (build 9200)
 //Command     : generate_target uart_ps_wrapper.bd
 //Design      : uart_ps_wrapper
@@ -116,6 +116,13 @@ module uart_ps_wrapper
     hdmi_oen,
     hs,
     hs_pipe,
+    loader_addr,
+    loader_clk,
+    loader_din,
+    loader_dout,
+    loader_en,
+    loader_rst,
+    loader_we,
     mac_x_A,
     mac_x_B,
     mac_x_C,
@@ -243,6 +250,13 @@ module uart_ps_wrapper
   output hdmi_oen;
   output hs;
   input hs_pipe;
+  output [15:0]loader_addr;
+  output loader_clk;
+  output [31:0]loader_din;
+  input [31:0]loader_dout;
+  output loader_en;
+  output loader_rst;
+  output [3:0]loader_we;
   input [17:0]mac_x_A;
   input [17:0]mac_x_B;
   input [47:0]mac_x_C;
@@ -371,6 +385,13 @@ module uart_ps_wrapper
   wire hdmi_oen;
   wire hs;
   wire hs_pipe;
+  wire [15:0]loader_addr;
+  wire loader_clk;
+  wire [31:0]loader_din;
+  wire [31:0]loader_dout;
+  wire loader_en;
+  wire loader_rst;
+  wire [3:0]loader_we;
   wire [17:0]mac_x_A;
   wire [17:0]mac_x_B;
   wire [47:0]mac_x_C;
@@ -500,6 +521,13 @@ module uart_ps_wrapper
         .hdmi_oen(hdmi_oen),
         .hs(hs),
         .hs_pipe(hs_pipe),
+        .loader_addr(loader_addr),
+        .loader_clk(loader_clk),
+        .loader_din(loader_din),
+        .loader_dout(loader_dout),
+        .loader_en(loader_en),
+        .loader_rst(loader_rst),
+        .loader_we(loader_we),
         .mac_x_A(mac_x_A),
         .mac_x_B(mac_x_B),
         .mac_x_C(mac_x_C),

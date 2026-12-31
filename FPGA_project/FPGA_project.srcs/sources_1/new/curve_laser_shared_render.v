@@ -118,7 +118,8 @@ module curve_laser_shared_render #(parameter DDR_VIDEO=0)(input [15:0] copy_addr
         assign core_pixels[l]=scan_bank_q ? c1 : c0;
         end
     end endgenerate
-    always @(posedge clk or negedge reset_n) begin
+    // The read address now drives synchronous history BRAM. Reset its controller synchronously.
+    always @(posedge clk) begin
         if (!reset_n) begin
             state <= CLEAR; clear_address <= 0; laser_index <= 0; read_offset <= 0;
             graze <= 0; laser_graze_seen <= 0;

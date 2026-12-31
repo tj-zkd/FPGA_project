@@ -23,6 +23,7 @@ set bd [get_files */uart_ps.bd]
 open_bd_design $bd
 source $base/video_bd.tcl
 source $base/junko_bd.tcl
+source $base/rv/bd.tcl
 foreach path {*/rgb2dvi_0/rgb2dvi_0.xci */video_clock/video_clock.xci} {
  set old [get_files -quiet $path]
  if {[llength $old]} {remove_files $old}

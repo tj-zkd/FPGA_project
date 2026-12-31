@@ -74,34 +74,19 @@ module boss_card2_engine #(parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [
 
     wire [4:0] laser_index;
     wire [5:0] read_offset;
-    wire [23:0] curve_active, curve_valid;
-    wire [6:0] curve_count [0:23];
-    wire signed [19:0] curve_x [0:23], curve_y [0:23];
-    generate for(e=0;e<6;e=e+1) begin : g_curve_emitter
-        for(c=0;c<4;c=c+1) begin : g_curve
-            localparam integer ID=e*4+c;
-            localparam signed [18:0] OFFSET = c==0 ? 19'sd4289 : c==1 ? -19'sd4289 : c==2 ? 19'sd6434 : -19'sd6434;
-            localparam signed [15:0] TURN = (c==0 || c==2) ? -16'sd286 : 16'sd286;
-            wire signed [18:0] base = emitter_side[e]==0 ? 19'sd0 : emitter_side[e]==1 ? 19'sd25736 :
-                                      emitter_side[e]==2 ? 19'sd12868 : -19'sd12868;
-            wire signed [18:0] raw_angle = base + OFFSET;
-            wire signed [18:0] wrapped_angle = raw_angle > 19'sd25736 ? raw_angle-19'sd51472 :
-                                               raw_angle < -19'sd25736 ? raw_angle+19'sd51472 : raw_angle;
-            wire start_curve = enable && frame_pulse && emitter_active[e] && emitter_age[e] == c*10;
-            wire signed [15:0] lookup_angle, lookup_cos, lookup_sin;
-            wire motion_busy;
-            angle_lut u_lookup(.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),.aclk(clk),.s_axis_phase_tvalid(enable && emitter_active[e]),.s_axis_phase_tdata(lookup_angle),
-                .m_axis_dout_tdata({lookup_sin,lookup_cos}));
-            curve_laser_motion #(.SYNC_HISTORY(1)) u_curve(.clk(clk),.reset_n(reset_n),.clear(!enable || miss_clear || !emitter_active[e]),
-                .start(start_curve),.frame_pulse(frame_pulse),.start_x(emitter_x[e]),.start_y(emitter_y[e]),
-                .start_angle(wrapped_angle[15:0]),.start_speed(18'sd98304),
-                .start_0(16'd0),.duration_0(16'd30),.start_1(16'd30),.duration_1(16'd30),
-                .acceleration_0(18'sd0),.acceleration_1(18'sd0),.turn_rate_0(TURN),.turn_rate_1(-TURN),
-                .lookup_angle(lookup_angle),.lookup_cos(lookup_cos),.lookup_sin(lookup_sin),
-                .read_offset(read_offset),.read_valid(curve_valid[ID]),.read_x(curve_x[ID]),.read_y(curve_y[ID]),
-                .active(curve_active[ID]),.busy(motion_busy),.point_count(curve_count[ID]));
-        end
+    wire [23:0] curve_active;
+    wire [47:0] curve_ages;
+    wire [6:0] count_selected;
+    wire valid_selected;
+    wire [39:0] point_selected;
+    generate for(e=0;e<6;e=e+1) begin : g_curve_age
+       assign curve_ages[8*e+:8]=emitter_age[e];
     end endgenerate
+    card2_tdm curves(.clk(clk),.reset_n(reset_n),.clear(!enable || miss_clear),.frame_pulse(frame_pulse),
+      .trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),
+      .live(emitter_active),.ages(curve_ages),.xs(scatter_x),.ys(scatter_y),.sides(scatter_side),
+      .laser_index(laser_index),.read_offset(read_offset),.active(curve_active),
+      .selected_count(count_selected),.read_valid(valid_selected),.point_q(point_selected));
     reg [2:0] frame_delay;
     always @(posedge clk or negedge reset_n) begin
         if(!reset_n) frame_delay <= 0;
@@ -112,10 +97,8 @@ module boss_card2_engine #(parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [
     curve_laser_shared_render #(.DDR_VIDEO(DDR_VIDEO)) u_render(.hp_pixel(hp_pixel),.copy_addr(copy_addr),.laser_copy(laser_copy),.clk(clk),.reset_n(reset_n),.clear(!enable || miss_clear),
         .frame_pulse(frame_delay[2]),.laser_index(laser_index),.read_offset(read_offset),
         .selected_active(laser_index < 24 ? curve_active[laser_index] : 1'b0),
-        .selected_count(laser_index < 24 ? curve_count[laser_index] : 7'd0),
-        .read_valid(laser_index < 24 ? curve_valid[laser_index] : 1'b0),
-        .read_x(laser_index < 24 ? curve_x[laser_index] : 20'sd0),
-        .read_y(laser_index < 24 ? curve_y[laser_index] : 20'sd0),
+        .selected_count(count_selected),.read_valid(valid_selected),
+        .read_x(point_selected[39:20]),.read_y(point_selected[19:0]),
         .scan_x(scan_x),.scan_y(scan_y),.player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),
         .player_invincible(player_invincible),.draw(curve_draw),.core(curve_core),.hit(curve_hit),.graze(curve_graze),.busy(render_busy));
 
@@ -313,4 +296,101 @@ module boss_card2_engine #(parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [
     assign draw_color = seed_visible ? seed_pixel :
                         (curve_core_d1 || direct_core_d1) ? 12'hfbb : 12'hf33;
     assign hit = enable && (curve_hit || (frame_pulse && direct_hit && !player_invincible));
+endmodule
+
+// Card 2 has a fixed speed of 98304 and zero acceleration. One synchronous
+// trigonometric table and one X/Y datapath serve all 24 virtual heads.
+// Capture before the emitters advance. Rendering does not visit SELECT
+// until 43008 clear clocks later. No extra delay in the HP1 copy path.
+module card2_tdm(
+ input clk,reset_n,clear,frame_pulse,
+ input trig_wr,input [12:0] trig_addr,input [31:0] trig_value,
+ input [5:0] live,input [47:0] ages,input [119:0] xs,ys,input [11:0] sides,
+ input [4:0] laser_index,input [5:0] read_offset,
+ output reg [23:0] active,output [6:0] selected_count,
+ output reg read_valid,output reg [39:0] point_q);
+ localparam IDLE=0, FETCH=1, LOOKUP=2, STEP=3, STORE=4;
+ reg [2:0] state;
+ reg [4:0] id;
+ wire [2:0] e=id[4:2];
+ reg [5:0] was_live;
+ reg [47:0] timer;
+ reg [119:0] origin_x,origin_y;
+ reg [11:0] edge_id;
+ // Age doubles as ring pointer. Owners expire after 200 frames.
+ (* ram_style="distributed" *) reg [7:0] age[0:23];
+ (* ram_style="distributed" *) reg [55:0] heads[0:23];
+ (* ram_style="block" *) reg [39:0] history[0:1535];
+ wire [7:0] age_r=age[laser_index];
+ assign selected_count=active[laser_index] ? (age_r>=63 ? 7'd64 : age_r[6:0]+1'b1) : 7'd0;
+ wire [5:0] rd=age_r[5:0]-read_offset;
+ reg signed [19:0] x,y;
+ reg signed [15:0] a;
+ reg [7:0] ticks;
+ reg spawn,update;
+ reg [39:0] pos;
+ reg [15:0] angle_next;
+ reg [7:0] age_next;
+ wire [7:0] slot_start=id[1:0]==0 ? 0 : id[1:0]==1 ? 10 : id[1:0]==2 ? 20 : 30;
+ wire fresh=timer[8*e+:8]==slot_start;
+ wire [1:0] side=edge_id[2*e+:2];
+ wire signed [18:0] base=side==0 ? 19'sd0 : side==1 ? 19'sd25736 : side==2 ? 19'sd12868 : -19'sd12868;
+ wire signed [18:0] offset=id[1] ? 19'sd6434 : 19'sd4289;
+ wire signed [18:0] initial_angle=id[0] ? base-offset : base+offset;
+ wire signed [18:0] turn=(ticks>=60) ? 19'sd0 : (id[0]^(ticks>=30)) ? 19'sd286 : -19'sd286;
+ wire signed [18:0] raw=spawn ? initial_angle : $signed(a)+turn;
+ wire signed [18:0] wrap=raw>19'sd25736 ? raw-19'sd51472 : raw< -19'sd25736 ? raw+19'sd51472 : raw;
+ wire signed [15:0] co,si;
+ angle_lut trig(.aclk(clk),.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),
+   .s_axis_phase_tvalid(state==LOOKUP),.s_axis_phase_tdata(a),.m_axis_dout_tdata({si,co}));
+ // (signed Q14 * 98304) >>> 21 == (signed Q14 * 3) >>> 6.
+ wire signed [17:0] cx={{2{co[15]}},co}, sy={{2{si[15]}},si};
+ wire signed [17:0] dx=cx+(cx<<<1),dy=sy+(sy<<<1);
+ wire signed [19:0] nx=x+(dx>>>6),ny=y+(dy>>>6);
+ wire write_en=reset_n && !clear && state==STORE && update && live[e];
+ // Keep the BRAM enable behind a synchronous register. Invalidation
+ // always wins over publication if a clear coincides with STORE.
+ reg history_we;
+ always @(posedge clk)begin
+   history_we<=reset_n && !clear && state==STEP && update && live[e];
+   point_q<=history[{laser_index,rd}];
+   read_valid<=active[laser_index] && {1'b0,read_offset}<selected_count;
+   if(history_we)history[{id,age_next[5:0]}]<=pos;
+   if(write_en)begin
+     heads[id]<={pos,angle_next};
+     age[id]<=age_next;
+   end
+ end
+ integer k;
+ always @(posedge clk)begin
+   if(!reset_n || clear)begin
+     state<=IDLE;id<=0;active<=0;was_live<=0;
+   end else begin
+     for(k=0;k<6;k=k+1)if(!live[k])active[k*4+:4]<=0;
+     case(state)
+       IDLE:if(frame_pulse)begin
+         id<=0;state<=FETCH;was_live<=live;timer<=ages;
+         origin_x<=xs;origin_y<=ys;edge_id<=sides;
+       end
+       FETCH:begin
+         {x,y,a}<=heads[id];ticks<=age[id];spawn<=fresh;
+         update<=was_live[e] && (active[id] || fresh);
+         state<=LOOKUP;
+       end
+       LOOKUP:state<=STEP;
+       STEP:begin
+         pos<=spawn ? {origin_x[20*e+:20],origin_y[20*e+:20]} : {nx,ny};
+         age_next<=spawn ? 0 : ticks+1'b1;
+         angle_next<=wrap[15:0];
+         state<=STORE;
+       end
+       STORE:begin
+         if(write_en)active[id]<=1;
+         if(id==23)state<=IDLE;
+         else begin id<=id+1'b1;state<=FETCH;end
+       end
+       default:state<=IDLE;
+     endcase
+   end
+ end
 endmodule

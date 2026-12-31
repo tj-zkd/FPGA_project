@@ -1,0 +1,16 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Thu Dec 31 23:19:44 2026
+| Host         : LAPTOP-V5CU08Q1 running 64-bit major release  (build 9200)
+| Command      : report_timing -delay_type max -slack_lesser_than 0.0 -max_paths 100 -nworst 1 -file D:/fpga/stg/deploy_97fb07c/FPGA_project/tdm/out/usb_setup_violations.txt
+| Design       : design_file
+| Device       : 7z020-clg400
+| Speed File   : -2  PRODUCTION 1.11 2014-09-11
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+No timing paths found.
+
+

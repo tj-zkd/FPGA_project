@@ -13,4 +13,7 @@ foreach {rom count} {rice 8192 fairy 16384 trig_phase 1329 trig_trim 5425 backgr
  if {![string equal -nocase $source_dir $stage]} {file copy -force $path $stage}
  puts "JUNKO_ROM $rom $count"
 }
+file mkdir [file join [pwd] rv]
+set fw [file join $asset_root rv rules.mem]
+if {[file normalize $fw] ne [file normalize rv/rules.mem]} {file copy -force $fw rv/rules.mem}
 set_msg_config -id {Synth 8-4445} -new_severity ERROR
