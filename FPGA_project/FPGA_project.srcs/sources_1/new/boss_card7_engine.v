@@ -1,6 +1,7 @@
 `timescale 1ns / 1ps
 // Final spell shares the 384x448 four-lane double buffer with spell one.
-module boss_card7_engine #(parameter BULLETS=1024)(output wire shot_written,
+module boss_card7_engine #(parameter EXTERNAL_CIRCLE=0,parameter BULLETS=1024)(output [19:0] check_x,check_y,output [1:0] check_kind,input shared_hit,shared_graze,
+ output wire shot_written,
  input wire miss_clear,
  output wire rot_start,
  output wire [15:0] rot_angle,
@@ -196,9 +197,15 @@ module boss_card7_engine #(parameter BULLETS=1024)(output wire shot_written,
  // Source uses circular contact independent of the displayed sprite.
  wire player_contact,player_graze;
  wire signed [19:0] contact_x=$signed(draw_bx)>>>7,contact_y=$signed(draw_by)>>>7;
- player_bullet_collision u_bullet_collision(.bullet_x(contact_x),.bullet_y(contact_y),
-  .player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),.radius_kind(kind==3 ? 2'd1 : 2'd0),
-  .hit(player_contact),.graze(player_graze));
+ assign check_x=contact_x;assign check_y=contact_y;assign check_kind=kind==3 ? 2'd1 : 2'd0;
+ generate if(EXTERNAL_CIRCLE) begin: external_test
+   assign player_contact=shared_hit;
+   assign player_graze=shared_graze;
+ end else begin: standalone_test
+   player_bullet_collision local_circle(.bullet_x(check_x),.bullet_y(check_y),
+     .player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),
+     .radius_kind(check_kind),.hit(player_contact),.graze(player_graze));
+ end endgenerate
  wire spawn_write=state==SPAWN && !active[alloc];
  wire update_write=state==COMMIT_UPDATE;
  wire [CW-1:0] bullet_write_addr=spawn_write ? alloc : ptr;

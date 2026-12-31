@@ -1,7 +1,8 @@
 `timescale 1ns/1ps
 // Easy BossCard1. Each radial seed owns its own trace; moving laser seeds
 // convert to a 14-pixel-wide, up-to-128-pixel-long beam.
-module boss_card1_engine #(parameter N=512,parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [19:0] hp_pixel,output [11:0] bullet_copy,output wire shot_written,
+module boss_card1_engine #(parameter EXTERNAL_CIRCLE=0,parameter N=512,parameter DDR_VIDEO=0)(output [19:0] check_x,check_y,output [1:0] check_kind,input shared_hit,shared_graze,
+ input [15:0] copy_addr,input [19:0] hp_pixel,output [11:0] bullet_copy,output wire shot_written,
  input wire final_mode,miss_clear,
  input wire final_bank,
  input wire [3:0] final_we,
@@ -222,8 +223,15 @@ wire [15:0] write_addr=row_base+(px>>>1);
  wire last_stamp=beam_tip ? stamp==12'd255 : beam ? (segment==127 && cross_idx==13) : birth ? (stamp[5:0]==birth_cells-1 && stamp[11:6]==birth_cells-1) : stamp==end_stamp;
  wire [10:0] pcx={1'b0,player_x}+11'd14,pcy={1'b0,player_y}+11'd23;
  wire bullet_hit_q, bullet_graze_q;
- player_bullet_collision u_bullet_collision(.bullet_x(hit_center_x_q),.bullet_y(hit_center_y_q),
-   .player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),.radius_kind(2'd0),.hit(bullet_hit_q),.graze(bullet_graze_q));
+ assign check_x=hit_center_x_q;assign check_y=hit_center_y_q;assign check_kind=2'd0;
+ generate if(EXTERNAL_CIRCLE) begin: external_test
+   assign bullet_hit_q=shared_hit;
+   assign bullet_graze_q=shared_graze;
+ end else begin: standalone_test
+   player_bullet_collision local_circle(.bullet_x(check_x),.bullet_y(check_y),
+     .player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),
+     .radius_kind(check_kind),.hit(bullet_hit_q),.graze(bullet_graze_q));
+ end endgenerate
 
  // ins_610 sets width 14 and a moving-laser collision flag of 1.
  // The reference trims 10% from each end and uses a 7px hit width.

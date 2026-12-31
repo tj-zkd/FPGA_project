@@ -253,13 +253,10 @@ module touhou_core #(
         card1_entry_position_y_q <= 28'sd107 + card1_entry_quotient_y_q;
     end
     reg [15:0] r_phase1_rng;
-    boss2_spell_motion u_card2_boss_motion(.steer_index(steer3),.steer_value(steer_value),
-        .clk(w_clk_25M), .reset_n(w_rst_n),
-        .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd4 && r_card1_entry_age >= 60),
-        .frame_pulse(w_frame_pulse), .start_move(w_card2_steer_start), .seed(r_phase1_rng),
-        .initial_x(r_boss_x), .initial_y(r_boss_y), .player_x(r_player_x+10'd14),
-        .x(w_card2_boss_x), .y(w_card2_boss_y), .moving(w_card2_boss_moving),
-        .direction_right(w_card2_boss_right), .rng_state());
+    wire spell_move_mode=r_boss_phase==3'd4;
+    wire move_enable=game_state==ST_PLAY && r_boss_hp!=0 &&
+        (r_boss_phase==1 || (spell_move_mode && r_card1_entry_age>=60));
+    assign steer3=12'd0;
     wire w_boss_move_left  = (game_state == ST_PLAY) && r_boss_move_active && !r_boss_dir_right;
     wire w_boss_move_right = (game_state == ST_PLAY) && r_boss_move_active && r_boss_dir_right;
     wire [9:0] w_boss1_x,w_boss1_y;
@@ -270,11 +267,15 @@ module touhou_core #(
         else if (game_state == ST_PLAY && r_boss_phase == 3'd1)
             r_phase1_rng <= w_boss1_rng;
     end
-    boss1_motion u_boss1_motion(.steer_index(steer1),.steer_value(steer_value),.clk(w_clk_25M),.reset_n(w_rst_n),
-        .enable(game_state == ST_PLAY && r_boss_hp != 0 && r_boss_phase == 3'd1),
-        .frame_pulse(w_frame_pulse),.initial_x(BOSS_X_INIT),.initial_y(BOSS_Y_INIT),
+    boss1_motion #(.DUAL(1)) u_boss1_motion(.steer_index(steer1),.steer_value(steer_value),.clk(w_clk_25M),.reset_n(w_rst_n),
+        .enable(move_enable),.spell_mode(spell_move_mode),.spell_launch(w_card2_steer_start),.spell_seed(r_phase1_rng),
+        .frame_pulse(w_frame_pulse),.initial_x(spell_move_mode ? r_boss_x : BOSS_X_INIT),.initial_y(spell_move_mode ? r_boss_y : BOSS_Y_INIT),
         .player_x(r_player_x+10'd14),.x(w_boss1_x),.y(w_boss1_y),
         .moving(w_boss1_moving),.direction_right(w_boss1_right),.rng_state(w_boss1_rng));
+    assign w_card2_boss_x=w_boss1_x;
+    assign w_card2_boss_y=w_boss1_y;
+    assign w_card2_boss_moving=w_boss1_moving;
+    assign w_card2_boss_right=w_boss1_right;
     wire [9:0] w_boss_center_x = r_boss_x + 10'd28;
     wire [9:0] w_boss_center_y = r_boss_y + 10'd37;
 
@@ -709,7 +710,18 @@ module touhou_core #(
  wire [67:0] final_addr;
  wire [11:0] final_data;
  wire [2:0] final_pixel;
-    boss_card1_engine #(.DDR_VIDEO(DDR_VIDEO)) u_card1(.hp_pixel(hp_pixel),.copy_addr(copy_addr),.bullet_copy(bullet_copy),.shot_written(u_card1_shot),.steer_index(steer2),.steer_value(steer_value),.final_mode(r_boss_phase==6),.miss_clear(miss_clear),
+    // A single combinational circle test. At phase boundaries inactive
+    // consumers are masked; no new latency is inserted into hit feedback.
+    wire [19:0] c1x,c1y,c7x,c7y,cgx,cgy;
+    wire [1:0] c7kind;
+    wire owner1=r_boss_phase==2, owner7=r_boss_phase==6;
+    wire shared_hit,shared_graze;
+    player_bullet_collision common_circle(
+      .bullet_x(owner1 ? c1x : owner7 ? c7x : cgx),
+      .bullet_y(owner1 ? c1y : owner7 ? c7y : cgy),
+      .player_x(r_player_x),.player_y(r_player_y),.player_fx(r_player_fx),.player_fy(r_player_fy),
+      .radius_kind(owner7 ? c7kind : 2'd0),.hit(shared_hit),.graze(shared_graze));
+    boss_card1_engine #(.EXTERNAL_CIRCLE(1),.DDR_VIDEO(DDR_VIDEO)) u_card1(.check_x(c1x),.check_y(c1y),.check_kind(),.shared_hit(owner1 && shared_hit),.shared_graze(owner1 && shared_graze),.hp_pixel(hp_pixel),.copy_addr(copy_addr),.bullet_copy(bullet_copy),.shot_written(u_card1_shot),.steer_index(steer2),.steer_value(steer_value),.final_mode(r_boss_phase==6),.miss_clear(miss_clear),
  .final_bank(final_bank),
  .final_we(final_we),
  .final_addr(final_addr),
@@ -794,7 +806,7 @@ module touhou_core #(
                        laser_player_y >= {1'b0, r_laser_y} && laser_player_y < laser_end_y;
     wire w_card7_hit, w_card7_draw, w_card7_busy, w_card7_overflow, w_card7_missed;
     wire [11:0] w_card7_color;
-    boss_card7_engine u_card7(.shot_written(u_card7_shot),.miss_clear(miss_clear),
+    boss_card7_engine #(.EXTERNAL_CIRCLE(1)) u_card7(.check_x(c7x),.check_y(c7y),.check_kind(c7kind),.shared_hit(owner7 && shared_hit),.shared_graze(owner7 && shared_graze),.shot_written(u_card7_shot),.miss_clear(miss_clear),
  .rot_start(final_req),
  .rot_angle(final_angle),
  .rot_done(rot_done && trig_ready),
@@ -824,7 +836,7 @@ module touhou_core #(
     reg r_laser_draw_d0;
     always @(posedge w_clk_25M) r_laser_draw_d0 <= w_laser_draw;
 
-    gpu_bullet_manager #(.N_BULLETS(512)) u_gpu_ebul(.rv_ready(rv_ready),.rv_count(rv_count),.rv_snapshot(rv_snapshot),.rv_consume(rv_consume),.fairy_alive({fairy_r!=0,fairy_l!=0}),.shot_written(u_gpu_ebul_shot),.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),
+    gpu_bullet_manager #(.EXTERNAL_CIRCLE(1),.N_BULLETS(512)) u_gpu_ebul(.check_x(cgx),.check_y(cgy),.check_kind(),.shared_hit((!owner1 && !owner7) && shared_hit),.shared_graze((!owner1 && !owner7) && shared_graze),.rv_ready(rv_ready),.rv_count(rv_count),.rv_snapshot(rv_snapshot),.rv_consume(rv_consume),.fairy_alive({fairy_r!=0,fairy_l!=0}),.shot_written(u_gpu_ebul_shot),.trig_wr(trig_wr),.trig_addr(trig_addr),.trig_value(trig_value),
         .i_clk_25M(w_clk_25M),
         .i_rst_n(w_rst_n),
         .i_clear(miss_clear || (w_start_edge && game_state != ST_PLAY)),

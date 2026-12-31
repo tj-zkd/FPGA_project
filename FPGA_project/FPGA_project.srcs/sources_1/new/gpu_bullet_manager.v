@@ -1,13 +1,14 @@
 // From local FPGA-Touhou technical document, section 5.1.
 `timescale 1ns / 1ps
 
-module gpu_bullet_manager #(
+module gpu_bullet_manager #(parameter EXTERNAL_CIRCLE=0,
     parameter N_BULLETS = 256,
     // Acceleration is in the same Q13 units as velocity, per frame.
     parameter signed [17:0] ACCEL_X = 0,
     parameter signed [17:0] ACCEL_Y = 0,
     parameter [7:0] ACCEL_FRAMES = 0
-)(input rv_ready,input [7:0] rv_count,output [10:0] rv_snapshot,output rv_consume,output wire shot_written,
+)(output [19:0] check_x,check_y,output [1:0] check_kind,input shared_hit,shared_graze,
+ input rv_ready,input [7:0] rv_count,output [10:0] rv_snapshot,output rv_consume,output wire shot_written,
     input trig_wr,input [12:0] trig_addr,input [31:0] trig_value,
     input            i_clk_25M,     // 统一的 25.175MHz 像素时钟
     input            i_rst_n,
@@ -759,13 +760,6 @@ module gpu_bullet_manager #(
     end
     wire [31:0] pair2=spawn_idx<108 ? fan108[spawn_idx[6:0]] : 0;
     wire signed [16:0] boss2_x=$signed(pair2[15:0]),boss2_y=$signed(pair2[31:16]);
-    wire signed [35:0] turn_x_product = $signed(b_dir_x) * $signed(turn_cos) +
-        (b_turn_reverse[ptr] ? 1 : -1) * $signed(b_dir_y) * $signed(turn_sin);
-    wire signed [35:0] turn_y_product = $signed(b_dir_y) * $signed(turn_cos) +
-        (b_turn_reverse[ptr] ? -1 : 1) * $signed(b_dir_x) * $signed(turn_sin);
-    wire signed [33:0] boss2_velocity_x = $signed(b_dir_x) * $signed({1'b0, b_speed});
-    wire signed [33:0] boss2_velocity_y = $signed(b_dir_y) * $signed({1'b0, b_speed});
-    // 100 angles represent half of the spacing of a 50-bullet ring.
     wire [8:0] fairy_angle=spawn_idx*5+{spawn_wave[3:0],1'b0};
     wire [8:0] boss3_sum = i_pattern_phase==0 ? fairy_angle : boss3_spawn_angle + {spawn_idx, 1'b0};
     wire [6:0] boss3_index = boss3_sum >= 200 ? boss3_sum - 200 :
@@ -786,13 +780,25 @@ module gpu_bullet_manager #(
     wire signed [11:0] fan_c=(spawn_idx==0 || spawn_idx==4) ? 1002 : spawn_idx==2 ? 1024 : 1018;
     wire signed [11:0] fan_s=spawn_idx==0 ? -213 : spawn_idx==1 ? -107 : spawn_idx==2 ? 0 : spawn_idx==3 ? 107 : 213;
     wire signed [16:0] fan_uy=(n_adx==0 && n_ady==0) ? 17'sd16384 : r_aim_uy;
-    wire signed [29:0] fan_x=r_aim_ux*fan_c-fan_uy*fan_s;
-    wire signed [29:0] fan_y=fan_uy*fan_c+r_aim_ux*fan_s;
+    // Phases 0,2 and 3 never consume the matrix in the same clock.
+    // Fold reverse rotation into the signed sine, before the four products.
+    wire signed [3:0] fan_off=spawn_idx==0 ? 4'sd0 : spawn_idx==1 ? -4'sd4 : 4'sd4;
+    wire turning=i_pattern_phase==3;
+    wire signed [16:0] vec_x=turning ? b_dir_x : r_aim_ux;
+    wire signed [16:0] vec_y=turning ? b_dir_y : i_pattern_phase==0 ? fan_uy : r_aim_uy;
+    wire signed [16:0] coef_c=turning ? turn_cos : i_pattern_phase==0 ? fan_c : rot_cos(fan_off);
+    wire signed [16:0] coef_s=turning ? (b_turn_reverse[ptr] ? -turn_sin : turn_sin) :
+       i_pattern_phase==0 ? fan_s : rot_sin(fan_off);
+    wire signed [35:0] turn_x_product=vec_x*coef_c-vec_y*coef_s;
+    wire signed [35:0] turn_y_product=vec_y*coef_c+vec_x*coef_s;
+    wire signed [29:0] fan_x=turn_x_product[29:0],fan_y=turn_y_product[29:0];
+    wire signed [33:0] aimed_x=$signed(turn_x_product[33:0])>>>14;
+    wire signed [33:0] aimed_y=$signed(turn_y_product[33:0])>>>14;
     reg signed [19:0] w_spawn_x, w_spawn_y;
     reg signed [17:0] w_spawn_vx, w_spawn_vy;
     reg [1:0] w_spawn_mode;
     reg w_spawn_freezable;
-    reg signed [3:0] fan_off;
+
 
     always @(*) begin
         w_spawn_x = boss_fx;
@@ -801,7 +807,7 @@ module gpu_bullet_manager #(
         w_spawn_vy = spin_vy;
         w_spawn_mode = MODE_NORMAL;
         w_spawn_freezable = 1'b0;
-        fan_off = 4'sd0;
+
 
         case (i_pattern_phase)
         3'd1: begin
@@ -821,13 +827,8 @@ module gpu_bullet_manager #(
             end else begin
                 // 自机狙 3 发: count1=3, angle2=0.32, speed=3.5 (speed_half=7)。
                 // base = {0, -0.32, +0.32} -> code {0, -4, +4}。
-                case (spawn_idx)
-                    5'd0: fan_off =  4'sd0;
-                    5'd1: fan_off = -4'sd4;
-                    default: fan_off = 4'sd4;
-                endcase
-                w_spawn_vx = aimed_vx(r_aim_ux, r_aim_uy, fan_off, 4'd7);
-                w_spawn_vy = aimed_vy(r_aim_ux, r_aim_uy, fan_off, 4'd7);
+                w_spawn_vx = ((aimed_x<<<3)-aimed_x)>>>2;
+                w_spawn_vy = ((aimed_y<<<3)-aimed_y)>>>2;
             end
         end
 
@@ -880,8 +881,13 @@ module gpu_bullet_manager #(
     wire [17:0] boss1_step_speed=b_age<15 ? (b_speed>>1) :
         b_age==15 ? b_speed+(b_speed>>1) : boss1_speed_next;
     reg [17:0] boss1_step_speed_q;
-    wire signed [35:0] boss1_step_x_product_q=$signed(b_dir_x)*$signed({1'b0,boss1_step_speed_q});
-    wire signed [35:0] boss1_step_y_product_q=$signed(b_dir_y)*$signed({1'b0,boss1_step_speed_q});
+    // Same signed vector times unsigned speed. Keep the original truncation
+    // points for the 34-bit and 36-bit consumers.
+    wire signed [18:0] step_scale=state==S_MOVE_DIR ? $signed({1'b0,boss1_step_speed_q}) : $signed({2'b00,b_speed});
+    wire signed [35:0] boss1_step_x_product_q=b_dir_x*step_scale;
+    wire signed [35:0] boss1_step_y_product_q=b_dir_y*step_scale;
+    wire signed [33:0] boss2_velocity_x=boss1_step_x_product_q[33:0];
+    wire signed [33:0] boss2_velocity_y=boss1_step_y_product_q[33:0];
     wire signed [21:0] boss1_step_x_next=(boss1_step_x_product_q>>>14)+$signed({1'b0,b_vx[6:0]});
     wire signed [21:0] boss1_step_y_next=(boss1_step_y_product_q>>>14)+$signed({1'b0,b_vy[6:0]});
     reg signed [21:0] boss1_step_x_q,boss1_step_y_q;
@@ -896,10 +902,19 @@ module gpu_bullet_manager #(
     reg [9:0] next_age;
     reg signed [19:0] boss1_next_x_q,boss1_next_y_q;
     wire circle_hit,circle_graze,boss1_circle_hit,boss1_circle_graze;
-    player_bullet_collision u_projectile_collision(.bullet_x(next_x),.bullet_y(next_y),
-        .player_x(i_player_x),.player_y(i_player_y),.player_fx(i_player_fx),.player_fy(i_player_fy),.radius_kind(2'd0),.hit(circle_hit),.graze(circle_graze));
-    player_bullet_collision u_boss1_collision(.bullet_x(boss1_next_x_q),.bullet_y(boss1_next_y_q),
-        .player_x(i_player_x),.player_y(i_player_y),.player_fx(i_player_fx),.player_fy(i_player_fy),.radius_kind(2'd0),.hit(boss1_circle_hit),.graze(boss1_circle_graze));
+    wire signed [19:0] hit_bx=state==S_CHECK ? boss1_next_x_q : next_x;
+    wire signed [19:0] hit_by=state==S_CHECK ? boss1_next_y_q : next_y;
+    assign boss1_circle_hit=circle_hit;
+    assign boss1_circle_graze=circle_graze;
+    assign check_x=hit_bx;assign check_y=hit_by;assign check_kind=2'd0;
+ generate if(EXTERNAL_CIRCLE) begin: external_test
+   assign circle_hit=shared_hit;
+   assign circle_graze=shared_graze;
+ end else begin: standalone_test
+   player_bullet_collision local_circle(.bullet_x(check_x),.bullet_y(check_y),
+     .player_x(i_player_x),.player_y(i_player_y),.player_fx(i_player_fx),.player_fy(i_player_fy),
+     .radius_kind(check_kind),.hit(circle_hit),.graze(circle_graze));
+ end endgenerate
     wire bounce_x = (int_x <= 32 && b_vx < 0) || (int_x >= 412 && b_vx > 0);
     wire bounce_y = int_y <= 16 && b_vy < 0;
     always @* begin

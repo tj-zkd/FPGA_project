@@ -28,7 +28,7 @@
     },
     "../touhou_usb_keyboard.bit": {
       "size": 4045671,
-      "sha256": "eca377dcfc3fbd43c5610d9b111aa103643d3eaa84427b03bd793ab618bafbfa"
+      "sha256": "4427ad8c82cd91b31a7f35fa2f8ac492ba9d9b7f935fa202da7dc76a8a433e40"
     },
     "ps7_init.tcl": {
       "size": 35039,
@@ -44,7 +44,7 @@
     },
     "../junko_usb_bd.bit": {
       "size": 4045671,
-      "sha256": "eca377dcfc3fbd43c5610d9b111aa103643d3eaa84427b03bd793ab618bafbfa"
+      "sha256": "4427ad8c82cd91b31a7f35fa2f8ac492ba9d9b7f935fa202da7dc76a8a433e40"
     },
     "junko.dtb": {
       "size": 17981,

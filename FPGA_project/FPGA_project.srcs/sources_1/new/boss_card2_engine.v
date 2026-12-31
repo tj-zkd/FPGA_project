@@ -23,7 +23,8 @@ module boss_card2_engine #(parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [
     assign move_start_cross = emit_cross;
     boss_card2_scheduler u_schedule(.clk(clk),.reset_n(reset_n),.enable(enable),
         .frame_pulse(frame_pulse),.emit_aimed(emit_aimed),.emit_cross(emit_cross));
-    wire [5:0] seed_active, seed_trigger, seed_hit, seed_graze;
+    wire [5:0] seed_active, seed_trigger;
+    reg [5:0] seed_hit,seed_graze;
     wire signed [19:0] seed_x [0:5], seed_y [0:5];
     wire [1:0] seed_side [0:5];
     wire [7:0] seed_age [0:5];
@@ -37,6 +38,21 @@ module boss_card2_engine #(parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [
     wire aim_zero = aim_x == 0 && aim_y == 0;
     wire signed [19:0] aimed_vx = aim_zero ? 20'sd0 : $signed(aim_x) >>> 6;
     wire signed [19:0] aimed_vy = aim_zero ? 20'sd256 : $signed(aim_y) >>> 6;
+    // Seed and player coordinates are frame registers. Revisit every
+    // slot in six clocks between 60 Hz pulses, using one Q7 comparator.
+    reg [2:0] scan_id;
+    wire hit_now,graze_now;
+    player_bullet_collision seed_circle(.bullet_x(seed_x[scan_id]),.bullet_y(seed_y[scan_id]),
+        .player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),
+        .radius_kind(2'd2),.hit(hit_now),.graze(graze_now));
+    always @(posedge clk)begin
+      if(!reset_n || !enable || miss_clear || frame_pulse)begin
+        scan_id<=0;seed_hit<=0;seed_graze<=0;
+      end else if(scan_id<6)begin
+        seed_hit[scan_id]<=hit_now;seed_graze[scan_id]<=graze_now;
+        if(scan_id!=5)scan_id<=scan_id+1'b1;else scan_id<=0;
+      end
+    end
     genvar e, c;
     generate for(e=0;e<6;e=e+1) begin : g_emitters
         wire start_seed = e==0 ? (emit_aimed && !seed_active[0] && !emitter_active[0]) :
@@ -49,9 +65,6 @@ module boss_card2_engine #(parameter DDR_VIDEO=0)(input [15:0] copy_addr,input [
             .frame_pulse(frame_pulse),.start(start_seed),.start_x(origin_x),.start_y(origin_y),
             .velocity_x(seed_vx),.velocity_y(seed_vy),.active(seed_active[e]),
             .triggered(seed_trigger[e]),.age(seed_age[e]),.x(seed_x[e]),.y(seed_y[e]),.side(seed_side[e]));
-        player_bullet_collision u_seed_collision(.bullet_x(seed_x[e]),.bullet_y(seed_y[e]),
-            .player_x(player_x),.player_y(player_y),.player_fx(player_fx),.player_fy(player_fy),.radius_kind(2'd2),
-            .hit(seed_hit[e]),.graze(seed_graze[e]));
         assign scatter_valid[e] = enable && emitter_active[e] && emitter_age[e] < 60;
         assign scatter_x[e*20 +: 20] = emitter_x[e];
         assign scatter_y[e*20 +: 20] = emitter_y[e];

@@ -1,0 +1,84 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Fri Jan  1 01:45:56 2027
+| Host         : LAPTOP-V5CU08Q1 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file math_share/out/hier.txt
+| Design       : design_file
+| Device       : 7z020clg400-2
+| Design State : Routed
+------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++--------------------------------------------+-----------------------------+------------+------------+---------+------+-------+--------+--------+--------------+
+|                  Instance                  |            Module           | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP48 Blocks |
++--------------------------------------------+-----------------------------+------------+------------+---------+------+-------+--------+--------+--------------+
+| design_file                                |                       (top) |      29636 |      26774 |    2748 |  114 | 12123 |     80 |     13 |           55 |
+|   (design_file)                            |                       (top) |        867 |        864 |       0 |    3 |   115 |      2 |      0 |            0 |
+|   game                                     |                 touhou_core |      23723 |      21996 |    1680 |   47 |  8129 |     66 |     11 |           53 |
+|     (game)                                 |                 touhou_core |       2642 |       2613 |       0 |   29 |   956 |      0 |      0 |           14 |
+|     common_circle                          |     player_bullet_collision |         16 |         16 |       0 |    0 |     0 |      0 |      0 |            2 |
+|     lines                                  |                 junko_lines |        156 |        156 |       0 |    0 |   111 |      3 |      0 |            0 |
+|     pair_display                           |                  fairy_pair |         83 |         81 |       0 |    2 |    30 |      6 |      1 |            0 |
+|     shards                                 |               junko_shatter |        359 |        343 |       0 |   16 |   216 |      0 |      4 |            0 |
+|     trig_service                           |          junko_trig_service |        159 |        159 |       0 |    0 |   138 |      7 |      0 |            0 |
+|     u_boss1_motion                         |                boss1_motion |        530 |        530 |       0 |    0 |   230 |      0 |      1 |            3 |
+|       (u_boss1_motion)                     |                boss1_motion |        525 |        525 |       0 |    0 |   179 |      0 |      1 |            3 |
+|       u_trig                               |         steering_client_277 |         13 |         13 |       0 |    0 |    51 |      0 |      0 |            0 |
+|     u_card1                                |           boss_card1_engine |       3869 |       3373 |     496 |    0 |   964 |     25 |      0 |           16 |
+|       (u_card1)                            |           boss_card1_engine |       3863 |       3367 |     496 |    0 |   913 |     25 |      0 |           16 |
+|       u_card1_cordic                       |             steering_client |          6 |          6 |       0 |    0 |    51 |      0 |      0 |            0 |
+|     u_card2                                |           boss_card2_engine |       4549 |       4421 |     128 |    0 |  1336 |     20 |      2 |            8 |
+|       (u_card2)                            |           boss_card2_engine |       1585 |       1585 |       0 |    0 |   581 |      0 |      0 |            0 |
+|       curves                               |                   card2_tdm |        591 |        463 |     128 |    0 |   370 |      3 |      1 |            0 |
+|       g_emitters[0].u_seed                 |         boss_card2_boundary |        204 |        204 |       0 |    0 |    74 |      0 |      0 |            0 |
+|       g_emitters[1].u_seed                 |     boss_card2_boundary_272 |        198 |        198 |       0 |    0 |    74 |      0 |      0 |            0 |
+|       g_emitters[2].u_seed                 |     boss_card2_boundary_273 |        199 |        199 |       0 |    0 |    53 |      0 |      0 |            0 |
+|       g_emitters[3].u_seed                 |     boss_card2_boundary_274 |        305 |        305 |       0 |    0 |    53 |      0 |      0 |            0 |
+|       seed_circle                          | player_bullet_collision_275 |         15 |         15 |       0 |    0 |     0 |      0 |      0 |            2 |
+|       u_render                             |   curve_laser_shared_render |       1294 |       1294 |       0 |    0 |   118 |     16 |      0 |            6 |
+|       u_schedule                           |        boss_card2_scheduler |         53 |         53 |       0 |    0 |    13 |      0 |      0 |            0 |
+|       u_seed_rom                           |              card2_seed_rom |        122 |        122 |       0 |    0 |     0 |      1 |      1 |            0 |
+|     u_card7                                |           boss_card7_engine |       4158 |       4158 |       0 |    0 |  1542 |      3 |      0 |            0 |
+|     u_gpu_ebul                             |          gpu_bullet_manager |       7150 |       6094 |    1056 |    0 |  2596 |      1 |      3 |           10 |
+|     u_math                                 |                   angle_lut |         66 |         66 |       0 |    0 |    10 |      1 |      0 |            0 |
+|   keyboard                                 |                 ps_keyboard |         67 |         67 |       0 |    0 |    45 |      0 |      0 |            0 |
+|   mixer                                    |                 junko_sound |        691 |        471 |     220 |    0 |   303 |      0 |      0 |            0 |
+|     (mixer)                                |                 junko_sound |        245 |        201 |      44 |    0 |   175 |      0 |      0 |            0 |
+|     voice0                                 |                  th11_voice |        123 |         79 |      44 |    0 |    32 |      0 |      0 |            0 |
+|     voice1                                 |  th11_voice__parameterized0 |        106 |         62 |      44 |    0 |    32 |      0 |      0 |            0 |
+|     voice2                                 |  th11_voice__parameterized1 |        110 |         66 |      44 |    0 |    32 |      0 |      0 |            0 |
+|     voice3                                 |  th11_voice__parameterized2 |        110 |         66 |      44 |    0 |    32 |      0 |      0 |            0 |
+|   ps                                       |             uart_ps_wrapper |       2220 |       2156 |       0 |   64 |  2444 |      0 |      0 |            2 |
+|     (ps)                                   |             uart_ps_wrapper |        125 |        125 |       0 |    0 |     0 |      0 |      0 |            0 |
+|     uart_ps_i                              |                     uart_ps |       2095 |       2031 |       0 |   64 |  2444 |      0 |      0 |            2 |
+|       (uart_ps_i)                          |                     uart_ps |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|       clocks                               |            uart_ps_clocks_0 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|       encoder                              |           uart_ps_encoder_2 |        609 |        609 |       0 |    0 |   601 |      0 |      0 |            0 |
+|       mac_x                                |             uart_ps_mac_x_0 |          0 |          0 |       0 |    0 |    94 |      0 |      0 |            1 |
+|       mac_y                                |             uart_ps_mac_y_0 |          0 |          0 |       0 |    0 |    94 |      0 |      0 |            1 |
+|       ps7                                  |               uart_ps_ps7_0 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|       rst                                  |               uart_ps_rst_0 |         15 |         14 |       0 |    1 |    33 |      0 |      0 |            0 |
+|       rv_axi                               |            uart_ps_rv_axi_0 |        389 |        330 |       0 |   59 |   484 |      0 |      0 |            0 |
+|       rv_mem                               |            uart_ps_rv_mem_0 |         29 |         29 |       0 |    0 |    12 |      0 |      0 |            0 |
+|       timing                               |            uart_ps_timing_0 |         68 |         68 |       0 |    0 |    89 |      0 |      0 |            0 |
+|       trig                                 |              uart_ps_trig_0 |        985 |        981 |       0 |    4 |  1037 |      0 |      0 |            0 |
+|       zero                                 |              uart_ps_zero_0 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |            0 |
+|   schedule                                 |                    rv_rules |        991 |        991 |       0 |    0 |   913 |     12 |      2 |            0 |
+|     (schedule)                             |                    rv_rules |        102 |        102 |       0 |    0 |   185 |     12 |      0 |            0 |
+|     cpu                                    |                    VexRiscv |        889 |        889 |       0 |    0 |   728 |      0 |      2 |            0 |
+|       (cpu)                                |                    VexRiscv |        750 |        750 |       0 |    0 |   695 |      0 |      2 |            0 |
+|       IBusSimplePlugin_rspJoin_rspBuffer_c |        StreamFifoLowLatency |        139 |        139 |       0 |    0 |    33 |      0 |      0 |            0 |
+|   video                                    |                    hp_video |       1221 |        373 |     848 |    0 |   174 |      0 |      0 |            0 |
++--------------------------------------------+-----------------------------+------------+------------+---------+------+-------+--------+--------+--------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+
